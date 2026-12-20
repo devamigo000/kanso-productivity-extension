@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+/* Theme tokens. Components use bg-surface, text-fg, etc. */
+@theme inline {
+  --color-bg: var(--k-bg);
+  --color-surface: var(--k-surface);
+  --color-surface-2: var(--k-surface-2);
+  --color-border: var(--k-border);
+  --color-fg: var(--k-fg);
+  --color-muted: var(--k-muted);
+  --color-accent: var(--k-accent);
+  --color-accent-fg: var(--k-accent-fg);
+}
+
+:root,
+:host,
+[data-theme='light'] {
+  --k-bg: #f8fafc;
+  --k-surface: #ffffff;
+  --k-surface-2: #f1f5f9;
+  --k-border: #e2e8f0;
+  --k-fg: #0f172a;
+  --k-muted: #475569;
+  --k-accent: #0f766e;
+  --k-accent-fg: #ffffff;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --k-bg: #0f172a;
+  --k-surface: #1e293b;
+  --k-surface-2: #273449;
+  --k-border: #334155;
+  --k-fg: #f1f5f9;
+  --k-muted: #cbd5e1;
+  --k-accent: #2dd4bf;
+  --k-accent-fg: #042f2e;
+  color-scheme: dark;
+}
+
+[data-theme='oled'] {
+  --k-bg: #000000;
+  --k-surface: #000000;
+  --k-surface-2: #111111;
+  --k-border: #262626;
+  --k-fg: #fafafa;
+  --k-muted: #d4d4d4;
+  --k-accent: #5eead4;
+  --k-accent-fg: #000000;
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-bg text-fg antialiased;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--k-accent);
+  outline-offset: 2px;
+}

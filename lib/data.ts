@@ -1,0 +1,87 @@
+import { newId } from './id';
+import type { KansoData, Note, Session, Task, Workspace } from './types';
+
+export function findSession(data: KansoData, sessionId: string): { ws: Workspace; session: Session } | null {
+  for (const ws of data.workspaces) {
+    const session = ws.sessions.find((s) => s.id === sessionId);
+    if (session) return { ws, session };
+  }
+  return null;
+}
+
+export function addSession(data: KansoData, workspaceId: string, session: Session): KansoData {
+  const exists = data.workspaces.some((w) => w.id === workspaceId);
+  const target = exists ? workspaceId : data.workspaces[0]?.id;
+  return {
+    ...data,
+    workspaces: data.workspaces.map((w) =>
+      w.id === target ? { ...w, sessions: [session, ...w.sessions] } : w,
+    ),
+  };
+}
+
+export function removeSession(data: KansoData, sessionId: string): KansoData {
+  return {
+    ...data,
+    workspaces: data.workspaces.map((w) => ({ ...w, sessions: w.sessions.filter((s) => s.id !== sessionId) })),
+  };
+}
+
+export function moveSession(data: KansoData, sessionId: string, toWorkspaceId: string): KansoData {
+  const found = findSession(data, sessionId);
+  if (!found || found.ws.id === toWorkspaceId) return data;
+  return addSession(removeSession(data, sessionId), toWorkspaceId, found.session);
+}
+
+export function renameSession(data: KansoData, sessionId: string, title: string): KansoData {
+  return {
+    ...data,
+    workspaces: data.workspaces.map((w) => ({
+      ...w,
+      sessions: w.sessions.map((s) => (s.id === sessionId ? { ...s, title } : s)),
+    })),
+  };
+}
+
+export const WORKSPACE_COLORS = ['#64748b', '#0f766e', '#2563eb', '#7c3aed', '#db2777', '#ea580c', '#ca8a04', '#16a34a'];
+
+export function addWorkspace(data: KansoData, name: string, color: string): KansoData {
+  return { ...data, workspaces: [...data.workspaces, { id: newId(), name, color, sessions: [] }] };
+}
+
+export function updateWorkspace(data: KansoData, id: string, patch: Partial<Pick<Workspace, 'name' | 'color' | 'pinned'>>): KansoData {
+  return { ...data, workspaces: data.workspaces.map((w) => (w.id === id ? { ...w, ...patch } : w)) };
+}
+
+/** Delete a workspace. Its sessions move to the first remaining workspace. */
+export function deleteWorkspace(data: KansoData, id: string): KansoData {
+  if (data.workspaces.length <= 1) return data;
+  const doomed = data.workspaces.find((w) => w.id === id);
+  if (!doomed) return data;
+  const [first, ...others] = data.workspaces.filter((w) => w.id !== id);
+  if (!first) return data;
+  return { ...data, workspaces: [{ ...first, sessions: [...doomed.sessions, ...first.sessions] }, ...others] };
+}
+
+export function addNote(data: KansoData, fields: Partial<Note> & { content: string }): KansoData {
+  const now = Date.now();
+  const note: Note = { id: newId(), createdAt: now, updatedAt: now, ...fields };
+  return { ...data, notes: [note, ...data.notes] };
+}
+
+export function addTask(data: KansoData, text: string, sourceUrl?: string): KansoData {
+  const task: Task = { id: newId(), text, completed: false, createdAt: Date.now(), sourceUrl };
+  return { ...data, tasks: [task, ...data.tasks] };
+}
+
+export function toggleTask(data: KansoData, id: string): KansoData {
+  return { ...data, tasks: data.tasks.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)) };
+}
+
+export function deleteTask(data: KansoData, id: string): KansoData {
+  return { ...data, tasks: data.tasks.filter((t) => t.id !== id) };
+}
+
+export function deleteNote(data: KansoData, id: string): KansoData {
+  return { ...data, notes: data.notes.filter((n) => n.id !== id) };
+}

@@ -1,0 +1,101 @@
+# Chrome Web Store listing: Kanso
+
+Copy each field into the Developer Dashboard.
+
+## Store listing tab
+
+**Name:** Kanso
+
+**Summary (max 132 characters):**
+Focus timer, site blocking, time limits, tab workspaces, quick capture, snippets and a command palette. Local-first and private.
+
+**Category:** Productivity → Workflow & Planning
+
+**Language:** English
+
+**Description:**
+
+Kanso brings the essentials of a calm, focused browser into one lightweight extension, so you don't need five different ones.
+
+FOCUS WITHOUT THE NOISE
+• Pomodoro timer (25 / 5 / 15 minutes, adjustable) with time left shown on the toolbar
+• Blocks the distracting sites you choose, only while a focus session is running
+• Notifies you when it's time for a break
+• Daily time limits per site, with a warning 5 minutes before
+• Hide the YouTube, X and LinkedIn feeds while keeping search and messages
+• Optional white, pink or brown noise, generated on your device
+
+CLOSE TABS, KEEP THEM
+• Save every tab in a window as a named session and close them to free up memory
+• Group sessions into color-coded workspaces like Work, Research and Reading
+• Restore a session in the current window, a new window, or one link at a time
+• Auto-archive tabs you haven't used for hours into a restorable Corral
+• Open Kanso in Chrome's side panel
+
+COMMAND PALETTE
+• Press Ctrl+Shift+K (Cmd+Shift+K on Mac) on any page
+• Jump to any open tab, restore a saved session, start a focus session or add a task without touching the mouse
+
+CAPTURE IN TWO CLICKS
+• Right-click selected text to save it as a highlight with its source link
+• Add tasks and notes from the popup, or save the current page
+• Text snippets: type /sig or /standup in any text box to expand templates with {{date}}, {{time}} and {{clipboard}}
+
+DASHBOARD
+• Today's Top 3 priorities, your focus timer and pinned workspaces on one calm page
+
+PRIVATE BY DESIGN
+• All data stays on your device. No account, no analytics, no servers
+• Export everything to JSON or Markdown and import it anywhere
+• Optional sync of settings and snippets through your browser account
+• Light, Dark and OLED themes
+
+**Graphics:**
+- Icon: `store/icon-128.png`
+- Screenshots (1280×800): `store/screenshots/1-focus.png` … `5-dashboard.png`
+- Small promo tile (440×280): `store/promo-tile-440x280.png`
+
+## Privacy practices tab
+
+**Single purpose:**
+Kanso helps users stay focused and organized while browsing: a focus timer with site blocking, saving and restoring tab sessions, capturing notes and tasks, and a keyboard command palette to reach these actions.
+
+**Permission justifications:**
+- **tabs:** Read titles and URLs of open tabs to save them as sessions and to list them in the command palette; close and reopen tabs on the user's request.
+- **storage:** Save the user's sessions, tasks, notes and settings locally.
+- **unlimitedStorage:** Users may save many sessions and notes over time; avoids losing data at the default quota.
+- **alarms:** Run the focus timer, daily time limit tracking and idle-tab auto-archive while the service worker is asleep.
+- **idle:** Pause daily time-limit counting while the user is away from the computer.
+- **offscreen:** Play locally generated focus noise during focus sessions and read the clipboard for the {{clipboard}} snippet placeholder (MV3 service workers can't do either).
+- **declarativeNetRequest:** Block the sites the user lists during a focus session, and sites that reached the user's daily time limit.
+- **notifications:** Tell the user when a focus session or break ends.
+- **contextMenus:** Add "Save highlight / link / page to Kanso" and "Add as Kanso task" to the right-click menu.
+- **scripting:** Inject the command palette into the current tab when the user presses the shortcut; register the optional feed-hiding and snippet scripts after the user turns them on and grants site access.
+- **activeTab:** Get temporary access to the current tab only when the user invokes the command palette.
+- **Optional host permissions (`*://*/*`, `<all_urls>`):** Nothing is requested at install. Requested only when the user acts: one site at a time for blocked sites (to show Kanso's "Stay focused" page instead of an error) and for YouTube/X/LinkedIn feed hiding; all sites only when the user turns on text snippets, which must detect triggers in any text field.
+- **Optional clipboardRead:** Requested only if the user allows the {{clipboard}} snippet placeholder.
+- **Remote code:** No, Kanso does not use remote code. All code is in the package.
+
+**Data usage:** Check none of the data types (nothing leaves the device; optional sync uses the browser's own sync storage). Kanso does not collect or transmit user data; everything stays in local extension storage.
+Certify: data is not sold, not used for unrelated purposes, not used for creditworthiness.
+
+**Privacy policy URL:** Host `store/PRIVACY.md` publicly (for example as a GitHub Gist or GitHub Pages) and paste the link.
+
+## Submission checklist
+1. Register a Chrome Web Store developer account (one-time $5 fee) at https://chrome.google.com/webstore/devconsole
+2. Fill in your contact email in `PRIVACY.md` and publish it somewhere public
+3. Run `npm run zip` and upload `.output/kanso-1.0.0-chrome.zip`
+4. Fill in the Store listing and Privacy practices tabs from this file
+5. Distribution: Public, all regions; then Submit for review
+
+## Firefox (addons.mozilla.org)
+1. Run `npm run zip:firefox`. It creates `.output/kanso-1.0.0-firefox.zip` and `kanso-1.0.0-sources.zip`.
+2. Upload the first at https://addons.mozilla.org/developers/ and the sources zip when asked (AMO wants it because the code is bundled). Build instructions for the reviewer: `npm install && npm run zip:firefox`.
+3. Reuse the description above. Change "Ctrl+Shift+K" to "Alt+Shift+K" (Firefox uses Ctrl+Shift+K for its console).
+4. The add-on ID is `kanso@kanso-extension` in `wxt.config.ts`. Change it before the first upload if you want; it can't change later.
+
+## Microsoft Edge Add-ons
+Upload `.output/kanso-1.0.0-edge.zip` (from `npm run zip:edge`) at https://partner.microsoft.com/dashboard/microsoftedge and reuse the same listing text and screenshots.
+
+## Safari
+Needs a Mac with Xcode: `xcrun safari-web-extension-converter .output/chrome-mv3`, then build and submit through App Store Connect (Apple Developer account, $99/year).
