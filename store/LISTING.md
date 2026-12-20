@@ -79,11 +79,11 @@ Kanso helps users stay focused and organized while browsing: a focus timer with 
 **Data usage:** Check none of the data types (nothing leaves the device; optional sync uses the browser's own sync storage). Kanso does not collect or transmit user data; everything stays in local extension storage.
 Certify: data is not sold, not used for unrelated purposes, not used for creditworthiness.
 
-**Privacy policy URL:** Host `store/PRIVACY.md` publicly (for example as a GitHub Gist or GitHub Pages) and paste the link.
+**Privacy policy URL:** https://devamigo000.github.io/kanso-productivity-extension/privacy.html (source: `docs/privacy.html`; keep it in step with `store/PRIVACY.md`)
 
 ## Submission checklist
 1. Register a Chrome Web Store developer account (one-time $5 fee) at https://chrome.google.com/webstore/devconsole
-2. Fill in your contact email in `PRIVACY.md` and publish it somewhere public
+2. The privacy policy is live on GitHub Pages (see the URL above)
 3. Run `npm run zip` and upload `.output/kanso-1.0.0-chrome.zip`
 4. Fill in the Store listing and Privacy practices tabs from this file
 5. Distribution: Public, all regions; then Submit for review

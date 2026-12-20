@@ -47,4 +47,4 @@ You can export all your data as JSON or Markdown, import it into another browser
 
 ## Contact
 
-Questions about this policy: [your contact email]
+Questions about this policy: open an issue at https://github.com/devamigo000/kanso-productivity-extension/issues

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy: Kanso</title>
+  <meta name="description" content="Kanso's privacy policy. Kanso stores your data only on your device and sends nothing to any server.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" type="image/png" href="assets/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>try{var t=localStorage.getItem('kanso-site-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header scrolled">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="assets/icon-128.png" alt="" width="30" height="30">Kanso</a>
+      <nav class="nav" aria-label="Main">
+        <a href="./#features">Features</a>
+        <a href="./#privacy">Privacy</a>
+        <a href="https://github.com/devamigo000/kanso-productivity-extension">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="policy">
+    <div class="wrap">
+      <article>
+        <h1>Privacy policy</h1>
+        <p class="updated">Last updated: December 20, 2026</p>
+
+        <p class="summary">Kanso keeps all of your data on your device. It has no account, no analytics and no servers, and it never sends your data to the developer or anyone else.</p>
+
+        <p>Kanso is a browser extension for managing tabs, focusing and capturing notes. It is built to be private by default.</p>
+
+        <h2>What Kanso stores</h2>
+        <p>Kanso stores the following on your device only, using your browser's local extension storage:</p>
+        <ul>
+          <li>Saved tab sessions (page titles, URLs and site icons) and the workspaces you group them into</li>
+          <li>Tasks, notes and highlights you save, including the address of the page they came from</li>
+          <li>Your focus timer settings, focus session counts and your list of blocked sites</li>
+          <li>Your preferences, such as the theme</li>
+          <li>Your text snippets, your Top 3 priorities and tabs auto-archived to the Corral</li>
+          <li>How many minutes you spent today on sites you gave a daily time limit (only those sites, reset every day)</li>
+        </ul>
+
+        <h2>What Kanso does not do</h2>
+        <ul>
+          <li>Kanso does not send your data to the developer or to any server. There is no Kanso account.</li>
+          <li>If you turn on "Sync across browsers", your settings, blocked sites, time limits and snippets are stored in your browser's own sync storage (for Chrome, your Google account). Kanso never sees it. Sessions, tasks and notes are never synced.</li>
+          <li>Kanso does not use analytics, tracking, advertising or third-party scripts.</li>
+          <li>Kanso does not sell or share your data with anyone.</li>
+          <li>Kanso does not read the content of the pages you visit. It only reads text you select when you choose "Save highlight to Kanso" or "Add as Kanso task" from the right-click menu.</li>
+          <li>If you turn on text snippets, Kanso checks what you type in text boxes for your triggers (like /sig) so it can expand them. Typed text is never stored or sent anywhere.</li>
+          <li>If you turn on feed hiding, Kanso adds styles to YouTube, X or LinkedIn to hide their recommendation feeds. It does not read those pages.</li>
+        </ul>
+
+        <h2>Permissions</h2>
+        <ul>
+          <li><strong>Tabs:</strong> to read the titles and addresses of open tabs when you save a session or search tabs in the command palette, and to close or reopen tabs when you ask.</li>
+          <li><strong>Storage and unlimited storage:</strong> to keep your data on your device.</li>
+          <li><strong>Alarms:</strong> to run the focus timer, time limits and auto-archive reliably.</li>
+          <li><strong>Idle:</strong> so time limits don't count time while you're away from your computer.</li>
+          <li><strong>Offscreen:</strong> to play focus sounds and read the clipboard for snippets in the background.</li>
+          <li><strong>Declarative Net Request:</strong> to block the sites you list, only while a focus session is running, and sites that reached your daily time limit. Kanso never sees your browsing traffic; the browser applies the rules.</li>
+          <li><strong>Optional site access:</strong> when you add a site to your blocklist, Kanso asks for access to that one site so it can show its "Stay focused" page instead of the browser's error page. You can decline.</li>
+          <li><strong>Context menus:</strong> to add "Save to Kanso" items to the right-click menu.</li>
+          <li><strong>Notifications:</strong> to tell you when a focus session or break ends.</li>
+          <li><strong>Scripting and active tab:</strong> to open the command palette on the current page when you press the keyboard shortcut, and to run the optional feed hiding and snippet features.</li>
+          <li><strong>Optional access to YouTube, X and LinkedIn:</strong> asked for only when you turn on feed hiding for that site.</li>
+          <li><strong>Optional access to all sites:</strong> asked for only when you turn on text snippets.</li>
+          <li><strong>Optional clipboard read:</strong> asked for only if you allow {{clipboard}} in snippets. Kanso reads the clipboard only at the moment a snippet using it expands.</li>
+        </ul>
+
+        <h2>Your control</h2>
+        <p>You can export all your data as JSON or Markdown, import it into another browser, or delete it at any time by removing the extension.</p>
+
+        <h2>Changes to this policy</h2>
+        <p>If this policy changes, the new version will be posted on this page with a new "Last updated" date.</p>
+
+        <h2>Contact</h2>
+        <p>Questions about this policy: open an issue at <a href="https://github.com/devamigo000/kanso-productivity-extension/issues">github.com/devamigo000/kanso-productivity-extension/issues</a>.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Kanso, a calmer way to browse.</span>
+      <nav aria-label="Footer">
+        <a href="./">Home</a>
+        <a href="https://github.com/devamigo000/kanso-productivity-extension">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

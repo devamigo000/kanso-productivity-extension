@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kanso: focus timer, tab sessions and quick capture for your browser</title>
+  <meta name="description" content="Kanso is one lightweight browser extension for a focus timer with site blocking, tab sessions and workspaces, quick capture, text snippets and a command palette. Local-first and private.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" type="image/png" href="assets/favicon-32.png">
+  <meta property="og:title" content="Kanso: one calm extension for a noisy browser">
+  <meta property="og:description" content="Focus timer, site blocking, tab sessions, quick capture and a command palette. Everything stays on your device.">
+  <meta property="og:image" content="https://devamigo000.github.io/kanso-productivity-extension/assets/og.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>try{var t=localStorage.getItem('kanso-site-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="assets/icon-128.png" alt="" width="30" height="30">Kanso</a>
+      <nav class="nav" aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#palette">Command palette</a>
+        <a href="#privacy">Privacy</a>
+        <a href="https://github.com/devamigo000/kanso-productivity-extension">GitHub</a>
+      </nav>
+      <button class="kbd-hint" type="button" data-open-palette aria-label="Open the command palette">
+        <span class="kbd-label">Search</span> <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>K</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero: the ensō timer is live and counting -->
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <h1>One calm extension for a noisy browser.</h1>
+          <p class="lede">Kanso puts a focus timer, site blocking, tab sessions, quick capture and a command palette into one small extension. Everything stays on your device.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" aria-disabled="true" role="link" tabindex="0" title="Kanso is on its way to the Chrome Web Store">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8h9M8.5 14 4 6.5M15.5 14 11 21.5" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+              Add to Chrome <span class="soon">Coming soon</span>
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/devamigo000/kanso-productivity-extension">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+              View the code
+            </a>
+          </div>
+          <p class="cta-note">No account, no tracking. Firefox and Edge builds will follow.</p>
+        </div>
+
+        <div>
+          <div class="enso" id="enso">
+            <svg viewBox="0 0 460 460" role="img" aria-labelledby="enso-title">
+              <title id="enso-title">A focus timer counting down</title>
+              <circle class="track" cx="230" cy="230" r="200" fill="none" stroke-width="2"/>
+              <circle class="ring" id="enso-ring" cx="230" cy="230" r="200" fill="none" stroke-width="16" stroke-linecap="round" transform="rotate(-80 230 230)"/>
+            </svg>
+            <div class="enso-center">
+              <div class="enso-mode" id="enso-mode">Focusing</div>
+              <div class="enso-time" id="enso-time" aria-live="off">18:40</div>
+              <div class="enso-controls">
+                <button type="button" id="enso-toggle">Pause</button>
+                <button type="button" id="enso-reset">Reset</button>
+              </div>
+            </div>
+          </div>
+          <p class="blocked-label" id="blocked-label">Blocked until the session ends</p>
+          <ul class="blocked" aria-labelledby="blocked-label">
+            <li>youtube.com</li>
+            <li>x.com</li>
+            <li>reddit.com</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="replaces" aria-label="What Kanso replaces">
+      <div class="wrap">
+        <p>Does the job of the five extensions you would otherwise install.</p>
+        <ul>
+          <li>Tab manager</li>
+          <li>Site blocker</li>
+          <li>Time tracker</li>
+          <li>Text expander</li>
+          <li>Web clipper</li>
+          <li class="equals" aria-hidden="true">=</li>
+          <li class="one"><img src="assets/icon-128.png" alt="">Kanso</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Everything you reach for, in one quiet place.</h2>
+          <p>Open it from the toolbar, the side panel or the keyboard. Each part works on its own, so turn on only what you need.</p>
+        </div>
+
+        <article class="feature">
+          <div>
+            <h3>Focus without the noise</h3>
+            <p>Start a session and the sites that pull you away are gone until it ends. The time left sits on your toolbar.</p>
+            <ul class="ticks">
+              <li>Pomodoro timer, 25 / 5 / 15 minutes by default and adjustable</li>
+              <li>Blocks the sites you choose, only while a focus session runs</li>
+              <li>Daily time limits per site, with a warning 5 minutes before</li>
+              <li>Hides the YouTube, X and LinkedIn feeds while search and messages keep working</li>
+              <li>White, pink or brown noise, generated on your device</li>
+            </ul>
+          </div>
+          <figure class="feature-media crop" style="margin:0">
+            <img src="assets/focus.png" alt="Kanso popup in light and dark themes showing a focus timer at 18:40 with 3 sites blocked" loading="lazy" width="640" height="680">
+          </figure>
+        </article>
+
+        <article class="feature">
+          <div>
+            <h3>Close 30 tabs. Keep every one.</h3>
+            <p>Save a window of tabs as a session, close them to free up memory, and bring them back when you need them.</p>
+            <ul class="ticks">
+              <li>Group sessions into color-coded workspaces like Work, Research and Reading</li>
+              <li>Restore in this window, a new window, or one link at a time</li>
+              <li>Tabs you haven't used for hours move to the Corral, ready to restore</li>
+              <li>Open Kanso in Chrome's side panel next to your work</li>
+            </ul>
+          </div>
+          <figure class="feature-media crop" style="margin:0">
+            <img src="assets/sessions.png" alt="Kanso Sessions tab with a saved session called Q1 launch planning containing six tabs" loading="lazy" width="640" height="680">
+          </figure>
+        </article>
+
+        <article class="feature">
+          <div>
+            <h3>Capture ideas in two clicks</h3>
+            <p>Right-click any text to keep it as a highlight with its source link. Jot a task or a note without leaving the page.</p>
+            <ul class="ticks">
+              <li>Save highlights, links and whole pages from the right-click menu</li>
+              <li>Tasks and notes from the popup, with "Save this page" one click away</li>
+              <li>Type <code>/sig</code> or <code>/standup</code> in any text box to expand a snippet</li>
+              <li>Snippets fill in <code>{{date}}</code>, <code>{{time}}</code> and <code>{{clipboard}}</code> for you</li>
+            </ul>
+          </div>
+          <figure class="feature-media crop" style="margin:0">
+            <img src="assets/capture.png" alt="Kanso Capture tab with a task list and a saved highlight" loading="lazy" width="640" height="680">
+          </figure>
+        </article>
+
+        <article class="feature">
+          <div>
+            <h3>Your day on one page</h3>
+            <p>The dashboard keeps today's three priorities, your focus timer and pinned workspaces together. Your New Tab page is left alone.</p>
+            <ul class="ticks">
+              <li>Today's Top 3, checked off as you go</li>
+              <li>Start, stop and count focus sessions</li>
+              <li>Open a pinned workspace's tabs in one click</li>
+            </ul>
+          </div>
+          <figure class="feature-media wide" style="margin:0">
+            <img src="assets/dashboard.png" alt="Kanso dashboard showing today's top 3 priorities, a focus timer and pinned workspaces" loading="lazy" width="900" height="510">
+          </figure>
+        </article>
+      </div>
+    </section>
+
+    <section class="palette-band" id="palette">
+      <div class="wrap">
+        <div class="palette-copy">
+          <h2>Every action is a keystroke away.</h2>
+          <div class="big-keys" aria-label="Control Shift K">
+            <kbd>Ctrl</kbd><span>+</span><kbd>Shift</kbd><span>+</span><kbd>K</kbd>
+          </div>
+          <p>Press it on any page to jump to an open tab, restore a saved session, start a focus session or add a task without touching the mouse. It's <code>Cmd+Shift+K</code> on a Mac.</p>
+          <p>This page has one too. Try it here, or press the shortcut anywhere on the page.</p>
+        </div>
+        <div>
+          <div class="palette" id="inline-palette"></div>
+          <p class="palette-toast" id="palette-toast" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="privacy" id="privacy">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Your data stays in your browser.</h2>
+          <p>Kanso keeps everything in your browser's local storage. There is nothing to sign up for and nothing sent to a server.</p>
+          <a class="btn btn-ghost btn-sm" href="privacy.html">Read the privacy policy</a>
+        </div>
+        <dl class="facts">
+          <div><dt>No account</dt><dd>Install it and start. Your sessions, tasks and notes never leave your device.</dd></div>
+          <div><dt>No tracking</dt><dd>No analytics, no ads, no third-party scripts and no servers.</dd></div>
+          <div><dt>Small permissions</dt><dd>Site access is asked for only when you turn on a feature that needs it, one site at a time.</dd></div>
+          <div><dt>Yours to take</dt><dd>Export everything to JSON or Markdown and import it into another browser.</dd></div>
+          <div><dt>Sync if you want</dt><dd>Settings and snippets can sync through your browser's own account. Kanso never sees them.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="details" aria-labelledby="details-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="details-title">Small things, done properly.</h2>
+        </div>
+        <div class="details-grid">
+          <div>
+            <h3>Light, Dark and OLED</h3>
+            <p>Every screen follows the theme you pick. Try them on this page.</p>
+            <div class="theme-switch" role="group" aria-label="Page theme">
+              <button type="button" data-theme-set="light" aria-pressed="true">Light</button>
+              <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+              <button type="button" data-theme-set="oled" aria-pressed="false">OLED</button>
+            </div>
+          </div>
+          <div>
+            <h3>A calm "Stay focused" page</h3>
+            <p>Open a blocked site and you see how long is left in your session instead of an error.</p>
+          </div>
+          <div>
+            <h3>Your shortcut, your way</h3>
+            <p>Change the palette shortcut at chrome://extensions/shortcuts if it clashes with something you use.</p>
+          </div>
+          <div>
+            <h3>Breaks you notice</h3>
+            <p>A notification tells you when a session or break is over, even with the popup closed.</p>
+          </div>
+          <div>
+            <h3>Fair time limits</h3>
+            <p>Daily limits pause while you're away from the computer and reset at midnight.</p>
+          </div>
+          <div>
+            <h3>Built for every browser</h3>
+            <p>Made on Manifest V3 for Chrome first, with Firefox and Edge builds ready to follow.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="wrap">
+        <img src="assets/icon-128.png" alt="">
+        <h2>Kanso is coming to the Chrome Web Store.</h2>
+        <p>Watch the repository on GitHub to hear when it's live, or build it from the source and load it in Chrome today.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" aria-disabled="true" role="link" tabindex="0" title="Kanso is on its way to the Chrome Web Store">Add to Chrome <span class="soon">Coming soon</span></a>
+          <a class="btn btn-ghost" href="https://github.com/devamigo000/kanso-productivity-extension">Watch on GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Kanso, a calmer way to browse.</span>
+      <nav aria-label="Footer">
+        <a href="privacy.html">Privacy policy</a>
+        <a href="https://github.com/devamigo000/kanso-productivity-extension">GitHub</a>
+        <a href="https://github.com/devamigo000/kanso-productivity-extension/issues">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <div class="modal" id="palette-modal" aria-hidden="true">
+    <div class="palette" id="modal-palette" role="dialog" aria-modal="true" aria-label="Command palette"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
