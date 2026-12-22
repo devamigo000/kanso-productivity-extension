@@ -350,7 +350,8 @@ kbd {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
-  margin: 1.5rem 0 0;
+  margin: 1.5rem auto 0;
+  max-width: 430px;
   padding: 0;
   list-style: none;
   font-size: 0.92rem;
@@ -363,7 +364,8 @@ kbd {
   margin-top: 1.25rem;
 }
 .blocked li {
-  padding: 0.3rem 0.8rem;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.85rem;
   border-radius: 999px;
   background: var(--surface);
   border: 1px solid var(--rule);
