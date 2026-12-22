@@ -231,6 +231,8 @@ export default defineBackground(() => {
     await ensureAlarms();
     // Kanso needs an account, so start new users on the sign-in screen.
     if (reason === 'install' && !(await loadUser())) await openDashboard();
+    // Pick up account fields this version added, such as the profile picture.
+    if (reason === 'update') await refreshSession();
   });
 
   browser.runtime.onStartup.addListener(async () => {

@@ -6,9 +6,9 @@ Kanso is a browser extension for managing tabs, focusing and capturing notes. It
 
 ## Your account
 
-You need to sign in with Google to use Kanso. When you do, Google shares your name, email address, profile picture link and Google account ID with Kanso. They are stored with Supabase, the service that runs Kanso's sign-in, along with sign-in records such as the time and IP address. A sign-in token, your name and your email are also kept in your browser so you stay signed in.
+You need to sign in with Google to use Kanso. When you do, Google shares your name, email address, profile picture link and Google account ID with Kanso. They are stored with Supabase, the service that runs Kanso's sign-in, along with sign-in records such as the time and IP address. A sign-in token, your name, your email and the picture link are also kept in your browser so you stay signed in, and Kanso can show which account you're using. The picture itself is loaded from Google when you open Kanso.
 
-This information is used only to create your account and sign you in. It is never sold or used for advertising. Kanso never sees your Google password. See the [Supabase privacy policy](https://supabase.com/privacy).
+This information is used only to create your account, sign you in and show you which account you're using. It is never sold or used for advertising. Kanso never sees your Google password. See the [Supabase privacy policy](https://supabase.com/privacy).
 
 ## What Kanso stores
 
@@ -29,7 +29,7 @@ Kanso stores the following on your device only, using your browser's local exten
 - Kanso does not sell your data, and shares your account details only with Supabase to run sign-in.
 - Kanso does not read the content of the pages you visit. It only reads text you select when you choose "Save highlight to Kanso" or "Add as Kanso task" from the right-click menu.
 - If you turn on text snippets, Kanso checks what you type in text boxes for your triggers (like /sig) so it can expand them. Typed text is never stored or sent anywhere.
-- If you turn on feed hiding, Kanso adds styles to YouTube, X or LinkedIn to hide their recommendation feeds. It does not read those pages.
+- If you turn on feed hiding for a site (YouTube, TikTok, Instagram, Facebook, X, LinkedIn or Reddit), Kanso adds styles to that site to hide the parts you chose, pauses videos inside them, and can open YouTube Shorts as normal videos. It uses the page's address to tell which page you are on. It does not collect or send anything from those sites.
 
 ## Permissions
 
@@ -44,13 +44,13 @@ Kanso stores the following on your device only, using your browser's local exten
 - **Context menus:** to add "Save to Kanso" items to the right-click menu.
 - **Notifications:** to tell you when a focus session or break ends.
 - **Scripting and active tab:** to open the command palette on the current page when you press the keyboard shortcut, and to run the optional feed hiding and snippet features.
-- **Optional access to YouTube, X and LinkedIn:** asked for only when you turn on feed hiding for that site.
+- **Optional access to YouTube, TikTok, Instagram, Facebook, X, LinkedIn and Reddit:** asked for only when you turn on feed hiding for that site.
 - **Optional access to all sites:** asked for only when you turn on text snippets.
 - **Optional clipboard read:** asked for only if you allow {{clipboard}} in snippets. Kanso reads the clipboard only at the moment a snippet using it expands.
 
 ## Your control
 
-You can export all your data as JSON or Markdown, import it into another browser, or delete it at any time by removing the extension. Signing out in Settings removes the sign-in from your browser. To delete your account, use the contact below.
+You can export all your data as JSON or Markdown, import it into another browser, or delete it at any time by removing the extension. Logging out removes the sign-in from your browser. To delete your account, use the contact below.
 
 ## Contact
 

@@ -28,6 +28,7 @@ export function withDefaults(raw: Partial<KansoData> | undefined): KansoData {
       ...DEFAULT_DATA.focusConfig,
       ...raw.focusConfig,
       feedEradicator: { ...DEFAULT_DATA.focusConfig.feedEradicator, ...raw.focusConfig?.feedEradicator },
+      feedParts: { ...raw.focusConfig?.feedParts },
     },
     focusState: { ...DEFAULT_DATA.focusState, ...raw.focusState },
     settings: { ...DEFAULT_DATA.settings, ...raw.settings },

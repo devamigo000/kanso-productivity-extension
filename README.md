@@ -34,7 +34,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 - **Focus timer:** 25-minute sessions with 5 and 15-minute breaks, all adjustable. The time left shows on the toolbar icon, and every fourth session earns a long break.
 - **Site blocking:** the sites you list, subdomains included, are blocked while a focus session is running.
 - **Daily time limits:** set the minutes per day for a site. Kanso warns you 5 minutes before the limit, then blocks the site until midnight.
-- **Feed hiding:** hide the recommendation feeds on YouTube, X and LinkedIn. Search, videos and messages stay.
+- **Feed hiding:** hide the distracting parts of YouTube, TikTok, Instagram, Facebook, X, LinkedIn and Reddit. You choose what to hide on each site, such as the home feed, Shorts, Reels, Explore, stories or comments. Search and messages stay.
 - **Focus sounds:** white, pink or brown noise during focus sessions, generated on your device.
 
 ### Tabs
@@ -140,7 +140,7 @@ Kanso asks for no website access when you install it. These are requested only w
 | Feature | Access requested |
 | --- | --- |
 | "Stay focused" page | The site you're blocking |
-| Feed hiding | YouTube, X or LinkedIn, one at a time |
+| Feed hiding | YouTube, TikTok, Instagram, Facebook, X, LinkedIn or Reddit, one at a time |
 | Text snippets | All sites, to notice triggers as you type. What you type is never stored or sent. |
 | `{{clipboard}}` in snippets | Reading the clipboard |
 

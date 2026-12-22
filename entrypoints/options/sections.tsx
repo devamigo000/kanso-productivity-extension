@@ -1,15 +1,15 @@
-import { send } from '@/lib/messages';
-import { useUser } from '@/lib/useUser';
+import { Account } from '@/components/Account';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useKanso } from '@/lib/store';
 import { Button, Card, inputClass } from '@/components/ui';
 import { normalizeDomain } from '@/lib/domains';
-import { FEED_SITES, ALL_SITES } from '@/lib/feeds';
+import { ALL_SITES } from '@/lib/feeds';
+import { FEED_SITE_KEYS, FEED_SITES, partHidden, type FeedSite } from '@/lib/feedSites';
 import { formatMinutes, loadUsage, USAGE_KEY, type Usage } from '@/lib/usage';
 import { NoisePlayer } from '@/lib/noiseGen';
 import { validTrigger } from '@/lib/snippets';
 import { newId } from '@/lib/id';
-import type { FeedEradicator, Noise } from '@/lib/types';
+import type { Noise } from '@/lib/types';
 
 export function Section({ id, title, description, children }: { id: string; title: string; description?: string; children: ReactNode }) {
   return (
@@ -160,11 +160,11 @@ export function FeedSettings() {
 
   useEffect(() => {
     Promise.all(
-      Object.entries(FEED_SITES).map(async ([k, s]) => [k, await browser.permissions.contains({ origins: s.origins })] as const),
+      FEED_SITE_KEYS.map(async (k) => [k, await browser.permissions.contains({ origins: FEED_SITES[k].origins })] as const),
     ).then((p) => setGranted(Object.fromEntries(p)));
   }, [focusConfig.feedEradicator]);
 
-  const toggle = async (key: keyof FeedEradicator, on: boolean) => {
+  const toggle = async (key: FeedSite, on: boolean) => {
     if (on) {
       const ok = await browser.permissions.request({ origins: FEED_SITES[key].origins }).catch(() => false);
       if (!ok) return;
@@ -175,22 +175,46 @@ export function FeedSettings() {
     }));
   };
 
+  const setPart = (site: FeedSite, part: string, hide: boolean) =>
+    update((d) => ({
+      ...d,
+      focusConfig: { ...d.focusConfig, feedParts: { ...d.focusConfig.feedParts, [`${site}.${part}`]: hide } },
+    }));
+
   return (
     <Section
       id="feeds"
       title="Hide distracting feeds"
-      description="Hides recommendation feeds while search, watching and messages keep working. Kanso asks for access to each site you turn on. Reload open tabs to apply."
+      description="Turn on a site, then choose what to hide on it. Search and messages keep working. Kanso asks for access to each site you turn on. Reload that site's open tabs the first time."
     >
       <ul className="flex flex-col gap-3">
-        {(Object.keys(FEED_SITES) as (keyof FeedEradicator)[]).map((k) => (
-          <li key={k} className="flex items-center justify-between text-sm">
-            <span>
-              {FEED_SITES[k].label}
-              {focusConfig.feedEradicator[k] && granted[k] === false && (
-                <span className="ml-2 text-xs text-red-600 dark:text-red-400">needs site access</span>
-              )}
-            </span>
-            <Toggle checked={focusConfig.feedEradicator[k]} onChange={(v) => toggle(k, v)} label={`Hide ${FEED_SITES[k].label} feed`} />
+        {FEED_SITE_KEYS.map((k) => (
+          <li key={k} className="text-sm">
+            <div className="flex items-center justify-between">
+              <span>
+                {FEED_SITES[k].label}
+                {focusConfig.feedEradicator[k] && granted[k] === false && (
+                  <span className="ml-2 text-xs text-red-600 dark:text-red-400">needs site access</span>
+                )}
+              </span>
+              <Toggle checked={focusConfig.feedEradicator[k]} onChange={(v) => toggle(k, v)} label={`Hide ${FEED_SITES[k].label} feeds`} />
+            </div>
+            {focusConfig.feedEradicator[k] && (
+              <fieldset className="mt-2 flex flex-col gap-1.5 border-l-2 border-border pl-3">
+                <legend className="sr-only">What to hide on {FEED_SITES[k].label}</legend>
+                {Object.entries(FEED_SITES[k].parts).map(([part, { label }]) => (
+                  <label key={part} className="flex items-center gap-2 text-muted">
+                    <input
+                      type="checkbox"
+                      className="accent-accent"
+                      checked={partHidden(focusConfig.feedParts, k, part)}
+                      onChange={(e) => setPart(k, part, e.target.checked)}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </fieldset>
+            )}
           </li>
         ))}
       </ul>
@@ -397,17 +421,9 @@ export function SyncSettings() {
 }
 
 export function AccountSettings() {
-  const user = useUser();
-  if (!user) return null;
   return (
-    <Section id="account" title="Account" description="Signing out locks Kanso. Your data stays on this device for when you sign back in.">
-      <div className="flex items-center justify-between gap-3 text-sm">
-        <div className="min-w-0">
-          <p className="truncate font-medium">{user.name}</p>
-          {user.name !== user.email && <p className="truncate text-muted">{user.email}</p>}
-        </div>
-        <Button onClick={() => send({ type: 'sign-out' })}>Sign out</Button>
-      </div>
+    <Section id="account" title="Account" description="Logging out locks Kanso. Your data stays on this device for when you sign back in.">
+      <Account />
     </Section>
   );
 }

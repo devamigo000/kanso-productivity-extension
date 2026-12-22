@@ -22,7 +22,7 @@ FOCUS WITHOUT THE NOISE
 • Blocks the distracting sites you choose, only while a focus session is running
 • Notifies you when it's time for a break
 • Daily time limits per site, with a warning 5 minutes before
-• Hide the YouTube, X and LinkedIn feeds while keeping search and messages
+• Hide feeds on YouTube, TikTok, Instagram, Facebook, X, LinkedIn and Reddit, and choose what to hide on each: home feed, Shorts, Reels, Explore, stories and more
 • Optional white, pink or brown noise, generated on your device
 
 CLOSE TABS, KEEP THEM
@@ -74,7 +74,7 @@ Kanso helps users stay focused and organized while browsing: a focus timer with 
 - **contextMenus:** Add "Save highlight / link / page to Kanso" and "Add as Kanso task" to the right-click menu.
 - **scripting:** Inject the command palette into the current tab when the user presses the shortcut; register the optional feed-hiding and snippet scripts after the user turns them on and grants site access.
 - **activeTab:** Get temporary access to the current tab only when the user invokes the command palette.
-- **Optional host permissions (`*://*/*`, `<all_urls>`):** Nothing is requested at install. Requested only when the user acts: one site at a time for blocked sites (to show Kanso's "Stay focused" page instead of an error) and for YouTube/X/LinkedIn feed hiding; all sites only when the user turns on text snippets, which must detect triggers in any text field.
+- **Optional host permissions (`*://*/*`, `<all_urls>`):** Nothing is requested at install. Requested only when the user acts: one site at a time for blocked sites (to show Kanso's "Stay focused" page instead of an error) and for feed hiding on YouTube/TikTok/Instagram/Facebook/X/LinkedIn/Reddit; all sites only when the user turns on text snippets, which must detect triggers in any text field.
 - **Optional clipboardRead:** Requested only if the user allows the {{clipboard}} snippet placeholder.
 - **Remote code:** No, Kanso does not use remote code. All code is in the package.
 

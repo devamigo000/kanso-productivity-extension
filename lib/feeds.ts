@@ -1,10 +1,5 @@
-import type { FeedEradicator, KansoData } from './types';
-
-export const FEED_SITES: Record<keyof FeedEradicator, { label: string; origins: string[] }> = {
-  youtube: { label: 'YouTube', origins: ['*://*.youtube.com/*'] },
-  twitter: { label: 'X / Twitter', origins: ['*://*.x.com/*', '*://x.com/*', '*://*.twitter.com/*', '*://twitter.com/*'] },
-  linkedin: { label: 'LinkedIn', origins: ['*://*.linkedin.com/*'] },
-};
+import { FEED_SITE_KEYS, FEED_SITES } from './feedSites';
+import type { KansoData } from './types';
 
 const FEED_SCRIPT_ID = 'kanso-feeds';
 const SNIPPET_SCRIPT_ID = 'kanso-snippets';
@@ -19,8 +14,9 @@ async function setRegistration(id: string, script: Parameters<typeof browser.scr
 /** Register the feed-hiding script on the sites the user turned on and granted access to. */
 export async function syncFeedScript(data: KansoData) {
   const matches: string[] = [];
-  for (const [key, site] of Object.entries(FEED_SITES) as [keyof FeedEradicator, (typeof FEED_SITES)['youtube']][]) {
+  for (const key of FEED_SITE_KEYS) {
     if (!data.focusConfig.feedEradicator[key]) continue;
+    const site = FEED_SITES[key];
     if (await browser.permissions.contains({ origins: site.origins })) matches.push(...site.origins);
   }
   await setRegistration(

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useKanso } from '@/lib/store';
 import { useApplyTheme } from '@/lib/theme';
+import { Account } from '@/components/Account';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { FocusPanel } from '@/components/FocusPanel';
 import { SessionsPanel } from '@/components/SessionsPanel';
@@ -98,6 +99,10 @@ export default function App({ sidePanel = false }: { sidePanel?: boolean }) {
           </>
         )}
       </main>
+
+      <footer className="border-t border-border px-4 py-2.5">
+        <Account />
+      </footer>
     </div>
   );
 }

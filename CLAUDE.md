@@ -21,7 +21,7 @@ If a task fits none of these, use `sonnet`. If it spans two rows, use the higher
 - Sign-in: `lib/auth.ts`
 - Saved data: `lib/types.ts`, `lib/storage.ts`, `lib/store.ts`, `lib/sync.ts`, and import in `lib/export.ts`
 - Blocking, timer and time limits: `lib/blocking.ts`, `lib/focus.ts`, `lib/usage.ts`
-- Scripts that run on other people's pages: `entrypoints/feeds.ts`, `entrypoints/snippets.ts`, `entrypoints/palette.tsx`, `lib/feeds.ts`
+- Scripts that run on other people's pages: `entrypoints/feeds.ts`, `entrypoints/snippets.ts`, `entrypoints/palette.tsx`, `lib/feeds.ts`, `lib/feedSites.ts`
 - Permissions or anything else in the manifest (`wxt.config.ts`)
 - Privacy policy changes
 - Planning a new feature, finding a bug whose cause is unknown, and the final review before a store release

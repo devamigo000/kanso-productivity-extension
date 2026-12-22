@@ -1,72 +1,61 @@
 /**
- * Hides algorithmic feeds on YouTube, X and LinkedIn while keeping search, watching and messaging working.
- * Registered at runtime only for sites the user turned on. Selectors may need updates as those sites change.
+ * Hides the distracting parts of social sites that the user picked in Settings, while search, watching and messaging keep working.
+ * Registered at runtime only for sites the user turned on. What gets hidden is listed in lib/feedSites.ts.
  */
 import { loadUser, onUserChanged } from '@/lib/auth';
+import { rulesFor, siteForHost } from '@/lib/feedSites';
 import { loadData, onDataChanged } from '@/lib/storage';
-import type { FeedEradicator } from '@/lib/types';
+import type { KansoData } from '@/lib/types';
 
-type Site = keyof FeedEradicator;
-
-const CSS: Record<Site, string> = {
-  youtube: `
-    html[data-kanso-home] ytd-browse[page-subtype="home"] #primary,
-    html[data-kanso-home] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
-    ytd-watch-next-secondary-results-renderer, #related,
-    ytd-reel-shelf-renderer, ytd-rich-shelf-renderer[is-shorts],
-    .ytp-endscreen-content, .ytp-ce-element { display: none !important; }`,
-  twitter: `
-    html[data-kanso-home] [data-testid="primaryColumn"] section[role="region"],
-    [aria-label="Timeline: Trending now"], [aria-label="Who to follow"],
-    [data-testid="sidebarColumn"] [aria-label$="trending"] { display: none !important; }`,
-  linkedin: `
-    html[data-kanso-home] main .scaffold-finite-scroll,
-    html[data-kanso-home] main [data-finite-scroll-hotkey-context="FEED"],
-    html[data-kanso-home] .feed-shared-update-v2,
-    aside .feed-follows-module, #feed-news-module { display: none !important; }`,
-};
-
-function siteFor(host: string): Site | null {
-  if (host.endsWith('youtube.com')) return 'youtube';
-  if (host === 'x.com' || host.endsWith('.x.com') || host.endsWith('twitter.com')) return 'twitter';
-  if (host.endsWith('linkedin.com')) return 'linkedin';
-  return null;
-}
-
-function isHome(site: Site, path: string): boolean {
-  if (site === 'youtube') return path === '/' || path === '';
-  if (site === 'twitter') return path === '/home';
-  return path.startsWith('/feed');
-}
+/** Shown on a page that would otherwise look broken because its feed is gone. */
+const NOTICE = `html > body::after {
+  content: "Feed hidden by Kanso"; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 2147483647;
+  padding: 6px 12px; border-radius: 999px; background: rgba(30, 41, 59, 0.9); color: #fff; font: 13px/1.4 system-ui, sans-serif; pointer-events: none; }`;
 
 export default defineUnlistedScript(() => {
-  const site = siteFor(location.hostname);
+  const site = siteForHost(location.hostname);
   if (!site) return;
 
   const style = document.createElement('style');
   style.id = 'kanso-feed-style';
-  style.textContent = CSS[site];
-  let turnedOn = false;
+  let config: KansoData['focusConfig'] | null = null;
   let signedIn = false;
   let lastPath = '';
+  let hidden: string[] = [];
 
-  const apply = () => {
-    const enabled = turnedOn && signedIn;
-    if (enabled && !style.isConnected) (document.head ?? document.documentElement).append(style);
-    if (!enabled) style.remove();
-    const home = enabled && isHome(site, location.pathname);
-    if (home) document.documentElement.setAttribute('data-kanso-home', '');
-    else document.documentElement.removeAttribute('data-kanso-home');
+  const pauseIfHidden = (el: EventTarget | null) => {
+    if (el instanceof HTMLMediaElement && !el.paused && hidden.some((s) => el.closest(s))) el.pause();
   };
 
-  loadData().then((d) => {
-    turnedOn = d.focusConfig.feedEradicator[site];
+  const apply = () => {
+    lastPath = location.pathname;
+    if (!config?.feedEradicator[site] || !signedIn) {
+      hidden = [];
+      style.remove();
+      return;
+    }
+    const rules = rulesFor(site, config.feedParts, location.pathname);
+    if (rules.redirect) {
+      location.replace(rules.redirect);
+      return;
+    }
+    hidden = rules.hide;
+    // One rule per selector, so a selector the browser can't read doesn't cancel the others.
+    const css = hidden.map((s) => `${s} { display: none !important; }`).join('\n') + (rules.feedPage ? NOTICE : '');
+    if (style.textContent !== css) style.textContent = css;
+    if (!style.isConnected) (document.head ?? document.documentElement).append(style);
+    document.querySelectorAll('video, audio').forEach(pauseIfHidden);
+  };
+
+  // A hidden video would still play its sound.
+  document.addEventListener('play', (e) => pauseIfHidden(e.target), true);
+
+  const setData = (d: KansoData) => {
+    config = d.focusConfig;
     apply();
-  });
-  onDataChanged((d) => {
-    turnedOn = d.focusConfig.feedEradicator[site];
-    apply();
-  });
+  };
+  loadData().then(setData);
+  onDataChanged(setData);
 
   const setUser = (user: unknown) => {
     signedIn = !!user;
@@ -75,11 +64,8 @@ export default defineUnlistedScript(() => {
   loadUser().then(setUser);
   onUserChanged(setUser);
 
-  // These sites are single-page apps: watch for in-app navigation.
+  // These sites are single-page apps: watch for in-app navigation, and for the site dropping our style.
   setInterval(() => {
-    if (location.pathname !== lastPath) {
-      lastPath = location.pathname;
-      apply();
-    }
+    if (location.pathname !== lastPath || (hidden.length && !style.isConnected)) apply();
   }, 400);
 });

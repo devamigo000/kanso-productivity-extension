@@ -3,7 +3,7 @@
  * Sign-in, refresh and sign-out run in the background worker, because the popup closes when Google's window opens.
  * The session has its own storage key so exports and sync never include it.
  */
-import type { KansoData } from './types';
+import { DEFAULT_DATA, type KansoData } from './types';
 
 const AUTH_KEY = 'kanso_auth';
 const SUPABASE_URL = ((import.meta.env.WXT_SUPABASE_URL as string | undefined) ?? '').replace(/\/+$/, '');
@@ -16,6 +16,8 @@ export interface AuthUser {
   id: string;
   email: string;
   name: string;
+  /** Link to the Google profile picture, if there is one. */
+  picture?: string;
 }
 
 interface AuthSession {
@@ -27,7 +29,7 @@ interface AuthSession {
 interface TokenResponse {
   access_token: string;
   refresh_token: string;
-  user: { id: string; email?: string; user_metadata?: { full_name?: string; name?: string } };
+  user: { id: string; email?: string; user_metadata?: { full_name?: string; name?: string; avatar_url?: string } };
 }
 
 class AuthError extends Error {
@@ -74,7 +76,7 @@ export function lockedData(d: KansoData): KansoData {
     focusConfig: {
       ...d.focusConfig,
       dailyBudgets: {},
-      feedEradicator: { youtube: false, twitter: false, linkedin: false },
+      feedEradicator: DEFAULT_DATA.focusConfig.feedEradicator,
     },
     settings: { ...d.settings, autoArchiveHours: null, ambientNoise: 'off', snippetsEnabled: false, syncEnabled: false },
   };
@@ -100,10 +102,16 @@ async function requestSession(grant: 'pkce' | 'refresh_token', body: unknown): P
   const res = await post(`token?grant_type=${grant}`, body);
   const { access_token, refresh_token, user } = (await res.json()) as TokenResponse;
   const email = user.email ?? '';
+  const { full_name, name, avatar_url } = user.user_metadata ?? {};
   return {
     accessToken: access_token,
     refreshToken: refresh_token,
-    user: { id: user.id, email, name: user.user_metadata?.full_name ?? user.user_metadata?.name ?? email },
+    user: {
+      id: user.id,
+      email,
+      name: full_name || name || email,
+      picture: avatar_url?.startsWith('https://') ? avatar_url : undefined,
+    },
   };
 }
 

@@ -1,3 +1,5 @@
+import type { FeedParts, FeedSite } from './feedSites';
+
 export type Theme = 'light' | 'dark' | 'oled' | 'system';
 export type FocusMode = 'work' | 'shortBreak' | 'longBreak';
 
@@ -48,14 +50,13 @@ export interface FocusConfig {
   blocklist: string[];
   /** domain -> minutes allowed per day */
   dailyBudgets: Record<string, number>;
+  /** Sites where feed hiding is on. */
   feedEradicator: FeedEradicator;
+  /** Which parts of those sites to hide, where the user changed the default. */
+  feedParts: FeedParts;
 }
 
-export interface FeedEradicator {
-  youtube: boolean;
-  twitter: boolean;
-  linkedin: boolean;
-}
+export type FeedEradicator = Record<FeedSite, boolean>;
 
 export type Noise = 'off' | 'white' | 'pink' | 'brown';
 
@@ -115,7 +116,16 @@ export const DEFAULT_DATA: KansoData = {
     longBreakMinutes: 15,
     blocklist: [],
     dailyBudgets: {},
-    feedEradicator: { youtube: false, twitter: false, linkedin: false },
+    feedEradicator: {
+      youtube: false,
+      tiktok: false,
+      instagram: false,
+      facebook: false,
+      twitter: false,
+      linkedin: false,
+      reddit: false,
+    },
+    feedParts: {},
   },
   focusState: {
     isActive: false,
