@@ -13,7 +13,8 @@
     "dev:firefox": "wxt -b firefox --mv3",
     "build:firefox": "wxt build -b firefox --mv3",
     "zip:firefox": "wxt zip -b firefox --mv3",
-    "zip:edge": "wxt zip -b edge"
+    "zip:edge": "wxt zip -b edge",
+    "zip:download": "node scripts/zip-download.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

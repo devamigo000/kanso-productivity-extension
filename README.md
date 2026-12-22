@@ -15,7 +15,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 </div>
 
 > [!NOTE]
-> Kanso isn't on the Chrome Web Store yet. Until then, [install it from source](#install-from-source).
+> Kanso isn't in the browser stores yet. [Download it from the website](https://devamigo000.github.io/kanso-productivity-extension/#download) for Chrome, Edge or Firefox, or [install it from source](#install-from-source).
 
 ## Contents
 
@@ -115,6 +115,7 @@ Kanso is locked until the user signs in with Google, through [Supabase Auth](htt
 3. **Supabase:** paste the ID and secret on the Google provider page and turn Google on. Turn the **Email** provider off, so Google is the only way in.
 4. **Supabase:** under **Authentication > URL Configuration > Redirect URLs**, add one URL per browser, including the final `/`:
    - **Chrome and Edge:** `https://<extension ID>.chromiumapp.org/`, with the ID shown on Kanso's card in `chrome://extensions`. An unpacked copy and the store version have different IDs, so add both.
+   - **Website downloads:** `https://ijdjhcleabpjcolkbnohglhnbnommgfg.chromiumapp.org/`. The zips from `npm run zip:download` carry a fixed key, so every Chrome and Edge copy installed from them has this ID.
    - **Firefox:** `https://b16efcac1681b3178d2cce7f132745ad71dcfba7.extensions.allizom.org/`. It is the same for every install, and changes only if the add-on ID in `wxt.config.ts` does.
 5. **Kanso:** copy `.env.example` to `.env` and fill in the project URL and publishable key. Then run `npm run build` and reload Kanso.
 
@@ -169,6 +170,7 @@ Built with [WXT](https://wxt.dev/), React, TypeScript, Tailwind CSS and Zustand,
 | `npm run zip` | Zip for the Chrome Web Store |
 | `npm run zip:edge` | Zip for Edge Add-ons |
 | `npm run zip:firefox` | Zip for Firefox Add-ons, plus the source zip Mozilla asks for |
+| `npm run zip:download` | The Chrome, Edge and Firefox zips offered on the website, with a fixed extension ID |
 
 ### Project structure
 

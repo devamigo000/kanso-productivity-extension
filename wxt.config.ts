@@ -1,8 +1,25 @@
 import { defineConfig } from 'wxt';
 import tailwindcss from '@tailwindcss/vite';
 
+// Public half of Kanso's signing key. Chrome and Edge derive the extension ID from it, so every
+// copy installed from the website's download zip gets the same ID (ijdjhcleabpjcolkbnohglhnbnommgfg)
+// and the same Google sign-in redirect URL. Only `npm run zip:download` uses it; the store
+// builds leave it out because the stores assign their own ID. The private key is kept off GitHub.
+const DOWNLOAD_KEY =
+  'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsorFg1vlBbVvyYp5wzJYt5vvtICwCDVj/GhmBv2dP2BRUNp6LYq43RYAoQTbnpd0k2TACodQOc8dyRlRONKrVaUVprJALusaiBhLD4n6bG8SEGHs76fvZNtf7hA8L/oG+zBhRR3xcAUFM/bP3ofx56OVl4iM0YjKXViWH085gQSDwv8ghPyza2ECc67f3UhkMA82mEuCWk5S6nf2kujfM21yxjySJN7dgZuHbAz49nEHkLx7ZKXY7ivHLk4rMbZs6lqaDzq7+QKqJYZS7BX/qfnEUiMmVol3GqVHqZy+d6XPlrZzRk5Gy40NV7WWisfMHhYxIkf+RrOvts+5bu7dwQIDAQAB';
+
+// The config runs in Node; declared here so the type check needs no @types/node.
+declare const process: { env: Record<string, string | undefined> };
+
+// Set by scripts/zip-download.mjs for the website's download packages.
+const download = process.env.KANSO_DOWNLOAD === '1';
+
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
+  ...(download && {
+    outDirTemplate: '{{browser}}-mv{{manifestVersion}}-download',
+    zip: { artifactTemplate: 'kanso-{{version}}-{{browser}}-download.zip' },
+  }),
   vite: () => ({
     plugins: [tailwindcss()],
   }),
@@ -18,6 +35,7 @@ export default defineConfig({
     const firefox = browser === 'firefox';
     return {
       name: 'Kanso',
+      ...(download && !firefox && { key: DOWNLOAD_KEY }),
       description: 'Focus timer, site blocking, tab sessions, quick capture, snippets and a command palette. Your data stays on your device.',
       permissions: [
         'storage',

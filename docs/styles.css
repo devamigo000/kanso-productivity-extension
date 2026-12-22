@@ -689,6 +689,142 @@ kbd {
   }
 }
 
+/* ---------- Download ---------- */
+
+.download {
+  padding: clamp(4rem, 8vw, 7rem) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.browsers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-block: 1px solid var(--rule);
+}
+.browser {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 2rem 2rem 2rem 0;
+}
+.browser + .browser {
+  border-left: 1px solid var(--rule);
+  padding-left: 2rem;
+}
+.browser h3 {
+  font-size: 1.8rem;
+  letter-spacing: -0.035em;
+  font-stretch: 88%;
+  margin: 0;
+}
+.browser p {
+  color: var(--muted);
+  margin: 0 0 1rem;
+  font-size: 1rem;
+}
+.browser small {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 0.4rem;
+}
+.browser.suggested h3::after {
+  content: 'Your browser';
+  margin-left: 0.6rem;
+  vertical-align: middle;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  font-stretch: 100%;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.install {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  max-width: 46rem;
+}
+.install h3 {
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+  margin: 0 0 1rem;
+}
+.install-tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  margin-bottom: 1.75rem;
+}
+.install-tabs button {
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 0.4rem 1.1rem;
+  border-radius: 999px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.install-tabs button[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.steps ol {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 3rem;
+  min-height: 2rem;
+  padding-top: 0.15rem;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border: 2px solid var(--accent);
+  color: var(--accent);
+}
+.steps code,
+.install-foot code {
+  font-family: ui-monospace, 'Cascadia Code', Menlo, monospace;
+  font-size: 0.85em;
+  background: var(--accent-soft);
+  padding: 0.05em 0.35em;
+  border-radius: 5px;
+}
+.steps-note {
+  margin: 1.5rem 0 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+  font-size: 1rem;
+}
+.install-foot {
+  margin: 2rem 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
 /* ---------- Privacy ---------- */
 
 .privacy {
@@ -882,6 +1018,17 @@ kbd {
   }
   .details-grid {
     grid-template-columns: 1fr 1fr;
+  }
+  .browsers {
+    grid-template-columns: 1fr;
+  }
+  .browser,
+  .browser + .browser {
+    border-left: 0;
+    padding: 1.75rem 0;
+  }
+  .browser + .browser {
+    border-top: 1px solid var(--rule);
   }
   .nav {
     display: none;

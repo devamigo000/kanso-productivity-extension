@@ -83,6 +83,7 @@
     { group: 'Actions', label: 'Switch to dark theme', hint: 'Theme', run: () => { setTheme('dark'); toast('Dark theme on.'); } },
     { group: 'Actions', label: 'Switch to OLED theme', hint: 'Theme', run: () => { setTheme('oled'); toast('OLED theme on.'); } },
     { group: 'Actions', label: 'Switch to light theme', hint: 'Theme', run: () => { setTheme('light'); toast('Light theme on.'); } },
+    { group: 'Go to', label: 'Download Kanso', hint: 'Chrome, Edge, Firefox', run: () => go('download') },
     { group: 'Go to', label: 'Features', hint: 'Section', run: () => go('features') },
     { group: 'Go to', label: 'Privacy', hint: 'Section', run: () => go('privacy') },
     { group: 'Go to', label: 'Privacy policy', hint: 'privacy.html', run: () => (location.href = 'privacy.html') },
@@ -199,6 +200,39 @@
       modal.classList.contains('open') ? closeModal() : openModal();
     }
   });
+
+  /* ---------- Download: install tabs, suggest the visitor's browser ---------- */
+  const tabs = $$('.install-tabs [role="tab"]');
+  function selectTab(tab, focus) {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => selectTab(t));
+    t.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        selectTab(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+      }
+    });
+  });
+  const ua = navigator.userAgent;
+  const mine = /Edg\//.test(ua) ? 'edge' : /Firefox\//.test(ua) ? 'firefox' : /Chrome\//.test(ua) ? 'chrome' : null;
+  if (mine && tabs.length) {
+    selectTab(document.getElementById(`tab-${mine}`));
+    const btn = $(`[data-dl="${mine}"]`);
+    if (btn) btn.closest('.browser').classList.add('suggested');
+  }
+  // Show the matching steps when someone downloads
+  $$('[data-dl]').forEach((a) => a.addEventListener('click', () => {
+    const t = document.getElementById(`tab-${a.dataset.dl}`);
+    if (t) selectTab(t);
+  }));
 
   // Mac users see Cmd in the header hint
   if (/Mac|iPhone|iPad/.test(navigator.platform)) {
