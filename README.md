@@ -8,9 +8,9 @@
 
 Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 
-[Website](https://devamigo000.github.io/kanso-productivity-extension/) · [Privacy policy](https://devamigo000.github.io/kanso-productivity-extension/privacy.html) · [Report an issue](https://github.com/devamigo000/kanso-productivity-extension/issues)
+[Website](https://devamigo000.github.io/kanso-productivity-extension/) · [User guide](https://devamigo000.github.io/kanso-productivity-extension/docs.html) · [Privacy policy](https://devamigo000.github.io/kanso-productivity-extension/privacy.html) · [Report an issue](https://github.com/devamigo000/kanso-productivity-extension/issues)
 
-<img src="store/screenshots/1-focus.png" alt="Kanso popup with a focus session running and three sites blocked" width="800">
+<img src="docs/assets/screens/dashboard.png" alt="Kanso dashboard with today's top 3, a running focus timer, pinned workspaces and the last 7 days" width="800">
 
 </div>
 
@@ -67,14 +67,19 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 
 <table>
   <tr>
-    <td width="50%"><img src="store/screenshots/2-sessions.png" alt="Saved tab sessions grouped by workspace"></td>
-    <td width="50%"><img src="store/screenshots/3-command-palette.png" alt="Command palette open over a web page"></td>
+    <td width="33%"><img src="docs/assets/screens/focus.png" alt="Focus tab with a session running and its goal"></td>
+    <td width="33%"><img src="docs/assets/screens/sessions.png" alt="Sessions tab with a saved session and snooze"></td>
+    <td width="33%"><img src="docs/assets/screens/capture.png" alt="Capture tab with tasks and a reminder"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="store/screenshots/4-capture.png" alt="Tasks and notes in the Capture tab"></td>
-    <td width="50%"><img src="store/screenshots/5-dashboard.png" alt="Dashboard with top 3 priorities, timer and pinned workspaces"></td>
+    <td colspan="3"><img src="docs/assets/screens/palette.png" alt="Command palette searching notes, sessions and actions"></td>
+  </tr>
+  <tr>
+    <td colspan="3"><img src="docs/assets/screens/settings.png" alt="Settings with blocked sites and a weekday schedule"></td>
   </tr>
 </table>
+
+For step-by-step instructions on every feature, see the [user guide](https://devamigo000.github.io/kanso-productivity-extension/docs.html).
 
 ## Install from source
 

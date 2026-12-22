@@ -148,7 +148,11 @@
       const cur = $(`#${uid}-opt-${sel}`, list);
       if (cur) {
         input.setAttribute('aria-activedescendant', cur.id);
-        cur.scrollIntoView({ block: 'nearest' });
+        // Scroll only the list. scrollIntoView would also scroll the page, which jumped
+        // visitors down to the inline palette as soon as the page loaded.
+        if (cur.offsetTop < list.scrollTop) list.scrollTop = cur.offsetTop;
+        else if (cur.offsetTop + cur.offsetHeight > list.scrollTop + list.clientHeight)
+          list.scrollTop = cur.offsetTop + cur.offsetHeight - list.clientHeight;
       }
     }
     function runAt(i) {

@@ -11,6 +11,7 @@ import type { KansoData } from '@/lib/types';
 import { StrictChallenge, useLockedUntil } from '@/components/StrictChallenge';
 import { formatWhen } from '@/lib/when';
 import { PauseSettings, ReportSettings, ScheduleSettings } from './blocking';
+import { DOCS_URL } from '@/lib/links';
 import {
   AccountSettings,
   AutoArchiveSettings,
@@ -44,6 +45,11 @@ export default function App() {
       <header className="mb-8">
         <h1 className="text-2xl font-semibold tracking-tight">Kanso settings</h1>
         <p className="mt-1 text-sm text-muted">Your tabs, tasks and notes are stored on this device. Only your Google sign-in uses Kanso's account server.</p>
+        <p className="mt-2 text-sm">
+          <a href={DOCS_URL} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">
+            How to use Kanso
+          </a>
+        </p>
       </header>
       {ready && (
         <div className="flex flex-col gap-8">

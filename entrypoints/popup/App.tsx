@@ -6,6 +6,7 @@ import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { FocusPanel } from '@/components/FocusPanel';
 import { SessionsPanel } from '@/components/SessionsPanel';
 import { CapturePanel } from '@/components/CapturePanel';
+import { DOCS_URL } from '@/lib/links';
 
 type Tab = 'focus' | 'sessions' | 'capture';
 
@@ -63,6 +64,15 @@ export default function App({ sidePanel = false }: { sidePanel?: boolean }) {
               ◧
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => browser.tabs.create({ url: DOCS_URL })}
+            className="rounded-md px-1.5 py-0.5 text-sm text-muted hover:bg-surface-2 hover:text-fg"
+            aria-label="How to use Kanso"
+            title="How to use Kanso"
+          >
+            ?
+          </button>
           <button
             type="button"
             onClick={() => browser.runtime.openOptionsPage()}
