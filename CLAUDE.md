@@ -1,0 +1,68 @@
+# Kanso
+
+Browser extension (Manifest V3): focus timer and site blocking, tab sessions, quick capture, snippets, command palette. Built with WXT, React, TypeScript, Tailwind and Zustand. Chrome is the main target; Edge and Firefox also build. `README.md` has the features, commands and folder layout.
+
+## Which model does which task
+
+Match each task to the first row that fits, from top to bottom.
+
+| Model | Effort | Use it for |
+| --- | --- | --- |
+| `fable` | `high` | Only after the user says yes: very large jobs such as the Safari port or a rewrite across most of the code, or a bug `opus` has failed to fix twice. |
+| `opus` | `high` | Work where a mistake loses data, breaks blocking or fails store review. See "Always opus" below. |
+| `sonnet` | `medium` | Clear, contained work: UI in `components/`, the popup, settings, dashboard and side panel; the website in `docs/`; a bug whose cause is known; README, store listing text, release notes and reports. |
+| `haiku` | `low` | Work with no judgment in it: finding where something is, summarizing a file or log, fixing a typo, changing a version number, running a build or zip and reporting the result. |
+
+If a task fits none of these, use `sonnet`. If it spans two rows, use the higher one for the whole task.
+
+### Always opus
+
+- `entrypoints/background.ts`
+- Saved data: `lib/types.ts`, `lib/storage.ts`, `lib/store.ts`, `lib/sync.ts`, and import in `lib/export.ts`
+- Blocking, timer and time limits: `lib/blocking.ts`, `lib/focus.ts`, `lib/usage.ts`
+- Scripts that run on other people's pages: `entrypoints/feeds.ts`, `entrypoints/snippets.ts`, `entrypoints/palette.tsx`, `lib/feeds.ts`
+- Permissions or anything else in the manifest (`wxt.config.ts`)
+- Privacy policy changes
+- Planning a new feature, finding a bug whose cause is unknown, and the final review before a store release
+
+### How to apply this
+
+1. This file can't change the model of the current session. If the session's model already fits, do the work directly.
+2. If a cheaper model fits, hand the task to a subagent with that `model` and `effort`, but only when the task is big enough to be worth it. Subagents start without this conversation, so do quick edits and lookups directly.
+3. If a stronger model fits, hand the task to an `opus` subagent, or suggest `/model opus` when the work needs back-and-forth with the user. Never start `fable` without asking; it costs more and may be billed separately.
+4. Give a subagent the goal, the files involved, the relevant rules below, and the check to run.
+5. If a subagent's result fails its check twice, move up one model instead of trying again.
+6. Check a subagent's changes before calling the task done, and say which model did the work.
+
+## Code rules
+
+- All saved data is one `KansoData` object. Read and write it through `lib/storage.ts`, or `useKanso().update` in UI code. Only sync bookkeeping, daily usage and session-only state have their own keys.
+- A new top-level field in `KansoData` also goes in `DEFAULT_DATA` and in `pickData` in `lib/store.ts`; without `pickData`, UI saves drop it. A new nested object needs its own merge in `withDefaults`. Users' existing data must still load after an update.
+- Change data with pure functions of the form `(data) => newData`, as in `lib/data.ts`.
+- The background worker can stop at any time. Use `browser.alarms` for anything that must happen later, and keep state in storage, not in variables.
+- Use `browser.*`, not `chrome.*`. Check that an API exists in Firefox before relying on it.
+- Use the theme colors from `assets/tailwind.css` (`bg-surface`, `text-fg`, `text-muted`) so Light, Dark and OLED all work. Controls need keyboard access and labels.
+- No analytics, remote code or outside servers.
+- Ask for site access only when the user turns a feature on. A new permission also needs a reason in `store/LISTING.md` and an entry in both `store/PRIVACY.md` and `docs/privacy.html`.
+
+## Decisions that override `prd.md`
+
+- The dashboard is its own page, not a New Tab override.
+- Safari is on hold: it needs a Mac with Xcode and a paid Apple developer account.
+
+## Before saying a change is done
+
+There is no automated test suite.
+
+1. Run `npm run compile`.
+2. Run `npm run build`. Chrome loads `.output/chrome-mv3`, so a source change does nothing until it is rebuilt and Kanso is reloaded in `chrome://extensions`.
+3. Try the change in the browser. If you couldn't, say so and list what the user should check.
+4. If the change touches the manifest, the background worker or a browser API, run `npm run build:firefox` too.
+
+## Ask first
+
+- Pushing to GitHub: the repository is public, and pushing `docs/` can update the live website.
+- Submitting to any store, or changing the Firefox add-on ID.
+- Adding a dependency.
+
+Never commit secrets or personal details.
