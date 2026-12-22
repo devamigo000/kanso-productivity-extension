@@ -5,3 +5,6 @@ stats.html
 .DS_Store
 *.log
 web-ext.config.ts
+.env
+.env.*
+!.env.example

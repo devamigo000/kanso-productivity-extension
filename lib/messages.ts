@@ -16,6 +16,8 @@ export interface PaletteData {
 }
 
 export type Message =
+  | { type: 'sign-in' }
+  | { type: 'sign-out' }
   | { type: 'collapse-window'; windowId: number; workspaceId: string; title?: string }
   | { type: 'restore-session'; sessionId: string; target: 'current' | 'new'; windowId?: number }
   | { type: 'palette-data' }

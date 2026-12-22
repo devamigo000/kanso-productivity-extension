@@ -6,11 +6,19 @@ export default defineConfig({
   vite: () => ({
     plugins: [tailwindcss()],
   }),
+  hooks: {
+    'build:before': (wxt) => {
+      // Kanso is locked until the user signs in, so a release without these would lock everyone out.
+      if (wxt.config.command === 'build' && !(import.meta.env.WXT_SUPABASE_URL && import.meta.env.WXT_SUPABASE_KEY)) {
+        throw new Error('Set WXT_SUPABASE_URL and WXT_SUPABASE_KEY in .env before building. See "Set up Google sign-in" in README.md.');
+      }
+    },
+  },
   manifest: ({ browser }) => {
     const firefox = browser === 'firefox';
     return {
       name: 'Kanso',
-      description: 'Focus timer, site blocking, tab sessions, quick capture, snippets and a command palette. Local-first and private.',
+      description: 'Focus timer, site blocking, tab sessions, quick capture, snippets and a command palette. Your data stays on your device.',
       permissions: [
         'storage',
         'unlimitedStorage',
@@ -22,6 +30,8 @@ export default defineConfig({
         'scripting',
         'activeTab',
         'idle',
+        // Opens the Google sign-in window.
+        'identity',
         // Chrome plays focus sounds and reads the clipboard in an offscreen document; Firefox uses the background page.
         ...(firefox ? [] : ['offscreen']),
       ],
@@ -42,7 +52,7 @@ export default defineConfig({
           gecko: {
             id: 'kanso@kanso-extension',
             strict_min_version: '140.0',
-            data_collection_permissions: { required: ['none'] },
+            data_collection_permissions: { required: ['authenticationInfo', 'personallyIdentifyingInfo'] },
           },
         },
       }),

@@ -6,7 +6,7 @@
 
 **A focus timer, site blocker, tab manager and quick-capture tool in one calm browser extension.**
 
-Local-first and private: no account, no analytics, no servers.
+Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 
 [Website](https://devamigo000.github.io/kanso-productivity-extension/) · [Privacy policy](https://devamigo000.github.io/kanso-productivity-extension/privacy.html) · [Report an issue](https://github.com/devamigo000/kanso-productivity-extension/issues)
 
@@ -21,6 +21,7 @@ Local-first and private: no account, no analytics, no servers.
 
 - [Features](#features)
 - [Install from source](#install-from-source)
+- [Set up Google sign-in](#set-up-google-sign-in)
 - [Getting started](#getting-started)
 - [Keyboard shortcut](#keyboard-shortcut)
 - [Privacy and permissions](#privacy-and-permissions)
@@ -79,7 +80,7 @@ npm install
 
 **Chrome**
 
-1. Run `npm run build`.
+1. [Set up Google sign-in](#set-up-google-sign-in), then run `npm run build`.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the `.output/chrome-mv3` folder.
 
@@ -97,9 +98,21 @@ Edge can load the same `.output/chrome-mv3` folder from `edge://extensions`.
 
 Safari isn't supported yet.
 
+## Set up Google sign-in
+
+Kanso is locked until the user signs in with Google, through [Supabase Auth](https://supabase.com/docs/guides/auth/social-login/auth-google). `npm run build` stops with an error until this is done.
+
+1. **Supabase:** create a project at [supabase.com/dashboard](https://supabase.com/dashboard). Open **Authentication > Sign In / Providers > Google** and copy the callback URL.
+2. **Google:** in the [Google Auth Platform](https://console.cloud.google.com/auth/clients), create a client of type **Web application** and paste the callback URL under **Authorized redirect URIs**. Copy the client ID and secret.
+3. **Supabase:** paste the ID and secret on the Google provider page and turn Google on. Turn the **Email** provider off, so Google is the only way in.
+4. **Supabase:** under **Authentication > URL Configuration > Redirect URLs**, add `https://<extension ID>.chromiumapp.org/`, with the ID shown on Kanso's card in `chrome://extensions`. An unpacked copy and the store version have different IDs, so add both.
+5. **Kanso:** copy `.env.example` to `.env` and fill in the project URL and publishable key. Then run `npm run build` and reload Kanso.
+
+Until you publish the app under **Audience** in the Google Auth Platform, only the test users you list there can sign in.
+
 ## Getting started
 
-1. Pin Kanso to your toolbar and click its icon to open the popup.
+1. Pin Kanso to your toolbar, click its icon and press **Continue with Google**. This also creates your account the first time.
 2. Open Settings (⚙) and add the sites you want blocked. Allow access when asked, so Kanso can show its "Stay focused" page instead of the browser's error page.
 3. Press **Start focus** in the **Focus** tab.
 4. When a window gets crowded, open the **Sessions** tab and press **Save & close tabs**.
@@ -118,7 +131,7 @@ In Chrome you can change it at `chrome://extensions/shortcuts`.
 
 ## Privacy and permissions
 
-Your data is stored in the browser on your device. Kanso has no server to send it to. If you turn on sync, your theme, timer settings, blocked sites, time limits, feed settings and snippets go through your browser's own sync storage. Sessions, tasks and notes are never synced.
+Your tabs, tasks, notes and settings are stored in the browser on your device. Your Google name, email and profile details go to Supabase, which runs the sign-in, and are used only for your account. If you turn on sync, your theme, timer settings, blocked sites, time limits, feed settings and snippets go through your browser's own sync storage. Sessions, tasks and notes are never synced.
 
 Kanso asks for no website access when you install it. These are requested only when you use the feature:
 

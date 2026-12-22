@@ -5,6 +5,7 @@ import { useApplyTheme } from '@/lib/theme';
 import { useNow } from '@/lib/useNow';
 import { completedToday, formatClock, MODE_LABEL, modeMinutes, startFocus, stopFocus, todayKey } from '@/lib/focus';
 import { send } from '@/lib/messages';
+import { SignInGate } from '@/components/SignInGate';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { Button, Card } from '@/components/ui';
 import type { KansoData } from '@/lib/types';
@@ -168,6 +169,8 @@ function Dashboard() {
 initStore();
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <Dashboard />
+    <SignInGate>
+      <Dashboard />
+    </SignInGate>
   </React.StrictMode>,
 );

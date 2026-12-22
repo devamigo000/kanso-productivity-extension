@@ -7,7 +7,7 @@ Copy each field into the Developer Dashboard.
 **Name:** Kanso
 
 **Summary (max 132 characters):**
-Focus timer, site blocking, time limits, tab workspaces, quick capture, snippets and a command palette. Local-first and private.
+Focus timer, site blocking, time limits, tab workspaces, quick capture, snippets and a command palette. Your data stays on your device.
 
 **Category:** Productivity → Workflow & Planning
 
@@ -45,7 +45,8 @@ DASHBOARD
 • Today's Top 3 priorities, your focus timer and pinned workspaces on one calm page
 
 PRIVATE BY DESIGN
-• All data stays on your device. No account, no analytics, no servers
+• Your tabs, tasks and notes stay on your device. No analytics, no ads
+• Requires a free account: sign in with Google, no password to create
 • Export everything to JSON or Markdown and import it anywhere
 • Optional sync of settings and snippets through your browser account
 • Light, Dark and OLED themes
@@ -66,6 +67,7 @@ Kanso helps users stay focused and organized while browsing: a focus timer with 
 - **unlimitedStorage:** Users may save many sessions and notes over time; avoids losing data at the default quota.
 - **alarms:** Run the focus timer, daily time limit tracking and idle-tab auto-archive while the service worker is asleep.
 - **idle:** Pause daily time-limit counting while the user is away from the computer.
+- **identity:** Open the Google sign-in window (launchWebAuthFlow). An account is required to use Kanso.
 - **offscreen:** Play locally generated focus noise during focus sessions and read the clipboard for the {{clipboard}} snippet placeholder (MV3 service workers can't do either).
 - **declarativeNetRequest:** Block the sites the user lists during a focus session, and sites that reached the user's daily time limit.
 - **notifications:** Tell the user when a focus session or break ends.
@@ -76,7 +78,7 @@ Kanso helps users stay focused and organized while browsing: a focus timer with 
 - **Optional clipboardRead:** Requested only if the user allows the {{clipboard}} snippet placeholder.
 - **Remote code:** No, Kanso does not use remote code. All code is in the package.
 
-**Data usage:** Check none of the data types (nothing leaves the device; optional sync uses the browser's own sync storage). Kanso does not collect or transmit user data; everything stays in local extension storage.
+**Data usage:** Check **Personally identifiable information** (name, email address) and **Authentication information** (sign-in tokens). They go to Supabase, which runs Kanso's sign-in, and are used only for the account. Everything else stays in local extension storage; optional sync uses the browser's own sync storage.
 Certify: data is not sold, not used for unrelated purposes, not used for creditworthiness.
 
 **Privacy policy URL:** https://devamigo000.github.io/kanso-productivity-extension/privacy.html (source: `docs/privacy.html`; keep it in step with `store/PRIVACY.md`)
@@ -84,9 +86,11 @@ Certify: data is not sold, not used for unrelated purposes, not used for creditw
 ## Submission checklist
 1. Register a Chrome Web Store developer account (one-time $5 fee) at https://chrome.google.com/webstore/devconsole
 2. The privacy policy is live on GitHub Pages (see the URL above)
-3. Run `npm run zip` and upload `.output/kanso-1.0.0-chrome.zip`
+3. Set up Google sign-in (see README), then run `npm run zip` and upload `.output/kanso-1.0.0-chrome.zip`
 4. Fill in the Store listing and Privacy practices tabs from this file
 5. Distribution: Public, all regions; then Submit for review
+
+**After the first upload:** the dashboard shows Kanso's store item ID. Add `https://<item ID>.chromiumapp.org/` to the Redirect URLs in Supabase before you submit, or sign-in fails for everyone who installs from the store, including Google's reviewer. In the Google Auth Platform, publish the app (Audience > Publish app), or only test users can sign in.
 
 ## Firefox (addons.mozilla.org)
 1. Run `npm run zip:firefox`. It creates `.output/kanso-1.0.0-firefox.zip` and `kanso-1.0.0-sources.zip`.

@@ -1,3 +1,4 @@
+import { loadUser, lockedData, onUserChanged, refreshSession, signIn, signOut } from '@/lib/auth';
 import { loadData, onDataChanged, saveData, updateData } from '@/lib/storage';
 import { finishFocus, isBlocking, MODE_LABEL, startFocus, stopFocus } from '@/lib/focus';
 import { domainsToBlock, redirectOpenTabs, syncBlockRules } from '@/lib/blocking';
@@ -17,6 +18,12 @@ const CORRAL_ALARM = 'corral';
 const TICK_SECONDS = 30;
 
 const BADGE_COLOR = { work: '#0f766e', shortBreak: '#2563eb', longBreak: '#7c3aed' } as const;
+
+/** Stored data as the background features should see it: everything is off while signed out. */
+async function activeData(data?: KansoData): Promise<KansoData> {
+  data ??= await loadData();
+  return (await loadUser()) ? data : lockedData(data);
+}
 
 async function updateBadge(data: KansoData) {
   const { isActive, endTime, mode } = data.focusState;
@@ -41,7 +48,7 @@ let queue: Promise<void> = Promise.resolve();
 /** Run syncs one at a time so rule and script updates never overlap. */
 function syncAll(data?: KansoData): Promise<void> {
   queue = queue
-    .then(async () => doSync(data ?? (await loadData())))
+    .then(async () => doSync(await activeData(data)))
     .catch((e) => console.error('Kanso sync failed', e));
   return queue;
 }
@@ -139,7 +146,7 @@ function checkpointUsage(): Promise<void> {
 }
 
 async function doCheckpoint() {
-  const data = await loadData();
+  const data = await activeData();
   const budgets = data.focusConfig.dailyBudgets;
   const now = Date.now();
   const { usageCursor } = (await browser.storage.session.get('usageCursor')) as { usageCursor?: UsageCursor };
@@ -213,27 +220,31 @@ function setupContextMenus() {
 async function flashBadge() {
   await browser.action.setBadgeBackgroundColor({ color: '#16a34a' });
   await browser.action.setBadgeText({ text: '✓' });
-  setTimeout(async () => updateBadge(await loadData()), 1500);
+  setTimeout(async () => updateBadge(await activeData()), 1500);
 }
 
 export default defineBackground(() => {
-  browser.runtime.onInstalled.addListener(async () => {
+  browser.runtime.onInstalled.addListener(async ({ reason }) => {
     // Write defaults on first install and fill in any new fields after an update.
     await saveData(await loadData());
     setupContextMenus();
     await ensureAlarms();
+    // Kanso needs an account, so start new users on the sign-in screen.
+    if (reason === 'install' && !(await loadUser())) await openDashboard();
   });
 
   browser.runtime.onStartup.addListener(async () => {
     await ensureAlarms();
-    await pullSync();
+    await refreshSession();
+    await pullIfSignedIn();
     await syncAll();
   });
 
   onDataChanged((data) => void syncAll(data));
+  onUserChanged((user) => void (user ? pullSync() : Promise.resolve()).finally(() => syncAll()));
 
   browser.storage.onChanged.addListener((_changes, area) => {
-    if (area === 'sync') void pullSync();
+    if (area === 'sync') void pullIfSignedIn();
   });
 
   // Usage tracking checkpoints: whenever what the user is looking at may have changed.
@@ -254,10 +265,11 @@ export default defineBackground(() => {
       await checkpointUsage();
       await syncAll();
     }
-    if (alarm.name === CORRAL_ALARM) await archiveIdleTabs(await loadData());
+    if (alarm.name === CORRAL_ALARM) await archiveIdleTabs(await activeData());
   });
 
   browser.contextMenus.onClicked.addListener(async (info, tab) => {
+    if (!(await loadUser())) return openDashboard();
     const pageUrl = tab?.url ?? info.pageUrl;
     const pageTitle = tab?.title ?? pageUrl ?? '';
     if (info.menuItemId === 'save-selection' && info.selectionText) {
@@ -289,7 +301,17 @@ export default defineBackground(() => {
   void syncAll();
 });
 
+/** While signed out, the dashboard shows the sign-in screen. */
+async function openDashboard(windowId?: number) {
+  await browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html'), windowId });
+}
+
+async function pullIfSignedIn() {
+  if (await loadUser()) await pullSync();
+}
+
 async function openPalette(tab?: Browser.tabs.Tab) {
+  if (!(await loadUser())) return openDashboard();
   tab ??= (await browser.tabs.query({ active: true, lastFocusedWindow: true }))[0];
   if (tab?.id !== undefined) {
     try {
@@ -357,7 +379,7 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, s
       await browser.runtime.openOptionsPage();
       return { ok: true };
     case 'dashboard':
-      await browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html'), windowId });
+      await openDashboard(windowId);
       return { ok: true };
     case 'add-task':
       await updateData((d) => addTask(d, action.text, sourceUrl));
@@ -372,6 +394,15 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, s
 
 async function handle(msg: Message, sender: Browser.runtime.MessageSender): Promise<MessageResult | PaletteData | string> {
   try {
+    if (msg.type === 'sign-in') {
+      await signIn();
+      return { ok: true };
+    }
+    if (msg.type === 'sign-out') {
+      await signOut();
+      return { ok: true };
+    }
+    if (!(await loadUser())) return { ok: false, error: 'Sign in to use Kanso.' };
     if (msg.type === 'palette-data') return await paletteData();
     if (msg.type === 'read-clipboard') return (await readClipboard()) as unknown as MessageResult;
     if (msg.type === 'palette-run') {

@@ -2,6 +2,7 @@
  * Hides algorithmic feeds on YouTube, X and LinkedIn while keeping search, watching and messaging working.
  * Registered at runtime only for sites the user turned on. Selectors may need updates as those sites change.
  */
+import { loadUser, onUserChanged } from '@/lib/auth';
 import { loadData, onDataChanged } from '@/lib/storage';
 import type { FeedEradicator } from '@/lib/types';
 
@@ -45,10 +46,12 @@ export default defineUnlistedScript(() => {
   const style = document.createElement('style');
   style.id = 'kanso-feed-style';
   style.textContent = CSS[site];
-  let enabled = false;
+  let turnedOn = false;
+  let signedIn = false;
   let lastPath = '';
 
   const apply = () => {
+    const enabled = turnedOn && signedIn;
     if (enabled && !style.isConnected) (document.head ?? document.documentElement).append(style);
     if (!enabled) style.remove();
     const home = enabled && isHome(site, location.pathname);
@@ -57,13 +60,20 @@ export default defineUnlistedScript(() => {
   };
 
   loadData().then((d) => {
-    enabled = d.focusConfig.feedEradicator[site];
+    turnedOn = d.focusConfig.feedEradicator[site];
     apply();
   });
   onDataChanged((d) => {
-    enabled = d.focusConfig.feedEradicator[site];
+    turnedOn = d.focusConfig.feedEradicator[site];
     apply();
   });
+
+  const setUser = (user: unknown) => {
+    signedIn = !!user;
+    apply();
+  };
+  loadUser().then(setUser);
+  onUserChanged(setUser);
 
   // These sites are single-page apps: watch for in-app navigation.
   setInterval(() => {

@@ -1,3 +1,5 @@
+import { send } from '@/lib/messages';
+import { useUser } from '@/lib/useUser';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useKanso } from '@/lib/store';
 import { Button, Card, inputClass } from '@/components/ui';
@@ -389,6 +391,22 @@ export function SyncSettings() {
           onChange={(v) => update((d) => ({ ...d, settings: { ...d.settings, syncEnabled: v } }))}
           label="Sync settings"
         />
+      </div>
+    </Section>
+  );
+}
+
+export function AccountSettings() {
+  const user = useUser();
+  if (!user) return null;
+  return (
+    <Section id="account" title="Account" description="Signing out locks Kanso. Your data stays on this device for when you sign back in.">
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <div className="min-w-0">
+          <p className="truncate font-medium">{user.name}</p>
+          {user.name !== user.email && <p className="truncate text-muted">{user.email}</p>}
+        </div>
+        <Button onClick={() => send({ type: 'sign-out' })}>Sign out</Button>
       </div>
     </Section>
   );

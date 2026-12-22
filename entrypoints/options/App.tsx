@@ -9,6 +9,7 @@ import { download, exportJson, exportMarkdown, parseImport } from '@/lib/export'
 import { saveData } from '@/lib/storage';
 import type { KansoData } from '@/lib/types';
 import {
+  AccountSettings,
   AutoArchiveSettings,
   BudgetSettings,
   FeedSettings,
@@ -30,10 +31,11 @@ export default function App() {
     <div className="mx-auto max-w-2xl px-6 py-10">
       <header className="mb-8">
         <h1 className="text-2xl font-semibold tracking-tight">Kanso settings</h1>
-        <p className="mt-1 text-sm text-muted">Everything is stored on this device. Nothing is sent anywhere.</p>
+        <p className="mt-1 text-sm text-muted">Your tabs, tasks and notes are stored on this device. Only your Google sign-in uses Kanso's account server.</p>
       </header>
       {ready && (
         <div className="flex flex-col gap-8">
+          <AccountSettings />
           <Section id="appearance" title="Appearance">
             <div className="flex items-center justify-between">
               <span className="text-sm">Theme</span>
