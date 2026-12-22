@@ -1,8 +1,14 @@
 # Kanso Privacy Policy
 
-_Last updated: December 20, 2026_
+_Last updated: December 22, 2026_
 
-Kanso is a browser extension for managing tabs, focusing and capturing notes. It is built to be private by default.
+Kanso is a browser extension for managing tabs, focusing and capturing notes. It keeps what you save on your device.
+
+## Your account
+
+You need to sign in with Google to use Kanso. When you do, Google shares your name, email address, profile picture link and Google account ID with Kanso. They are stored with Supabase, the service that runs Kanso's sign-in, along with sign-in records such as the time and IP address. A sign-in token, your name and your email are also kept in your browser so you stay signed in.
+
+This information is used only to create your account and sign you in. It is never sold or used for advertising. Kanso never sees your Google password. See the [Supabase privacy policy](https://supabase.com/privacy).
 
 ## What Kanso stores
 
@@ -17,10 +23,10 @@ Kanso stores the following on your device only, using your browser's local exten
 
 ## What Kanso does not do
 
-- Kanso does not send your data to the developer or to any server. There is no Kanso account.
+- Kanso does not send your tabs, tasks, notes, snippets, settings or browsing activity to the developer or to any server. Only the account details above leave your device.
 - If you turn on "Sync across browsers", your settings, blocked sites, time limits and snippets are stored in your browser's own sync storage (for Chrome, your Google account). Kanso never sees it. Sessions, tasks and notes are never synced.
 - Kanso does not use analytics, tracking, advertising or third-party scripts.
-- Kanso does not sell or share your data with anyone.
+- Kanso does not sell your data, and shares your account details only with Supabase to run sign-in.
 - Kanso does not read the content of the pages you visit. It only reads text you select when you choose "Save highlight to Kanso" or "Add as Kanso task" from the right-click menu.
 - If you turn on text snippets, Kanso checks what you type in text boxes for your triggers (like /sig) so it can expand them. Typed text is never stored or sent anywhere.
 - If you turn on feed hiding, Kanso adds styles to YouTube, X or LinkedIn to hide their recommendation feeds. It does not read those pages.
@@ -31,6 +37,7 @@ Kanso stores the following on your device only, using your browser's local exten
 - **Storage / unlimited storage:** to keep your data on your device.
 - **Alarms:** to run the focus timer, time limits and auto-archive reliably.
 - **Idle:** so time limits don't count time while you're away from your computer.
+- **Identity:** to open the Google sign-in window.
 - **Offscreen:** to play focus sounds and read the clipboard for snippets in the background.
 - **Declarative Net Request:** to block the sites you list, only while a focus session is running. Kanso never sees your browsing traffic; Chrome applies the rules.
 - **Optional site access:** when you add a site to your blocklist, Kanso asks for access to that one site so it can show its "Stay focused" page instead of Chrome's error page. You can decline.
@@ -43,7 +50,7 @@ Kanso stores the following on your device only, using your browser's local exten
 
 ## Your control
 
-You can export all your data as JSON or Markdown, import it into another browser, or delete it at any time by removing the extension.
+You can export all your data as JSON or Markdown, import it into another browser, or delete it at any time by removing the extension. Signing out in Settings removes the sign-in from your browser. To delete your account, use the contact below.
 
 ## Contact
 
