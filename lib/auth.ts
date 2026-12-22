@@ -76,9 +76,11 @@ export function lockedData(d: KansoData): KansoData {
     focusConfig: {
       ...d.focusConfig,
       dailyBudgets: {},
+      schedules: [],
+      pauseSites: [],
       feedEradicator: DEFAULT_DATA.focusConfig.feedEradicator,
     },
-    settings: { ...d.settings, autoArchiveHours: null, ambientNoise: 'off', snippetsEnabled: false, syncEnabled: false },
+    settings: { ...d.settings, autoArchiveHours: null, ambientNoise: 'off', snippetsEnabled: false, syncEnabled: false, trackSites: false },
   };
 }
 

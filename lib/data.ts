@@ -75,7 +75,11 @@ export function addTask(data: KansoData, text: string, sourceUrl?: string): Kans
 }
 
 export function toggleTask(data: KansoData, id: string): KansoData {
-  return { ...data, tasks: data.tasks.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)) };
+  return { ...data, tasks: data.tasks.map((t) => (t.id === id ? { ...t, completed: !t.completed, remindAt: undefined } : t)) };
+}
+
+export function setReminder(data: KansoData, id: string, remindAt: number | undefined): KansoData {
+  return { ...data, tasks: data.tasks.map((t) => (t.id === id ? { ...t, remindAt } : t)) };
 }
 
 export function deleteTask(data: KansoData, id: string): KansoData {

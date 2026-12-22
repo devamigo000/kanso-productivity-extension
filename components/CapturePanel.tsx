@@ -1,16 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useKanso } from '@/lib/store';
-import { addNote, addTask, deleteNote, deleteTask, toggleTask } from '@/lib/data';
+import { addNote, addTask, deleteNote, deleteTask, setReminder, toggleTask } from '@/lib/data';
 import { hostOf } from '@/lib/domains';
+import { formatWhen } from '@/lib/when';
+import { WhenPicker } from './WhenPicker';
 import { Button, Card, Empty, SectionTitle, inputClass } from './ui';
 
 type Kind = 'task' | 'note';
 
-export function CapturePanel() {
+/** `focusId`: a task or note to scroll to and mark, when Kanso was opened to show it. */
+export function CapturePanel({ focusId }: { focusId?: string }) {
   const { tasks, notes, update } = useKanso();
   const [kind, setKind] = useState<Kind>('task');
   const [text, setText] = useState('');
   const [saved, setSaved] = useState('');
+  /** The task whose reminder is being set. */
+  const [reminding, setReminding] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (focusId) document.getElementById(`item-${focusId}`)?.scrollIntoView({ block: 'center' });
+  }, [focusId]);
+  const marked = (id: string) => (id === focusId ? 'ring-2 ring-accent' : '');
 
   const save = async () => {
     const value = text.trim();
@@ -86,7 +96,7 @@ export function CapturePanel() {
       ) : (
         <ul className="flex flex-col gap-0.5">
           {[...openTasks, ...doneTasks].map((t) => (
-            <li key={t.id} className="group flex items-start gap-2 rounded px-1 py-1 hover:bg-surface-2">
+            <li key={t.id} id={`item-${t.id}`} className={`group flex flex-wrap items-start gap-2 rounded px-1 py-1 hover:bg-surface-2 ${marked(t.id)}`}>
               <input
                 type="checkbox"
                 checked={t.completed}
@@ -94,15 +104,37 @@ export function CapturePanel() {
                 className="mt-0.5 accent-[var(--k-accent)]"
                 aria-label={`Mark "${t.text}" ${t.completed ? 'not done' : 'done'}`}
               />
-              <span className={`flex-1 text-sm ${t.completed ? 'text-muted line-through' : ''}`}>
+              <span className={`min-w-0 flex-1 break-words text-sm ${t.completed ? 'text-muted line-through' : ''}`}>
                 {t.text}
                 {t.sourceUrl && (
                   <a href={t.sourceUrl} target="_blank" rel="noreferrer" className="ml-1 text-xs text-accent hover:underline">
                     {hostOf(t.sourceUrl)}
                   </a>
                 )}
+                {t.remindAt && <span className="block text-xs text-muted">Reminder: {formatWhen(t.remindAt)}</span>}
               </span>
+              {!t.completed && (
+                <button
+                  type="button"
+                  onClick={() => (t.remindAt ? update((d) => setReminder(d, t.id, undefined)) : setReminding(reminding === t.id ? null : t.id))}
+                  aria-expanded={t.remindAt ? undefined : reminding === t.id}
+                  className="rounded px-1 text-xs text-muted hover:text-fg"
+                >
+                  {t.remindAt ? 'Cancel reminder' : 'Remind me'}
+                </button>
+              )}
               <DeleteButton label="Delete task" onClick={() => update((d) => deleteTask(d, t.id))} />
+              {reminding === t.id && (
+                <div className="basis-full pl-6">
+                  <WhenPicker
+                    label="Remind me…"
+                    onPick={(time) => {
+                      setReminding(null);
+                      void update((d) => setReminder(d, t.id, time));
+                    }}
+                  />
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -114,7 +146,7 @@ export function CapturePanel() {
       ) : (
         <ul className="flex flex-col gap-2">
           {notes.map((n) => (
-            <li key={n.id}>
+            <li key={n.id} id={`item-${n.id}`} className={`rounded-lg ${marked(n.id)}`}>
               <Card className="group">
                 {n.highlightText && (
                   <blockquote className="mb-1 border-l-2 border-accent pl-2 text-sm italic">{n.highlightText}</blockquote>

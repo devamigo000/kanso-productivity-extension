@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { StrictChallenge, useLockedUntil } from '@/components/StrictChallenge';
 import { Button } from '@/components/ui';
 import type { AuthUser } from '@/lib/auth';
 import { send } from '@/lib/messages';
@@ -31,7 +32,12 @@ function Avatar({ user }: { user: AuthUser }) {
 /** Who is signed in, with a button to log out. */
 export function Account() {
   const user = useUser();
+  const locked = useLockedUntil() !== null;
+  const [confirming, setConfirming] = useState(false);
+  const logOut = () => send({ type: 'sign-out' });
   if (!user) return null;
+  // Logging out turns blocking off, so strict mode covers it too.
+  if (locked && confirming) return <StrictChallenge action="log out" onPass={logOut} onCancel={() => setConfirming(false)} />;
   return (
     <div className="flex items-center gap-3 text-sm">
       <Avatar user={user} />
@@ -45,7 +51,7 @@ export function Account() {
           </p>
         )}
       </div>
-      <Button size="sm" onClick={() => send({ type: 'sign-out' })}>
+      <Button size="sm" onClick={() => (locked ? setConfirming(true) : logOut())}>
         Log out
       </Button>
     </div>

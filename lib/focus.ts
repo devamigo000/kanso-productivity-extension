@@ -1,4 +1,4 @@
-import type { FocusConfig, FocusMode, FocusState, KansoData } from './types';
+import type { FocusConfig, FocusMode, FocusState, Goal, KansoData } from './types';
 
 export const MODE_LABEL: Record<FocusMode, string> = {
   work: 'Focus',
@@ -29,16 +29,36 @@ export function nextMode(state: FocusState, justFinished: FocusMode): FocusMode 
   return completedToday(state) % 4 === 0 ? 'longBreak' : 'shortBreak';
 }
 
-export function startFocus(data: KansoData, mode: FocusMode, now = Date.now()): KansoData {
+export function startFocus(data: KansoData, mode: FocusMode, goal: Goal | null = null, now = Date.now()): KansoData {
   const minutes = modeMinutes(data.focusConfig, mode);
-  return {
-    ...data,
-    focusState: { ...data.focusState, isActive: true, mode, endTime: now + minutes * 60_000 },
-  };
+  const { focusState } = data;
+  const next: FocusState = { ...focusState, isActive: true, mode, startedAt: now, endTime: now + minutes * 60_000 };
+  // A break keeps the note prompt and the last note; a new focus session replaces them.
+  if (mode === 'work') {
+    const text = goal?.text.trim() ?? '';
+    next.goal = text ? { ...goal, text } : null;
+    next.wrapUp = null;
+    // Continuing the same work keeps the note in view.
+    if (focusState.resume?.goal.text !== text) next.resume = null;
+  }
+  return { ...data, focusState: next };
+}
+
+/** What changes when a session ends, early or not. Ending focus asks for a note on where the user left off. */
+function ended(state: FocusState): Partial<FocusState> {
+  const base = { isActive: false, startedAt: null, endTime: null, goal: null };
+  return state.isActive && state.mode === 'work' ? { ...base, wrapUp: state.goal ?? { text: '' } } : base;
+}
+
+/** Save (or, with an empty note, skip) the note on where the user left off. */
+export function saveResumeNote(data: KansoData, note: string): KansoData {
+  const { wrapUp } = data.focusState;
+  const resume = wrapUp && note.trim() ? { goal: wrapUp, note: note.trim() } : null;
+  return { ...data, focusState: { ...data.focusState, wrapUp: null, resume } };
 }
 
 export function stopFocus(data: KansoData): KansoData {
-  return { ...data, focusState: { ...data.focusState, isActive: false, endTime: null } };
+  return { ...data, focusState: { ...data.focusState, ...ended(data.focusState) } };
 }
 
 /** Mark the running session as finished and suggest the next mode. */
@@ -49,8 +69,7 @@ export function finishFocus(data: KansoData): KansoData {
   if (finished === 'work') count += 1;
   const updated: FocusState = {
     ...focusState,
-    isActive: false,
-    endTime: null,
+    ...ended(focusState),
     completedDate: todayKey(),
     completedToday: count,
   };

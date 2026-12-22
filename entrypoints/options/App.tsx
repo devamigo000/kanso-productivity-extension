@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { pickData, useKanso } from '@/lib/store';
 import { useApplyTheme } from '@/lib/theme';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
@@ -8,6 +8,9 @@ import { addWorkspace, deleteWorkspace, updateWorkspace, WORKSPACE_COLORS } from
 import { download, exportJson, exportMarkdown, parseImport } from '@/lib/export';
 import { saveData } from '@/lib/storage';
 import type { KansoData } from '@/lib/types';
+import { StrictChallenge, useLockedUntil } from '@/components/StrictChallenge';
+import { formatWhen } from '@/lib/when';
+import { PauseSettings, ReportSettings, ScheduleSettings } from './blocking';
 import {
   AccountSettings,
   AutoArchiveSettings,
@@ -17,11 +20,20 @@ import {
   Section,
   SnippetSettings,
   SyncSettings,
+  Toggle,
 } from './sections';
 
 export default function App() {
   useApplyTheme();
   const ready = useKanso((s) => s.ready);
+  const lockEnd = useLockedUntil();
+  const [unlocked, setUnlocked] = useState(false);
+  const locked = lockEnd !== null && !unlocked;
+
+  // Ask again the next time strict mode is protecting something.
+  useEffect(() => {
+    if (lockEnd === null) setUnlocked(false);
+  }, [lockEnd]);
 
   useEffect(() => {
     if (ready && location.hash) document.querySelector(location.hash)?.scrollIntoView();
@@ -42,19 +54,39 @@ export default function App() {
               <ThemeSwitcher />
             </div>
           </Section>
-          <FocusSettings />
+          {locked && (
+            <Card className="p-4">
+              <p className="mb-3 text-sm">Your focus, blocking and import settings are locked until {formatWhen(lockEnd)}.</p>
+              <StrictChallenge action="change them now" onPass={() => setUnlocked(true)} />
+            </Card>
+          )}
+          <Lockable locked={locked}>
+            <FocusSettings />
+            <BlocklistSettings />
+            <ScheduleSettings />
+            <PauseSettings />
+            <BudgetSettings />
+          </Lockable>
           <NoiseSettings />
-          <BlocklistSettings />
-          <BudgetSettings />
+          <ReportSettings />
           <FeedSettings />
           <WorkspaceSettings />
           <AutoArchiveSettings />
           <SnippetSettings />
           <SyncSettings />
-          <DataSettings />
+          <DataSettings locked={locked} />
         </div>
       )}
     </div>
+  );
+}
+
+/** Turns off every control inside while strict mode is protecting a session or schedule. */
+function Lockable({ locked, children }: { locked: boolean; children: ReactNode }) {
+  return (
+    <fieldset disabled={locked} className={`flex min-w-0 flex-col gap-8 ${locked ? 'opacity-60' : ''}`}>
+      {children}
+    </fieldset>
   );
 }
 
@@ -85,6 +117,18 @@ function FocusSettings() {
           </label>
         ))}
       </div>
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4 text-sm">
+        <span>Strict mode</span>
+        <Toggle
+          checked={focusConfig.strictMode}
+          onChange={(strictMode) => update((d) => ({ ...d, focusConfig: { ...d.focusConfig, strictMode } }))}
+          label="Strict mode"
+        />
+      </div>
+      <p className="mt-1 text-xs text-muted">
+        While a focus session or schedule is blocking sites, you have to type a sentence to stop it early, change these settings or log out. It can't stop you from
+        turning Kanso off in your browser.
+      </p>
     </Section>
   );
 }
@@ -124,14 +168,15 @@ function BlocklistSettings() {
       ...d,
       focusConfig: { ...d.focusConfig, blocklist: d.focusConfig.blocklist.filter((x) => x !== domain) },
     }));
-    await browser.permissions.remove({ origins: originsFor(domain) }).catch(() => {});
+    // The pause page needs the same access.
+    if (!focusConfig.pauseSites.includes(domain)) await browser.permissions.remove({ origins: originsFor(domain) }).catch(() => {});
   };
 
   return (
     <Section
       id="blocking"
       title="Blocked sites"
-      description="These sites are blocked while a focus session is running. Subdomains are included."
+      description="These sites are blocked while a focus session or a schedule is running. Subdomains are included."
     >
       <div className="flex gap-2">
         <input
@@ -246,7 +291,7 @@ function WorkspaceSettings() {
   );
 }
 
-function DataSettings() {
+function DataSettings({ locked }: { locked: boolean }) {
   const state = useKanso();
   const fileRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<KansoData | null>(null);
@@ -281,7 +326,7 @@ function DataSettings() {
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => download(`kanso-backup-${stamp}.json`, exportJson(data), 'application/json')}>Export JSON</Button>
         <Button onClick={() => download(`kanso-${stamp}.md`, exportMarkdown(data), 'text/markdown')}>Export Markdown</Button>
-        <Button onClick={() => fileRef.current?.click()}>Import JSON…</Button>
+        <Button disabled={locked} onClick={() => fileRef.current?.click()}>Import JSON…</Button>
         <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
       </div>
       {pending && (
@@ -291,7 +336,7 @@ function DataSettings() {
             {pending.notes.length} notes. Importing <strong>replaces</strong> everything currently in Kanso.
           </p>
           <div className="mt-2 flex gap-2">
-            <Button variant="primary" onClick={confirmImport}>
+            <Button variant="primary" disabled={locked} onClick={confirmImport}>
               Replace my data
             </Button>
             <Button variant="ghost" onClick={() => setPending(null)}>

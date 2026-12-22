@@ -55,7 +55,7 @@ export function parseImport(text: string): KansoData {
   const data = withDefaults(raw);
   if (!data.workspaces.length) data.workspaces = withDefaults(undefined).workspaces;
   // Never import a running timer.
-  data.focusState = { ...data.focusState, isActive: false, endTime: null };
+  data.focusState = { ...data.focusState, isActive: false, startedAt: null, endTime: null, goal: null };
   return data;
 }
 

@@ -46,7 +46,7 @@ export default defineConfig({
           description: 'Open the Kanso command palette',
         },
       },
-      web_accessible_resources: [{ resources: ['blocked.html'], matches: ['<all_urls>'] }],
+      web_accessible_resources: [{ resources: ['blocked.html', 'pause.html'], matches: ['<all_urls>'] }],
       ...(firefox && {
         browser_specific_settings: {
           gecko: {

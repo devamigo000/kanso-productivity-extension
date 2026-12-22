@@ -1,9 +1,14 @@
 import { loadUser, lockedData, onUserChanged, refreshSession, signIn, signOut } from '@/lib/auth';
 import { loadData, onDataChanged, saveData, updateData } from '@/lib/storage';
-import { finishFocus, isBlocking, MODE_LABEL, startFocus, stopFocus } from '@/lib/focus';
-import { domainsToBlock, redirectOpenTabs, syncBlockRules } from '@/lib/blocking';
+import { finishFocus, isBlocking, MODE_LABEL, modeMinutes, startFocus, stopFocus } from '@/lib/focus';
+import { blockReason, domainsToBlock, redirectOpenTabs, syncBlockRules } from '@/lib/blocking';
 import { collapseWindow, restoreSession } from '@/lib/sessions';
-import { addNote, addTask } from '@/lib/data';
+import { addNote, addTask, setReminder } from '@/lib/data';
+import { hostOf } from '@/lib/domains';
+import { recordToday } from '@/lib/history';
+import { grantPass, loadPasses, pausedDomain } from '@/lib/pause';
+import { closeDuplicates, duplicateTabs, snoozeTab, wakeTabs } from '@/lib/tabs';
+import { WHEN_KEYS, WHEN_LABEL, whenTime, type WhenKey } from '@/lib/when';
 import { archiveIdleTabs } from '@/lib/corral';
 import { budgetDomainFor, exhaustedDomains, loadUsage, saveUsage, WARN_BEFORE_SECONDS } from '@/lib/usage';
 import { syncFeedScript, syncSnippetScript } from '@/lib/feeds';
@@ -78,17 +83,20 @@ async function doSync(data: KansoData) {
 
   const exhausted = exhaustedDomains(await loadUsage(), data.focusConfig.dailyBudgets);
   const domains = domainsToBlock(data, exhausted).sort();
-  const blockKey = JSON.stringify(domains);
+  const passes = await loadPasses();
+  const paused = data.focusConfig.pauseSites.filter((d) => !(d in passes)).sort();
+  const blockKey = JSON.stringify([domains, paused]);
   if (blockKey !== applied.block) {
     applied.block = blockKey;
-    await syncBlockRules(domains);
+    await syncBlockRules(domains, paused);
   }
 
-  // Redirect already-open distracting tabs once per focus session.
-  if (isBlocking(data.focusState)) {
+  // Redirect already-open distracting tabs once per focus session or scheduled block.
+  const reason = blockReason(data);
+  if (reason) {
     const { redirectedFor } = await browser.storage.session.get('redirectedFor');
-    if (redirectedFor !== data.focusState.endTime) {
-      await browser.storage.session.set({ redirectedFor: data.focusState.endTime });
+    if (redirectedFor !== reason) {
+      await browser.storage.session.set({ redirectedFor: reason });
       await redirectOpenTabs(data.focusConfig.blocklist);
     }
   }
@@ -111,32 +119,34 @@ const MAX_CREDIT_MS = 90_000;
 const IDLE_SECONDS = 120;
 
 interface UsageCursor {
+  /** The time-limited site, if the page is on one. */
   domain: string | null;
+  /** The site for the weekly report, if tracking is on. */
+  site: string | null;
   since: number;
   audible: boolean;
 }
 
-/** The budgeted site the user is looking at right now (active tab of the focused window), if any. */
-async function currentBudgetTab(budgets: Record<string, number>): Promise<{ domain: string; audible: boolean } | null> {
-  if (!Object.keys(budgets).length) return null;
+/** The site the user is looking at right now (active tab of the focused window), if it is one Kanso counts time for. */
+async function currentSite({ focusConfig, settings }: KansoData): Promise<Omit<UsageCursor, 'since'> | null> {
+  const budgets = focusConfig.dailyBudgets;
+  if (!Object.keys(budgets).length && !settings.trackSites) return null;
   const win = await browser.windows.getLastFocused().catch(() => null);
   if (!win?.focused || win.id === undefined) return null;
   const [tab] = await browser.tabs.query({ active: true, windowId: win.id });
   if (!tab?.url) return null;
-  let host = '';
-  try {
-    host = new URL(tab.url).hostname;
-  } catch {
-    return null;
-  }
+  if (!/^https?:/.test(tab.url)) return null;
+  const host = hostOf(tab.url);
   const domain = budgetDomainFor(host, budgets);
-  return domain ? { domain, audible: !!tab.audible } : null;
+  // Private windows never go in the report.
+  const site = settings.trackSites && !tab.incognito ? host : null;
+  return domain || site ? { domain, site, audible: !!tab.audible } : null;
 }
 
 let tracking: Promise<void> = Promise.resolve();
 
 /**
- * Credit time on budgeted sites. Called on every tick and whenever the active tab, its URL, window focus
+ * Credit time on sites with a daily limit, and on every site while the weekly report tracks them. Called on every tick and whenever the active tab, its URL, window focus
  * or idle state changes: the time since the last checkpoint goes to the site that was showing then.
  * Time counts while the user is active, or while the tab is playing sound (watching a video without touching the mouse).
  */
@@ -150,17 +160,22 @@ async function doCheckpoint() {
   const budgets = data.focusConfig.dailyBudgets;
   const now = Date.now();
   const { usageCursor } = (await browser.storage.session.get('usageCursor')) as { usageCursor?: UsageCursor };
-  const current = await currentBudgetTab(budgets);
+  const current = await currentSite(data);
   const idle = browser.idle ? (await browser.idle.queryState(IDLE_SECONDS)) !== 'active' : false;
   await browser.storage.session.set({
-    usageCursor: { domain: current?.domain ?? null, since: now, audible: !!current?.audible } satisfies UsageCursor,
+    usageCursor: { domain: null, site: null, audible: false, ...current, since: now } satisfies UsageCursor,
   });
 
-  const domain = usageCursor?.domain;
-  if (!domain || !(domain in budgets)) return;
+  if (!usageCursor) return;
   if (idle && !usageCursor.audible && !current?.audible) return;
   const elapsed = Math.min(now - usageCursor.since, MAX_CREDIT_MS);
   if (elapsed <= 0) return;
+
+  const { domain, site } = usageCursor;
+  if (site && data.settings.trackSites) {
+    await recordToday((day) => (day.sites[site] = (day.sites[site] ?? 0) + elapsed / 1000));
+  }
+  if (!domain || !(domain in budgets)) return;
 
   const usage = await loadUsage();
   const limit = (budgets[domain] ?? 0) * 60;
@@ -199,6 +214,14 @@ async function doComplete() {
   if (!before.focusState.isActive) return;
   const finished = before.focusState.mode;
   const after = await updateData(finishFocus);
+  if (finished === 'work') {
+    const { startedAt, endTime } = before.focusState;
+    const seconds = startedAt && endTime ? (endTime - startedAt) / 1000 : modeMinutes(before.focusConfig, 'work') * 60;
+    await recordToday((day) => {
+      day.sessions += 1;
+      day.focusSeconds += seconds;
+    });
+  }
   await browser.notifications.create({
     type: 'basic',
     iconUrl: browser.runtime.getURL('/icon/128.png'),
@@ -208,12 +231,57 @@ async function doComplete() {
   // The storage change listener runs syncAll with the new state.
 }
 
+let waking: Promise<void> = Promise.resolve();
+
+/** Reopen snoozed tabs and show task reminders whose time has come. */
+function wakeDue(): Promise<void> {
+  waking = waking.then(doWakeDue).catch((e) => console.error('Kanso reminders failed', e));
+  return waking;
+}
+
+async function doWakeDue() {
+  if (!(await loadUser())) return;
+  for (const { tab, tabId } of await wakeTabs()) {
+    await browser.notifications.create(`snooze:${tabId ?? ''}`, {
+      type: 'basic',
+      iconUrl: browser.runtime.getURL('/icon/128.png'),
+      title: 'Snoozed tab is back',
+      message: tab.title,
+    });
+  }
+  const now = Date.now();
+  for (const task of (await loadData()).tasks.filter((t) => t.remindAt && t.remindAt <= now)) {
+    await browser.notifications.create(`task:${task.id}`, {
+      type: 'basic',
+      iconUrl: browser.runtime.getURL('/icon/128.png'),
+      title: 'Task reminder',
+      message: task.text,
+    });
+    await updateData((d) => setReminder(d, task.id, undefined));
+  }
+}
+
+async function onNotificationClicked(id: string) {
+  const [kind, value] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)];
+  if (kind === 'task') await openCapture(value);
+  else if (kind === 'snooze' && value) {
+    // The tab may have been closed since.
+    const tab = await browser.tabs.update(Number(value), { active: true }).catch(() => undefined);
+    if (tab) await browser.windows.update(tab.windowId, { focused: true });
+  } else return;
+  await browser.notifications.clear(id);
+}
+
 function setupContextMenus() {
   browser.contextMenus.removeAll(() => {
     browser.contextMenus.create({ id: 'save-selection', title: 'Save highlight to Kanso', contexts: ['selection'] });
     browser.contextMenus.create({ id: 'task-selection', title: 'Add as Kanso task', contexts: ['selection'] });
     browser.contextMenus.create({ id: 'save-link', title: 'Save link to Kanso', contexts: ['link'] });
     browser.contextMenus.create({ id: 'save-page', title: 'Save page to Kanso', contexts: ['page'] });
+    browser.contextMenus.create({ id: 'snooze', title: 'Snooze tab', contexts: ['page'] });
+    for (const key of WHEN_KEYS) {
+      browser.contextMenus.create({ id: `snooze-${key}`, parentId: 'snooze', title: WHEN_LABEL[key], contexts: ['page'] });
+    }
   });
 }
 
@@ -240,6 +308,7 @@ export default defineBackground(() => {
     await refreshSession();
     await pullIfSignedIn();
     await syncAll();
+    await wakeDue();
   });
 
   onDataChanged((data) => void syncAll(data));
@@ -266,9 +335,12 @@ export default defineBackground(() => {
     if (alarm.name === TICK_ALARM) {
       await checkpointUsage();
       await syncAll();
+      await wakeDue();
     }
     if (alarm.name === CORRAL_ALARM) await archiveIdleTabs(await activeData());
   });
+
+  browser.notifications.onClicked.addListener((id) => void onNotificationClicked(id));
 
   browser.contextMenus.onClicked.addListener(async (info, tab) => {
     if (!(await loadUser())) return openDashboard();
@@ -282,6 +354,9 @@ export default defineBackground(() => {
       await updateData((d) => addNote(d, { content: info.linkUrl!, sourceUrl: info.linkUrl }));
     } else if (info.menuItemId === 'save-page' && pageUrl) {
       await updateData((d) => addNote(d, { content: pageTitle, sourceUrl: pageUrl }));
+    } else if (String(info.menuItemId).startsWith('snooze-') && tab) {
+      const failed = await snoozeTab(tab, whenTime(String(info.menuItemId).slice('snooze-'.length) as WhenKey)).catch(() => true);
+      if (failed) return;
     } else {
       return;
     }
@@ -306,6 +381,17 @@ export default defineBackground(() => {
 /** While signed out, the dashboard shows the sign-in screen. */
 async function openDashboard(windowId?: number) {
   await browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html'), windowId });
+}
+
+/** Kanso's Capture tab in a small window, scrolled to one task or note. */
+async function openCapture(itemId: string) {
+  await browser.windows.create({
+    url: browser.runtime.getURL(`/sidepanel.html#capture/${itemId}`),
+    type: 'popup',
+    width: 420,
+    height: 640,
+    focused: true,
+  });
 }
 
 async function pullIfSignedIn() {
@@ -354,11 +440,20 @@ async function paletteData(): Promise<PaletteData> {
     sessions: data.workspaces.flatMap((w) =>
       w.sessions.map((s) => ({ id: s.id, title: s.title, count: s.tabs.length, workspace: w.name, color: w.color })),
     ),
+    tasks: data.tasks.map(({ id, text, completed, sourceUrl }) => ({ id, text, completed, sourceUrl })),
+    notes: data.notes.map((n) => ({
+      id: n.id,
+      text: [n.highlightText, n.content].filter(Boolean).join(' ').slice(0, 5000),
+      sourceUrl: n.sourceUrl,
+    })),
+    duplicates: duplicateTabs(tabs).length,
     focusActive: data.focusState.isActive,
+    locked: isBlocking(data.focusState) && data.focusConfig.strictMode,
   };
 }
 
-async function runPalette(action: PaletteAction, windowId: number | undefined, sourceUrl?: string): Promise<MessageResult> {
+async function runPalette(action: PaletteAction, windowId: number | undefined, page?: Browser.tabs.Tab): Promise<MessageResult> {
+  const sourceUrl = page?.url;
   switch (action.kind) {
     case 'switch-tab':
       await browser.tabs.update(action.tabId, { active: true });
@@ -374,8 +469,27 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, s
     case 'focus-start':
       await updateData((d) => startFocus(d, d.focusState.isActive ? d.focusState.mode : 'work'));
       return { ok: true };
-    case 'focus-stop':
-      await updateData(stopFocus);
+    case 'focus-stop': {
+      const data = await loadData();
+      // Strict mode asks for its sentence on the dashboard.
+      if (isBlocking(data.focusState) && data.focusConfig.strictMode) await openDashboard(windowId);
+      else await updateData(stopFocus);
+      return { ok: true };
+    }
+    case 'close-duplicates': {
+      const count = await closeDuplicates();
+      await flashBadge();
+      return { ok: true, count };
+    }
+    case 'snooze': {
+      const tab = page ?? (await browser.tabs.query({ active: true, windowId }))[0];
+      if (!tab) return { ok: false, error: 'No tab' };
+      await snoozeTab(tab, whenTime(action.when));
+      await flashBadge();
+      return { ok: true };
+    }
+    case 'open-item':
+      await openCapture(action.id);
       return { ok: true };
     case 'settings':
       await browser.runtime.openOptionsPage();
@@ -411,7 +525,26 @@ async function handle(msg: Message, sender: Browser.runtime.MessageSender): Prom
       // From an in-page palette the sender tab is the page; from the fallback window we get windowId explicitly.
       const fromPage = sender.tab && !sender.url?.startsWith(browser.runtime.getURL('/'));
       const windowId = msg.windowId ?? (fromPage ? sender.tab!.windowId : undefined);
-      return await runPalette(msg.action, windowId, fromPage ? sender.tab!.url : undefined);
+      return await runPalette(msg.action, windowId, fromPage ? sender.tab : undefined);
+    }
+    if (msg.type === 'close-duplicates') return { ok: true, count: await closeDuplicates() };
+    if (msg.type === 'snooze-tab') {
+      await snoozeTab(await browser.tabs.get(msg.tabId), msg.wakeAt);
+      return { ok: true };
+    }
+    if (msg.type === 'wake-tab') return { ok: true, count: (await wakeTabs(msg.id)).length };
+    if (msg.type === 'pause-back') {
+      await recordToday((day) => (day.turnedBack += 1));
+      return { ok: true };
+    }
+    if (msg.type === 'pause-open') {
+      const domain = pausedDomain(msg.url, (await loadData()).focusConfig.pauseSites);
+      if (!domain) return { ok: false, error: "This address isn't on your pause list." };
+      await grantPass(domain);
+      await recordToday((day) => (day.opened += 1));
+      // The page opens the site next, so the rule has to be gone first.
+      await syncAll();
+      return { ok: true };
     }
     if (msg.type === 'collapse-window') {
       return { ok: true, count: await collapseWindow(msg.windowId, msg.workspaceId, msg.title) };

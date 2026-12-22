@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { fuzzyScore } from '@/lib/fuzzy';
+import { excerpt, fuzzyScore, wordScore } from '@/lib/fuzzy';
 import { getPaletteData, runPaletteAction, type PaletteAction, type PaletteData } from '@/lib/messages';
 import { hostOf } from '@/lib/domains';
+import { WHEN_LABEL, whenOptions } from '@/lib/when';
 
 interface Item {
   id: string;
-  group: 'Actions' | 'Open tabs' | 'Saved sessions';
+  group: 'Actions' | 'Open tabs' | 'Saved sessions' | 'Tasks and notes';
   title: string;
   subtitle?: string;
   icon?: string;
@@ -17,9 +18,19 @@ function buildItems(data: PaletteData, query: string): Item[] {
   const q = query.trim();
   const actions: Item[] = [
     data.focusActive
-      ? { id: 'a-stop', group: 'Actions', title: 'Stop focus session', action: { kind: 'focus-stop' } }
+      ? { id: 'a-stop', group: 'Actions', title: data.locked ? 'Stop focus session (strict mode)' : 'Stop focus session', action: { kind: 'focus-stop' } }
       : { id: 'a-start', group: 'Actions', title: 'Start focus session', action: { kind: 'focus-start' } },
     { id: 'a-collapse', group: 'Actions', title: 'Save & close tabs in this window', action: { kind: 'collapse' } },
+    ...(data.duplicates
+      ? [
+          {
+            id: 'a-duplicates',
+            group: 'Actions' as const,
+            title: `Close ${data.duplicates} duplicate ${data.duplicates === 1 ? 'tab' : 'tabs'}`,
+            action: { kind: 'close-duplicates' } as const,
+          },
+        ]
+      : []),
     { id: 'a-dashboard', group: 'Actions', title: 'Open Kanso dashboard', action: { kind: 'dashboard' } },
     { id: 'a-settings', group: 'Actions', title: 'Open Kanso settings', action: { kind: 'settings' } },
   ];
@@ -40,10 +51,33 @@ function buildItems(data: PaletteData, query: string): Item[] {
     action: { kind: 'restore-session', sessionId: s.id },
   }));
 
+  // Only offered once something is typed, to keep the opening list short.
+  const snooze: Item[] = whenOptions().map((when) => ({
+    id: `z-${when}`,
+    group: 'Actions',
+    title: `Snooze this tab: ${WHEN_LABEL[when]}`,
+    action: { kind: 'snooze', when },
+  }));
+
   if (!q) return [...actions, ...tabs.slice(0, 8), ...sessions.slice(0, 5)];
 
-  const ranked = [...actions, ...tabs, ...sessions]
+  const saved = [
+    ...data.tasks.map((t) => ({ ...t, label: t.completed ? 'Done task' : 'Task' })),
+    ...data.notes.map((n) => ({ ...n, label: 'Note' })),
+  ].map(({ id, text, sourceUrl, label }) => ({
+    item: {
+      id: `i-${id}`,
+      group: 'Tasks and notes',
+      title: excerpt(q, text),
+      subtitle: [label, hostOf(sourceUrl)].filter(Boolean).join(' · '),
+      action: { kind: 'open-item', id },
+    } satisfies Item as Item,
+    score: wordScore(q, text),
+  }));
+
+  const ranked = [...actions, ...snooze, ...tabs, ...sessions]
     .map((item) => ({ item, score: Math.max(fuzzyScore(q, item.title), fuzzyScore(q, item.subtitle ?? '') - 2) }))
+    .concat(saved)
     .filter((r) => r.score >= 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 12)
@@ -110,7 +144,7 @@ export function Palette({ onClose, windowId }: { onClose: () => void; windowId?:
         ref={inputRef}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search tabs, sessions and actions…"
+        placeholder="Search tabs, sessions, tasks, notes and actions…"
         className="w-full border-b border-border bg-transparent px-4 py-3 text-base text-fg outline-none placeholder:text-muted"
         role="combobox"
         aria-expanded="true"

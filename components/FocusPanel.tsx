@@ -1,8 +1,11 @@
 import { useKanso } from '@/lib/store';
 import { useNow } from '@/lib/useNow';
-import { completedToday, formatClock, MODE_LABEL, modeMinutes, startFocus, stopFocus } from '@/lib/focus';
+import { completedToday, formatClock, MODE_LABEL, modeMinutes } from '@/lib/focus';
+import { scheduledUntil } from '@/lib/schedule';
+import { formatWhen } from '@/lib/when';
 import type { FocusMode } from '@/lib/types';
-import { Button, Card } from './ui';
+import { FocusControls } from './FocusControls';
+import { Card } from './ui';
 
 const MODES: FocusMode[] = ['work', 'shortBreak', 'longBreak'];
 
@@ -12,6 +15,7 @@ export function FocusPanel() {
   const running = focusState.isActive && focusState.endTime !== null;
   const remaining = running ? focusState.endTime! - now : modeMinutes(focusConfig, focusState.mode) * 60_000;
   const done = completedToday(focusState);
+  const scheduleEnd = scheduledUntil(focusConfig.schedules, now);
 
   const selectMode = (mode: FocusMode) => {
     if (running) return;
@@ -49,17 +53,12 @@ export function FocusPanel() {
               : 'On a break'
             : 'Ready'}
         </p>
+        {scheduleEnd && focusConfig.blocklist.length > 0 && (
+          <p className="mt-1 text-xs text-muted">Your schedule is blocking sites until {formatWhen(scheduleEnd)}</p>
+        )}
       </div>
 
-      {running ? (
-        <Button variant="secondary" onClick={() => update(stopFocus)} className="w-full py-2">
-          Stop
-        </Button>
-      ) : (
-        <Button variant="primary" onClick={() => update((d) => startFocus(d, d.focusState.mode))} className="w-full py-2">
-          Start {MODE_LABEL[focusState.mode].toLowerCase()}
-        </Button>
-      )}
+      <FocusControls />
 
       <Card className="flex items-center justify-between text-xs">
         <span className="text-muted">

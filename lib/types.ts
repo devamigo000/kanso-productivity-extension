@@ -10,6 +10,12 @@ export interface SavedTab {
   archivedAt?: number;
 }
 
+/** A closed tab that opens again at `wakeAt`. */
+export interface SnoozedTab extends SavedTab {
+  id: string;
+  wakeAt: number;
+}
+
 export interface Session {
   id: string;
   title: string;
@@ -31,6 +37,8 @@ export interface Task {
   text: string;
   completed: boolean;
   sourceUrl?: string;
+  /** When to show a reminder (ms). Cleared once it has been shown. */
+  remindAt?: number;
   createdAt: number;
 }
 
@@ -43,11 +51,28 @@ export interface Note {
   updatedAt: number;
 }
 
+/** Block the user's blocked sites at set times. An end at or before the start runs into the next day. */
+export interface Schedule {
+  id: string;
+  enabled: boolean;
+  /** Days it starts on, 0 = Sunday. */
+  days: number[];
+  /** Local time, HH:MM. */
+  start: string;
+  end: string;
+}
+
 export interface FocusConfig {
   workMinutes: number;
   shortBreakMinutes: number;
   longBreakMinutes: number;
   blocklist: string[];
+  schedules: Schedule[];
+  /** Ask for a typed sentence before blocking can be stopped or loosened. */
+  strictMode: boolean;
+  /** Sites that show a short pause before they open. */
+  pauseSites: string[];
+  pauseSeconds: number;
   /** domain -> minutes allowed per day */
   dailyBudgets: Record<string, number>;
   /** Sites where feed hiding is on. */
@@ -72,10 +97,28 @@ export interface TopThree {
   items: { text: string; done: boolean }[];
 }
 
+export interface Goal {
+  text: string;
+  /** Set when the goal is one of the user's tasks. */
+  taskId?: string;
+}
+
+/** Where the user left off, shown before their next focus session. */
+export interface ResumeNote {
+  goal: Goal;
+  note: string;
+}
+
 export interface FocusState {
   isActive: boolean;
   mode: FocusMode;
+  startedAt: number | null;
   endTime: number | null;
+  /** What the running focus session is for. */
+  goal: Goal | null;
+  /** A focus session just ended: its goal, until the user saves or skips a note on where they left off. */
+  wrapUp: Goal | null;
+  resume: ResumeNote | null;
   /** Local date (YYYY-MM-DD) that completedToday counts for. */
   completedDate: string;
   completedToday: number;
@@ -89,6 +132,8 @@ export interface Settings {
   noiseVolume: number;
   snippetsEnabled: boolean;
   syncEnabled: boolean;
+  /** Record time per site for the weekly report. */
+  trackSites: boolean;
 }
 
 /** Everything Kanso persists. Stored under one key in browser.storage.local. */
@@ -101,6 +146,7 @@ export interface KansoData {
   focusState: FocusState;
   settings: Settings;
   corralTabs: SavedTab[];
+  snoozedTabs: SnoozedTab[];
   snippets: Snippet[];
   topThree: TopThree;
 }
@@ -115,6 +161,10 @@ export const DEFAULT_DATA: KansoData = {
     shortBreakMinutes: 5,
     longBreakMinutes: 15,
     blocklist: [],
+    schedules: [],
+    strictMode: false,
+    pauseSites: [],
+    pauseSeconds: 10,
     dailyBudgets: {},
     feedEradicator: {
       youtube: false,
@@ -130,7 +180,11 @@ export const DEFAULT_DATA: KansoData = {
   focusState: {
     isActive: false,
     mode: 'work',
+    startedAt: null,
     endTime: null,
+    goal: null,
+    wrapUp: null,
+    resume: null,
     completedDate: '',
     completedToday: 0,
   },
@@ -141,8 +195,10 @@ export const DEFAULT_DATA: KansoData = {
     noiseVolume: 0.4,
     snippetsEnabled: false,
     syncEnabled: false,
+    trackSites: false,
   },
   corralTabs: [],
+  snoozedTabs: [],
   snippets: [
     { id: 'example-sig', trigger: '/sig', content: 'Best regards,\nYour Name' },
     { id: 'example-standup', trigger: '/standup', content: 'Standup {{date}}\nYesterday:\nToday:\nBlockers:' },

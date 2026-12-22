@@ -3,6 +3,7 @@ import { useKanso } from '@/lib/store';
 import { moveSession, removeSession } from '@/lib/data';
 import { send } from '@/lib/messages';
 import type { Session, Workspace } from '@/lib/types';
+import { SnoozedTabs, TabTools } from './TabTools';
 import { Button, Card, Empty, SectionTitle, inputClass } from './ui';
 
 export function SessionsPanel() {
@@ -58,6 +59,8 @@ export function SessionsPanel() {
         </div>
         {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
       </Card>
+      <TabTools />
+      <SnoozedTabs />
 
       <SectionTitle
         action={

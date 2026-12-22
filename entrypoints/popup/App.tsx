@@ -15,6 +15,9 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'capture', label: 'Capture' },
 ];
 
+/** Set when Kanso opens to show one task or note: #capture/<id>. */
+const focusId = location.hash.match(/^#capture\/(.+)$/)?.[1];
+
 async function openSidePanel() {
   const b = browser as unknown as {
     sidePanel?: { open: (o: { windowId: number }) => Promise<void> };
@@ -32,7 +35,7 @@ async function openSidePanel() {
 export default function App({ sidePanel = false }: { sidePanel?: boolean }) {
   useApplyTheme();
   const ready = useKanso((s) => s.ready);
-  const [tab, setTab] = useState<Tab>('focus');
+  const [tab, setTab] = useState<Tab>(focusId ? 'capture' : 'focus');
 
   return (
     <div className={`flex flex-col bg-bg ${sidePanel ? 'h-screen w-full' : 'h-[520px] w-[380px]'}`}>
@@ -95,7 +98,7 @@ export default function App({ sidePanel = false }: { sidePanel?: boolean }) {
           <>
             {tab === 'focus' && <FocusPanel />}
             {tab === 'sessions' && <SessionsPanel />}
-            {tab === 'capture' && <CapturePanel />}
+            {tab === 'capture' && <CapturePanel focusId={focusId} />}
           </>
         )}
       </main>

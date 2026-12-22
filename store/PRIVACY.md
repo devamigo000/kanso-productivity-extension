@@ -15,16 +15,18 @@ This information is used only to create your account, sign you in and show you w
 Kanso stores the following on your device only, using your browser's local extension storage:
 
 - Saved tab sessions (page titles, URLs and site icons) and the workspaces you group them into
-- Tasks, notes and highlights you save, including the address of the page they came from
-- Your focus timer settings, focus session counts and your list of blocked sites
+- Tasks, notes and highlights you save, including reminder times and the address of the page they came from
+- Your focus timer settings, focus session counts, session goals and next-step notes, and your lists of blocked and paused sites with their schedules
 - Your preferences, such as the theme
-- Your text snippets, your Top 3 priorities and tabs auto-archived to the Corral
+- Your text snippets, your Top 3 priorities tabs auto-archived to the Corral and tabs you snoozed
 - How many minutes you spent today on sites you gave a daily time limit (only those sites, reset every day)
+- Daily totals for the weekly report, kept for 14 days: focus time, finished sessions and how often you opened or turned back from a paused site
+- If you turn on time per site for the weekly report: the name of each site you visit (like example.com, never the full page address) and how long you spent there, kept for 14 days. This is off by default, skips private windows, and can be deleted in Settings
 
 ## What Kanso does not do
 
 - Kanso does not send your tabs, tasks, notes, snippets, settings or browsing activity to the developer or to any server. Only the account details above leave your device.
-- If you turn on "Sync across browsers", your settings, blocked sites, time limits and snippets are stored in your browser's own sync storage (for Chrome, your Google account). Kanso never sees it. Sessions, tasks and notes are never synced.
+- If you turn on "Sync across browsers", your settings, blocked sites, schedules, pause list, time limits and snippets are stored in your browser's own sync storage (for Chrome, your Google account). Kanso never sees it. Sessions, tasks and notes are never synced.
 - Kanso does not use analytics, tracking, advertising or third-party scripts.
 - Kanso does not sell your data, and shares your account details only with Supabase to run sign-in.
 - Kanso does not read the content of the pages you visit. It only reads text you select when you choose "Save highlight to Kanso" or "Add as Kanso task" from the right-click menu.
@@ -33,16 +35,16 @@ Kanso stores the following on your device only, using your browser's local exten
 
 ## Permissions
 
-- **Tabs:** to read the titles and addresses of open tabs when you save a session or search tabs in the command palette, and to close or reopen tabs when you ask.
+- **Tabs:** to read the titles and addresses of open tabs when you save a session or search tabs in the command palette, to find duplicates, and to close, snooze or reopen tabs when you ask. Also to count time on sites with a daily limit and, if you turn it on, time per site for the weekly report.
 - **Storage / unlimited storage:** to keep your data on your device.
-- **Alarms:** to run the focus timer, time limits and auto-archive reliably.
-- **Idle:** so time limits don't count time while you're away from your computer.
+- **Alarms:** to run the focus timer, scheduled blocking, time limits, snoozed tabs, reminders and auto-archive reliably.
+- **Idle:** so time limits and the weekly report don't count time while you're away from your computer.
 - **Identity:** to open the Google sign-in window.
 - **Offscreen:** to play focus sounds and read the clipboard for snippets in the background.
-- **Declarative Net Request:** to block the sites you list, only while a focus session is running. Kanso never sees your browsing traffic; Chrome applies the rules.
-- **Optional site access:** when you add a site to your blocklist, Kanso asks for access to that one site so it can show its "Stay focused" page instead of Chrome's error page. You can decline.
-- **Context menus:** to add "Save to Kanso" items to the right-click menu.
-- **Notifications:** to tell you when a focus session or break ends.
+- **Declarative Net Request:** to block the sites you list during a focus session or at the times you set, block sites that reached your daily time limit, and show the pause page before sites on your pause list. Kanso never sees your browsing traffic; Chrome applies the rules.
+- **Optional site access:** when you add a site to your blocklist or pause list, Kanso asks for access to that one site so it can show its "Stay focused" or pause page instead of Chrome's error page. You can decline.
+- **Context menus:** to add "Save to Kanso" and "Snooze tab" items to the right-click menu.
+- **Notifications:** to tell you when a focus session or break ends, a time limit is close, a snoozed tab is back or a reminder is due.
 - **Scripting and active tab:** to open the command palette on the current page when you press the keyboard shortcut, and to run the optional feed hiding and snippet features.
 - **Optional access to YouTube, TikTok, Instagram, Facebook, X, LinkedIn and Reddit:** asked for only when you turn on feed hiding for that site.
 - **Optional access to all sites:** asked for only when you turn on text snippets.

@@ -1,22 +1,30 @@
 import { isBlocking } from './focus';
 import { originsFor } from './domains';
+import { scheduledUntil } from './schedule';
 import type { KansoData } from './types';
 
-const BLOCKED_PAGE = '/blocked.html';
+const blockedPage = (domain: string) => `/blocked.html?site=${domain}` as const;
 
-/** Every domain that should be blocked right now: the focus blocklist during focus, plus sites over their daily budget. */
+/** When the block list is on, a key for the focus session or schedule behind it. Null when it is off. */
+export function blockReason(data: KansoData, now = Date.now()): string | null {
+  if (isBlocking(data.focusState, now)) return `focus-${data.focusState.endTime}`;
+  const until = scheduledUntil(data.focusConfig.schedules, now);
+  return until ? `schedule-${until}` : null;
+}
+
+/** Every domain that should be blocked right now: the blocklist during focus or a schedule, plus sites over their daily budget. */
 export function domainsToBlock(data: KansoData, exhausted: string[]): string[] {
   const set = new Set(exhausted);
-  if (isBlocking(data.focusState)) for (const d of data.focusConfig.blocklist) set.add(d);
+  if (blockReason(data)) for (const d of data.focusConfig.blocklist) set.add(d);
   return [...set];
 }
 
 /**
- * Make Chrome's dynamic blocking rules match `domains`.
+ * Make Chrome's dynamic rules match `domains` (blocked) and `paused` (shown the pause page first).
  * Sites the user granted access to are redirected to Kanso's page; others are blocked outright
- * (Chrome only allows redirects with host access).
+ * (Chrome only allows redirects with host access). For the same reason a site without access can't be paused.
  */
-export async function syncBlockRules(domains: string[]): Promise<void> {
+export async function syncBlockRules(domains: string[], paused: string[]): Promise<void> {
   const existing = await browser.declarativeNetRequest.getDynamicRules();
   const addRules: Parameters<typeof browser.declarativeNetRequest.updateDynamicRules>[0]['addRules'] = [];
   let id = 1;
@@ -24,9 +32,19 @@ export async function syncBlockRules(domains: string[]): Promise<void> {
     const canRedirect = await browser.permissions.contains({ origins: originsFor(domain) });
     addRules.push({
       id: id++,
-      priority: 1,
-      action: canRedirect ? { type: 'redirect', redirect: { extensionPath: BLOCKED_PAGE } } : { type: 'block' },
+      priority: 2,
+      action: canRedirect ? { type: 'redirect', redirect: { extensionPath: blockedPage(domain) } } : { type: 'block' },
       condition: { requestDomains: [domain], resourceTypes: ['main_frame'] },
+    });
+  }
+  for (const domain of paused) {
+    if (!(await browser.permissions.contains({ origins: originsFor(domain) }))) continue;
+    addRules.push({
+      id: id++,
+      priority: 1,
+      // The address goes after # so the pause page can open it.
+      action: { type: 'redirect', redirect: { regexSubstitution: `${browser.runtime.getURL('/pause.html')}#\\0` } },
+      condition: { regexFilter: '^https?://.*', requestDomains: [domain], resourceTypes: ['main_frame'] },
     });
   }
   await browser.declarativeNetRequest.updateDynamicRules({ removeRuleIds: existing.map((r) => r.id), addRules });
@@ -44,8 +62,9 @@ export async function redirectOpenTabs(domains: string[]): Promise<void> {
     } catch {
       continue;
     }
-    if (domains.some((d) => host === d || host.endsWith(`.${d}`))) {
-      await browser.tabs.update(tab.id, { url: browser.runtime.getURL(BLOCKED_PAGE) });
+    const domain = domains.find((d) => host === d || host.endsWith(`.${d}`));
+    if (domain) {
+      await browser.tabs.update(tab.id, { url: browser.runtime.getURL(blockedPage(domain)) });
     }
   }
 }

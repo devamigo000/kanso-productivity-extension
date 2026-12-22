@@ -3,10 +3,12 @@ import ReactDOM from 'react-dom/client';
 import { initStore, useKanso } from '@/lib/store';
 import { useApplyTheme } from '@/lib/theme';
 import { useNow } from '@/lib/useNow';
-import { completedToday, formatClock, MODE_LABEL, modeMinutes, startFocus, stopFocus, todayKey } from '@/lib/focus';
+import { completedToday, formatClock, MODE_LABEL, modeMinutes, todayKey } from '@/lib/focus';
 import { send } from '@/lib/messages';
+import { FocusControls } from '@/components/FocusControls';
 import { SignInGate } from '@/components/SignInGate';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
+import { WeeklyReport } from '@/components/WeeklyReport';
 import { Button, Card } from '@/components/ui';
 import type { KansoData } from '@/lib/types';
 import '@/assets/tailwind.css';
@@ -68,21 +70,15 @@ function TopThree() {
 
 function FocusCard() {
   const now = useNow();
-  const { focusState, focusConfig, update } = useKanso();
+  const { focusState, focusConfig } = useKanso();
   const running = focusState.isActive && focusState.endTime !== null;
   const remaining = running ? focusState.endTime! - now : modeMinutes(focusConfig, focusState.mode) * 60_000;
   return (
     <Card className="flex flex-col items-center gap-3 p-5 text-center">
       <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">{MODE_LABEL[focusState.mode]}</h2>
       <div className="font-mono text-5xl font-light tabular-nums">{formatClock(remaining)}</div>
-      {running ? (
-        <Button onClick={() => update(stopFocus)}>Stop</Button>
-      ) : (
-        <Button variant="primary" onClick={() => update((d) => startFocus(d, d.focusState.mode))}>
-          Start {MODE_LABEL[focusState.mode].toLowerCase()}
-        </Button>
-      )}
-      <p className="text-xs text-muted">{completedToday(focusState)} focus sessions today</p>
+      <FocusControls />
+      <p className="text-xs text-muted">{completedToday(focusState)} focus {completedToday(focusState) === 1 ? 'session' : 'sessions'} today</p>
     </Card>
   );
 }
@@ -159,6 +155,10 @@ function Dashboard() {
           <section>
             <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Pinned workspaces</h2>
             <PinnedWorkspaces />
+          </section>
+          <section>
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Last 7 days</h2>
+            <WeeklyReport />
           </section>
         </>
       )}

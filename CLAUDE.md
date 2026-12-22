@@ -20,7 +20,7 @@ If a task fits none of these, use `sonnet`. If it spans two rows, use the higher
 - `entrypoints/background.ts`
 - Sign-in: `lib/auth.ts`
 - Saved data: `lib/types.ts`, `lib/storage.ts`, `lib/store.ts`, `lib/sync.ts`, and import in `lib/export.ts`
-- Blocking, timer and time limits: `lib/blocking.ts`, `lib/focus.ts`, `lib/usage.ts`
+- Blocking, timer and time limits: `lib/blocking.ts`, `lib/focus.ts`, `lib/schedule.ts`, `lib/pause.ts`, `lib/usage.ts`, `lib/history.ts`
 - Scripts that run on other people's pages: `entrypoints/feeds.ts`, `entrypoints/snippets.ts`, `entrypoints/palette.tsx`, `lib/feeds.ts`, `lib/feedSites.ts`
 - Permissions or anything else in the manifest (`wxt.config.ts`)
 - Privacy policy changes
@@ -37,8 +37,9 @@ If a task fits none of these, use `sonnet`. If it spans two rows, use the higher
 
 ## Code rules
 
-- All saved data is one `KansoData` object. Read and write it through `lib/storage.ts`, or `useKanso().update` in UI code. Only the sign-in session, sync bookkeeping, daily usage and session-only state have their own keys.
+- All saved data is one `KansoData` object. Read and write it through `lib/storage.ts`, or `useKanso().update` in UI code. Only the sign-in session, sync bookkeeping, daily usage, the weekly report (`lib/history.ts`) and session-only state have their own keys.
 - A new top-level field in `KansoData` also goes in `DEFAULT_DATA` and in `pickData` in `lib/store.ts`; without `pickData`, UI saves drop it. A new nested object needs its own merge in `withDefaults`. Users' existing data must still load after an update.
+- Strict mode: anything new that stops blocking or loosens it must go through `StrictChallenge` or sit inside `Lockable` in Settings.
 - Nothing works signed out. Wrap a new page in `SignInGate`, and read data in the background through `activeData()`.
 - Change data with pure functions of the form `(data) => newData`, as in `lib/data.ts`.
 - The background worker can stop at any time. Use `browser.alarms` for anything that must happen later, and keep state in storage, not in variables.

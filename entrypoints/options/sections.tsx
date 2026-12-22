@@ -21,7 +21,7 @@ export function Section({ id, title, description, children }: { id: string; titl
   );
 }
 
-function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <button
       type="button"
@@ -406,7 +406,7 @@ export function SyncSettings() {
     <Section
       id="sync"
       title="Sync across browsers"
-      description="Sync your theme, timer settings, blocked sites, time limits, feed settings and snippets through your browser account. Sessions, tasks and notes stay on this device; use export to move them."
+      description="Sync your theme, timer settings, blocked sites, schedules, pause list, time limits, feed settings and snippets through your browser account. Sessions, tasks and notes stay on this device; use export to move them."
     >
       <div className="flex items-center justify-between text-sm">
         <span>Sync settings and snippets</span>

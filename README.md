@@ -32,26 +32,34 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 ### Focus
 
 - **Focus timer:** 25-minute sessions with 5 and 15-minute breaks, all adjustable. The time left shows on the toolbar icon, and every fourth session earns a long break.
+- **Session goal and next step:** name what you're working on before you start. When you stop, write your next step and Kanso shows it when you come back.
 - **Site blocking:** the sites you list, subdomains included, are blocked while a focus session is running.
+- **Scheduled blocking:** block those sites at set times, such as weekdays from 9 to 5, without starting a timer.
+- **Strict mode:** optional. While sites are blocked, you have to type a sentence to stop early, change the blocking settings or log out.
+- **Pause before opening:** sites you pick ask if you really want to open them, after a short wait.
 - **Daily time limits:** set the minutes per day for a site. Kanso warns you 5 minutes before the limit, then blocks the site until midnight.
 - **Feed hiding:** hide the distracting parts of YouTube, TikTok, Instagram, Facebook, X, LinkedIn and Reddit. You choose what to hide on each site, such as the home feed, Shorts, Reels, Explore, stories or comments. Search and messages stay.
 - **Focus sounds:** white, pink or brown noise during focus sessions, generated on your device.
+- **Weekly report:** focus time, finished sessions and pauses for the last 7 days on the dashboard. Time per site is optional and off by default.
 
 ### Tabs
 
 - **Sessions:** save a window's tabs under a name and close them in one click. Restore them in the same window, in a new one, or one link at a time. Pinned tabs are left alone.
 - **Workspaces:** group sessions by project, each with its own color.
 - **Corral:** automatically archive tabs you haven't used for 1 to 24 hours, and restore them when you need them. Pinned, active and playing tabs are never archived.
+- **Snooze:** close a tab and have it open again later, such as tomorrow at 9 AM.
+- **Duplicate cleanup:** close extra copies of pages you already have open.
 
 ### Capture
 
 - **Tasks and notes:** add them from the popup, or save the current page.
+- **Reminders:** set a time on a task and get a notification.
 - **Right-click menu:** save selected text as a highlight with a link to its source, turn it into a task, or save a link or page.
 - **Text snippets:** type a trigger such as `/sig` or `/standup` in a text box and it expands into your template. Templates can use `{{date}}`, `{{time}}` and `{{clipboard}}`.
 
 ### Everywhere
 
-- **Command palette:** search open tabs, saved sessions and actions, or type to add a task or note.
+- **Command palette:** search open tabs, saved sessions, tasks, notes and actions, or type to add a task or note.
 - **Dashboard:** your top 3 priorities for the day, the timer and pinned workspaces on one page. Your New Tab page is left alone.
 - **Side panel:** keep Kanso open beside the page (a sidebar in Firefox).
 - **Themes:** Light, Dark, OLED, or match your system.
@@ -119,7 +127,7 @@ Until you publish the app under **Audience** in the Google Auth Platform, only t
 3. Press **Start focus** in the **Focus** tab.
 4. When a window gets crowded, open the **Sessions** tab and press **Save & close tabs**.
 
-Time limits, feed hiding, focus sounds, auto-archive, snippets and sync are off until you set them up in Settings. The ⌂ button opens the dashboard and ◧ opens the side panel.
+Schedules, strict mode, the pause page, time limits, feed hiding, focus sounds, auto-archive, snippets and sync are off until you set them up in Settings. The ⌂ button opens the dashboard and ◧ opens the side panel.
 
 ## Keyboard shortcut
 
@@ -133,13 +141,14 @@ In Chrome you can change it at `chrome://extensions/shortcuts`.
 
 ## Privacy and permissions
 
-Your tabs, tasks, notes and settings are stored in the browser on your device. Your Google name, email and profile details go to Supabase, which runs the sign-in, and are used only for your account. If you turn on sync, your theme, timer settings, blocked sites, time limits, feed settings and snippets go through your browser's own sync storage. Sessions, tasks and notes are never synced.
+Your tabs, tasks, notes and settings are stored in the browser on your device. Your Google name, email and profile details go to Supabase, which runs the sign-in, and are used only for your account. If you turn on sync, your theme, timer settings, blocked sites, schedules, pause list, time limits, feed settings and snippets go through your browser's own sync storage. Sessions, tasks and notes are never synced.
 
 Kanso asks for no website access when you install it. These are requested only when you use the feature:
 
 | Feature | Access requested |
 | --- | --- |
 | "Stay focused" page | The site you're blocking |
+| Pause before opening | The site you're pausing |
 | Feed hiding | YouTube, TikTok, Instagram, Facebook, X, LinkedIn or Reddit, one at a time |
 | Text snippets | All sites, to notice triggers as you type. What you type is never stored or sent. |
 | `{{clipboard}}` in snippets | Reading the clipboard |
@@ -165,7 +174,7 @@ Built with [WXT](https://wxt.dev/), React, TypeScript, Tailwind CSS and Zustand,
 
 ```text
 entrypoints/     Background worker, popup, settings, dashboard, side panel,
-                 blocked page, command palette, and the feed and snippet scripts
+                 blocked and pause pages, command palette, and the feed and snippet scripts
 components/      Shared React components
 lib/             Types, storage, and the logic behind each feature
 assets/          Tailwind CSS and theme colors
