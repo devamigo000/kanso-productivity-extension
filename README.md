@@ -92,7 +92,7 @@ Edge can load the same `.output/chrome-mv3` folder from `edge://extensions`.
 
 **Firefox 140 or newer**
 
-1. Run `npm run build:firefox`.
+1. [Set up Google sign-in](#set-up-google-sign-in), then run `npm run build:firefox`.
 2. Open `about:debugging#/runtime/this-firefox`.
 3. Click **Load Temporary Add-on** and choose `.output/firefox-mv3/manifest.json`. Firefox removes it when you close the browser.
 
@@ -105,7 +105,9 @@ Kanso is locked until the user signs in with Google, through [Supabase Auth](htt
 1. **Supabase:** create a project at [supabase.com/dashboard](https://supabase.com/dashboard). Open **Authentication > Sign In / Providers > Google** and copy the callback URL.
 2. **Google:** in the [Google Auth Platform](https://console.cloud.google.com/auth/clients), create a client of type **Web application** and paste the callback URL under **Authorized redirect URIs**. Copy the client ID and secret.
 3. **Supabase:** paste the ID and secret on the Google provider page and turn Google on. Turn the **Email** provider off, so Google is the only way in.
-4. **Supabase:** under **Authentication > URL Configuration > Redirect URLs**, add `https://<extension ID>.chromiumapp.org/`, with the ID shown on Kanso's card in `chrome://extensions`. An unpacked copy and the store version have different IDs, so add both.
+4. **Supabase:** under **Authentication > URL Configuration > Redirect URLs**, add one URL per browser, including the final `/`:
+   - **Chrome and Edge:** `https://<extension ID>.chromiumapp.org/`, with the ID shown on Kanso's card in `chrome://extensions`. An unpacked copy and the store version have different IDs, so add both.
+   - **Firefox:** `https://b16efcac1681b3178d2cce7f132745ad71dcfba7.extensions.allizom.org/`. It is the same for every install, and changes only if the add-on ID in `wxt.config.ts` does.
 5. **Kanso:** copy `.env.example` to `.env` and fill in the project URL and publishable key. Then run `npm run build` and reload Kanso.
 
 Until you publish the app under **Audience** in the Google Auth Platform, only the test users you list there can sign in.

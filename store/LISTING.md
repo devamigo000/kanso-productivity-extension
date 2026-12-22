@@ -93,10 +93,11 @@ Certify: data is not sold, not used for unrelated purposes, not used for creditw
 **After the first upload:** the dashboard shows Kanso's store item ID. Add `https://<item ID>.chromiumapp.org/` to the Redirect URLs in Supabase before you submit, or sign-in fails for everyone who installs from the store, including Google's reviewer. In the Google Auth Platform, publish the app (Audience > Publish app), or only test users can sign in.
 
 ## Firefox (addons.mozilla.org)
-1. Run `npm run zip:firefox`. It creates `.output/kanso-1.0.0-firefox.zip` and `kanso-1.0.0-sources.zip`.
-2. Upload the first at https://addons.mozilla.org/developers/ and the sources zip when asked (AMO wants it because the code is bundled). Build instructions for the reviewer: `npm install && npm run zip:firefox`.
-3. Reuse the description above. Change "Ctrl+Shift+K" to "Alt+Shift+K" (Firefox uses Ctrl+Shift+K for its console).
-4. The add-on ID is `kanso@kanso-extension` in `wxt.config.ts`. Change it before the first upload if you want; it can't change later.
+1. Check that `https://b16efcac1681b3178d2cce7f132745ad71dcfba7.extensions.allizom.org/` is in the Redirect URLs in Supabase, or sign-in fails in Firefox.
+2. Run `npm run zip:firefox`. It creates `.output/kanso-1.0.0-firefox.zip` and `kanso-1.0.0-sources.zip`.
+3. Upload the first at https://addons.mozilla.org/developers/ and the sources zip when asked (AMO wants it because the code is bundled). Build instructions for the reviewer: `npm install && npm run zip:firefox`.
+4. Reuse the description above. Change "Ctrl+Shift+K" to "Alt+Shift+K" (Firefox uses Ctrl+Shift+K for its console).
+5. The add-on ID is `kanso@kanso-extension` in `wxt.config.ts`. Change it before the first upload if you want; it can't change later. Changing it also changes the redirect URL above.
 
 ## Microsoft Edge Add-ons
 Upload `.output/kanso-1.0.0-edge.zip` (from `npm run zip:edge`) at https://partner.microsoft.com/dashboard/microsoftedge and reuse the same listing text and screenshots.
