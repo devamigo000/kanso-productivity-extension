@@ -1,41 +1,164 @@
+<div align="center">
+
+<img src="store/icon-128.png" alt="Kanso logo" width="96" height="96">
+
 # Kanso
 
-Lightweight workspaces, focus timer and quick capture for Chrome. Local-first: all data stays in `browser.storage.local`. See `prd.md` for the full product spec.
+**A focus timer, site blocker, tab manager and quick-capture tool in one calm browser extension.**
 
-## Develop
+Local-first and private: no account, no analytics, no servers.
 
-```bash
-npm install
-npm run dev      # opens Chrome with Kanso loaded and hot reload
-npm run build    # production build in .output/chrome-mv3
-npm run zip      # zip for the Chrome Web Store
-npm run compile  # type check
+[Website](https://devamigo000.github.io/kanso-productivity-extension/) · [Privacy policy](https://devamigo000.github.io/kanso-productivity-extension/privacy.html) · [Report an issue](https://github.com/devamigo000/kanso-productivity-extension/issues)
 
-npm run dev:firefox / build:firefox / zip:firefox   # Firefox (MV3)
-npm run zip:edge                                    # Edge Add-ons
-```
+<img src="store/screenshots/1-focus.png" alt="Kanso popup with a focus session running and three sites blocked" width="800">
 
-To load a build by hand: open `chrome://extensions`, turn on Developer mode, click **Load unpacked** and pick `.output/chrome-mv3`.
+</div>
+
+> [!NOTE]
+> Kanso isn't on the Chrome Web Store yet. Until then, [install it from source](#install-from-source).
+
+## Contents
+
+- [Features](#features)
+- [Install from source](#install-from-source)
+- [Getting started](#getting-started)
+- [Keyboard shortcut](#keyboard-shortcut)
+- [Privacy and permissions](#privacy-and-permissions)
+- [Development](#development)
 
 ## Features
 
-- **Focus timer** with toolbar badge; blocks your listed sites during focus sessions; optional white/pink/brown noise
-- **Daily time limits** per site with a 5-minute warning, then blocked until midnight
-- **Feed hiding** for YouTube, X and LinkedIn (optional, asks for access per site)
-- **Sessions & workspaces**: save and close a window's tabs, restore them later; pin workspaces to the dashboard
-- **Corral**: auto-archive tabs unused for 1–24 hours
-- **Capture**: tasks, notes, "Save this page", and right-click "Save highlight to Kanso"
-- **Text snippets**: `/sig`, `/standup`… with `{{date}}`, `{{time}}`, `{{clipboard}}` (optional, asks for all-sites access)
-- **Command palette**: `Ctrl+Shift+K` (`Cmd+Shift+K` on Mac, `Alt+Shift+K` on Firefox). Change it at `chrome://extensions/shortcuts`.
-- **Dashboard** (`dashboard.html`, from the popup's ⌂ button): Top 3 priorities, timer, pinned workspaces. Chrome's New Tab page is left alone.
-- **Side panel** (Chrome) / sidebar (Firefox)
-- **Settings**: theme, timer, sounds, blocked sites, limits, feeds, workspaces, auto-archive, snippets, sync, JSON/Markdown export and import
+### Focus
 
-Optional permissions are requested only when a feature is turned on, so the install prompt stays small.
+- **Focus timer:** 25-minute sessions with 5 and 15-minute breaks, all adjustable. The time left shows on the toolbar icon, and every fourth session earns a long break.
+- **Site blocking:** the sites you list, subdomains included, are blocked while a focus session is running.
+- **Daily time limits:** set the minutes per day for a site. Kanso warns you 5 minutes before the limit, then blocks the site until midnight.
+- **Feed hiding:** hide the recommendation feeds on YouTube, X and LinkedIn. Search, videos and messages stay.
+- **Focus sounds:** white, pink or brown noise during focus sessions, generated on your device.
 
-## Layout
+### Tabs
 
-- `entrypoints/` popup, background worker (and later content scripts)
-- `lib/` types, storage helpers, Zustand store, theme hook
-- `components/` shared React components
-- `assets/tailwind.css` Tailwind v4 plus Light / Dark / OLED theme tokens
+- **Sessions:** save a window's tabs under a name and close them in one click. Restore them in the same window, in a new one, or one link at a time. Pinned tabs are left alone.
+- **Workspaces:** group sessions by project, each with its own color.
+- **Corral:** automatically archive tabs you haven't used for 1 to 24 hours, and restore them when you need them. Pinned, active and playing tabs are never archived.
+
+### Capture
+
+- **Tasks and notes:** add them from the popup, or save the current page.
+- **Right-click menu:** save selected text as a highlight with a link to its source, turn it into a task, or save a link or page.
+- **Text snippets:** type a trigger such as `/sig` or `/standup` in a text box and it expands into your template. Templates can use `{{date}}`, `{{time}}` and `{{clipboard}}`.
+
+### Everywhere
+
+- **Command palette:** search open tabs, saved sessions and actions, or type to add a task or note.
+- **Dashboard:** your top 3 priorities for the day, the timer and pinned workspaces on one page. Your New Tab page is left alone.
+- **Side panel:** keep Kanso open beside the page (a sidebar in Firefox).
+- **Themes:** Light, Dark, OLED, or match your system.
+- **Backup and sync:** export to JSON or Markdown, import from JSON, and optionally sync settings and snippets through your browser account.
+
+<table>
+  <tr>
+    <td width="50%"><img src="store/screenshots/2-sessions.png" alt="Saved tab sessions grouped by workspace"></td>
+    <td width="50%"><img src="store/screenshots/3-command-palette.png" alt="Command palette open over a web page"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="store/screenshots/4-capture.png" alt="Tasks and notes in the Capture tab"></td>
+    <td width="50%"><img src="store/screenshots/5-dashboard.png" alt="Dashboard with top 3 priorities, timer and pinned workspaces"></td>
+  </tr>
+</table>
+
+## Install from source
+
+You need [Node.js](https://nodejs.org/) 22.12 or newer.
+
+```bash
+git clone https://github.com/devamigo000/kanso-productivity-extension.git
+cd kanso-productivity-extension
+npm install
+```
+
+**Chrome**
+
+1. Run `npm run build`.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the `.output/chrome-mv3` folder.
+
+After you pull new code, build again and click the reload arrow on Kanso's card in `chrome://extensions`.
+
+**Edge**
+
+Edge can load the same `.output/chrome-mv3` folder from `edge://extensions`.
+
+**Firefox 140 or newer**
+
+1. Run `npm run build:firefox`.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on** and choose `.output/firefox-mv3/manifest.json`. Firefox removes it when you close the browser.
+
+Safari isn't supported yet.
+
+## Getting started
+
+1. Pin Kanso to your toolbar and click its icon to open the popup.
+2. Open Settings (⚙) and add the sites you want blocked. Allow access when asked, so Kanso can show its "Stay focused" page instead of the browser's error page.
+3. Press **Start focus** in the **Focus** tab.
+4. When a window gets crowded, open the **Sessions** tab and press **Save & close tabs**.
+
+Time limits, feed hiding, focus sounds, auto-archive, snippets and sync are off until you set them up in Settings. The ⌂ button opens the dashboard and ◧ opens the side panel.
+
+## Keyboard shortcut
+
+| Browser | Open the command palette |
+| --- | --- |
+| Chrome and Edge (Windows, Linux) | `Ctrl+Shift+K` |
+| Chrome and Edge (Mac) | `Cmd+Shift+K` |
+| Firefox | `Alt+Shift+K` |
+
+In Chrome you can change it at `chrome://extensions/shortcuts`.
+
+## Privacy and permissions
+
+Your data is stored in the browser on your device. Kanso has no server to send it to. If you turn on sync, your theme, timer settings, blocked sites, time limits, feed settings and snippets go through your browser's own sync storage. Sessions, tasks and notes are never synced.
+
+Kanso asks for no website access when you install it. These are requested only when you use the feature:
+
+| Feature | Access requested |
+| --- | --- |
+| "Stay focused" page | The site you're blocking |
+| Feed hiding | YouTube, X or LinkedIn, one at a time |
+| Text snippets | All sites, to notice triggers as you type. What you type is never stored or sent. |
+| `{{clipboard}}` in snippets | Reading the clipboard |
+
+The [privacy policy](https://devamigo000.github.io/kanso-productivity-extension/privacy.html) explains every permission.
+
+## Development
+
+Built with [WXT](https://wxt.dev/), React, TypeScript, Tailwind CSS and Zustand, on Manifest V3.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Opens Chrome with Kanso loaded and reloads on changes |
+| `npm run dev:firefox` | The same in Firefox |
+| `npm run build` | Chrome build in `.output/chrome-mv3` |
+| `npm run build:firefox` | Firefox build in `.output/firefox-mv3` |
+| `npm run compile` | Type check |
+| `npm run zip` | Zip for the Chrome Web Store |
+| `npm run zip:edge` | Zip for Edge Add-ons |
+| `npm run zip:firefox` | Zip for Firefox Add-ons, plus the source zip Mozilla asks for |
+
+### Project structure
+
+```text
+entrypoints/     Background worker, popup, settings, dashboard, side panel,
+                 blocked page, command palette, and the feed and snippet scripts
+components/      Shared React components
+lib/             Types, storage, and the logic behind each feature
+assets/          Tailwind CSS and theme colors
+public/          Extension icons
+store/           Store listing text, privacy policy and screenshots
+docs/            Website, served by GitHub Pages
+prd.md           Product spec
+wxt.config.ts    Manifest and build settings
+```
+
+All saved data goes through `lib/storage.ts`, and its shape is defined in `lib/types.ts`. To publish a release, follow the checklist in [`store/LISTING.md`](store/LISTING.md).
