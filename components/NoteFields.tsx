@@ -1,0 +1,145 @@
+/** The parts of a note form shared by new sticky notes and saved ones. */
+import { useState } from 'react';
+import { checklistItem, tickItem, toggleChecklist } from '@/lib/checklist';
+import { hostOf } from '@/lib/domains';
+import { NOTE_COLOR_KEYS, NOTE_COLORS, noteColor, type NoteColor } from '@/lib/noteColors';
+import { parsePlaces, sectionOf } from '@/lib/notes';
+import type { Note } from '@/lib/types';
+import { Button, inputClass } from './ui';
+
+export type Pin = NonNullable<Note['pin']>;
+export type Where = Pick<Note, 'pin' | 'places'>;
+
+interface WhereFieldProps {
+  /** The page the note is about, if there is one. */
+  url?: string;
+  where: Where;
+  onChange: (where: Where) => void;
+  /**
+   * The note is saved already: it can be taken off websites too, and addresses apply once the user confirms them.
+   * In a new note they apply as they are typed, with no places while they aren't valid.
+   */
+  saved?: boolean;
+}
+
+/** Where a note shows. */
+export function WhereField({ url, where, onChange, saved = false }: WhereFieldProps) {
+  const [text, setText] = useState<string | null>(null);
+  const places = text === null ? null : parsePlaces(text);
+  const edit = (value: string) => {
+    setText(value);
+    if (!saved) onChange({ pin: 'places', places: parsePlaces(value) ?? [] });
+  };
+  const pick = (pin: string) => {
+    if (pin === 'places') return edit(where.places?.join(', ') ?? (url ? sectionOf(url) : ''));
+    setText(null);
+    onChange({ pin: (pin || undefined) as Pin | undefined });
+  };
+  const savePlaces = () => {
+    if (!places) return;
+    onChange({ pin: 'places', places });
+    setText(null);
+  };
+  return (
+    <div className="flex flex-col gap-1.5">
+      <select className={saved ? 'max-w-full self-start rounded border border-border bg-surface px-1 py-0.5 text-xs' : inputClass} value={text !== null ? 'places' : (where.pin ?? '')} onChange={(e) => pick(e.target.value)} aria-label="Where to show it">
+        {saved && <option value="">Not shown on websites</option>}
+        {url && <option value="page">Show on this page</option>}
+        {url && <option value="site">Show on all of {hostOf(url)}</option>}
+        <option value="places">Show on sites or sections I choose</option>
+        <option value="everywhere">Show on every website</option>
+      </select>
+      {text !== null ? (
+        <>
+          <input
+            className={inputClass}
+            value={text}
+            onChange={(e) => edit(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' || !saved) return;
+              e.preventDefault();
+              savePlaces();
+            }}
+            placeholder="github.com/acme/app, figma.com"
+            aria-label="Sites or sections, separated by commas"
+            aria-invalid={!!text.trim() && !places}
+          />
+          <p className="text-xs text-muted">
+            {text.trim() && !places
+              ? 'Use addresses like github.com/acme/app, separated by commas.'
+              : 'Separate addresses with commas. Each one covers the pages below it.'}
+          </p>
+          {saved && (
+            <Button size="sm" className="self-start" onClick={savePlaces} disabled={!places}>
+              Use these
+            </Button>
+          )}
+        </>
+      ) : (
+        where.pin === 'places' && (
+          <p className="break-words text-xs text-muted">
+            {where.places?.join(', ')}{' '}
+            <button type="button" className="text-accent hover:underline" onClick={() => pick('places')}>
+              Change
+            </button>
+          </p>
+        )
+      )}
+    </div>
+  );
+}
+
+export function ColorField({ color, onChange }: { color?: NoteColor; onChange: (color: NoteColor) => void }) {
+  return (
+    <div className="flex gap-1" role="radiogroup" aria-label="Note color">
+      {NOTE_COLOR_KEYS.map((c) => (
+        <button
+          key={c}
+          type="button"
+          role="radio"
+          aria-checked={noteColor(color) === c}
+          aria-label={c}
+          title={c}
+          onClick={() => onChange(c)}
+          className={`size-5 rounded-full border ${noteColor(color) === c ? 'ring-2 ring-accent' : ''}`}
+          style={{ background: NOTE_COLORS[c].light[0], borderColor: NOTE_COLORS[c].light[1] }}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function ChecklistButton({ text, onChange }: { text: string; onChange: (text: string) => void }) {
+  return (
+    <Button size="sm" variant="ghost" onClick={() => onChange(toggleChecklist(text))} title="Turn each line into a box to tick">
+      ☑ Checklist
+    </Button>
+  );
+}
+
+/** A note's text, with boxes to tick for its checklist items. */
+export function NoteText({ content, onChange }: { content: string; onChange: (content: string) => void }) {
+  if (!content.split('\n').some(checklistItem)) return <p className="whitespace-pre-wrap break-words text-sm">{content}</p>;
+  return (
+    <div className="text-sm">
+      {content.split('\n').map((line, i) => {
+        const item = checklistItem(line);
+        return item ? (
+          <label key={i} className="flex items-start gap-1.5">
+            <input
+              type="checkbox"
+              checked={item.done}
+              onChange={(e) => onChange(tickItem(content, i, item.text, e.target.checked))}
+              className="mt-1 accent-[var(--k-accent)]"
+            />
+            <span className={`min-w-0 break-words ${item.done ? 'text-muted line-through' : ''}`}>{item.text}</span>
+          </label>
+        ) : (
+          <p key={i} className="min-h-3 whitespace-pre-wrap break-words">
+            {line}
+          </p>
+        );
+      })}
+    </div>
+  );
+}

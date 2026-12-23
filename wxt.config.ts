@@ -63,6 +63,10 @@ export default defineConfig({
           suggested_key: firefox ? { default: 'Alt+Shift+K' } : { default: 'Ctrl+Shift+K', mac: 'Command+Shift+K' },
           description: 'Open the Kanso command palette',
         },
+        'sticky-note': {
+          suggested_key: { default: 'Alt+Shift+S' },
+          description: 'Write a sticky note',
+        },
       },
       web_accessible_resources: [{ resources: ['blocked.html', 'pause.html'], matches: ['<all_urls>'] }],
       ...(firefox && {

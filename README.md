@@ -23,7 +23,8 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 - [Install from source](#install-from-source)
 - [Set up Google sign-in](#set-up-google-sign-in)
 - [Getting started](#getting-started)
-- [Keyboard shortcut](#keyboard-shortcut)
+- [Sticky notes](#sticky-notes)
+- [Keyboard shortcuts](#keyboard-shortcuts)
 - [Privacy and permissions](#privacy-and-permissions)
 - [Development](#development)
 
@@ -54,7 +55,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 ### Capture
 
 - **Tasks and notes:** add them from the popup, or save the current page.
-- **Sticky notes:** leave a note on a page or a whole site and see it there when you come back.
+- **Sticky notes:** put a note or checklist on a page, a site, several sites or every website, and take notes on videos with the exact time. See [Sticky notes](#sticky-notes).
 - **Reminders:** set a time on a task or note and get a notification.
 - **Right-click menu:** save selected text as a highlight with a link to its source, turn it into a task, or save a link or page.
 - **Text snippets:** type a trigger such as `/sig` or `/standup` in a text box and it expands into your template. Templates can use `{{date}}`, `{{time}}` and `{{clipboard}}`.
@@ -77,7 +78,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
     <td colspan="3"><img src="docs/assets/screens/palette.png" alt="Universal search showing saved tabs, a task, a note, a highlight, a snippet and a session"></td>
   </tr>
   <tr>
-    <td colspan="3"><img src="docs/assets/screens/sticky.png" alt="A sticky note in the corner of a web page"></td>
+    <td colspan="3"><img src="docs/assets/screens/sticky.png" alt="A reminder and a checklist as sticky notes on a web page"></td>
   </tr>
   <tr>
     <td colspan="3"><img src="docs/assets/screens/routines.png" alt="Editing a work routine in settings"></td>
@@ -143,7 +144,32 @@ Until you publish the app under **Audience** in the Google Auth Platform, only t
 
 Schedules, routines, strict mode, the pause page, time limits, feed hiding, focus sounds, auto-archive, snippets and sync are off until you set them up in Settings. The ⌂ button opens the dashboard and ◧ opens the side panel.
 
-## Keyboard shortcut
+## Sticky notes
+
+Press `Alt+Shift+S` on any page, right-click and choose **Add sticky note to this page**, or open **Capture > Sticky note**. Write the note, choose where it shows and save it.
+
+| Where it shows | Good for |
+| --- | --- |
+| This page | A question about a document, a job post or a product you're comparing |
+| All of the site | Login hints, house rules, or what you agreed with a client |
+| Sites or sections you choose, such as `github.com/acme/app, figma.com` | One project that lives in several tools. Each address covers the pages below it. |
+| Every website | Today's to-do list, or a goal to keep in view |
+
+- **Checklists:** press **Checklist** to turn each line into a box you can tick on the page.
+- **Focus notes:** tick **Only during focus sessions** to see a note only while the timer runs.
+- **On the page:** drag a note anywhere, edit, minimize or delete it, or press **+** to add another. Pick one of five colors while you write.
+- **Highlights:** a highlight shown as a sticky note has **Find on page**, which takes you back to the text.
+- **Hide all:** hide every sticky note from the Capture tab or the command palette before you share your screen.
+
+**Notes on videos**
+
+![A lesson video with a Kanso note beside it, with a time at the start of each line](docs/assets/screens/sticky-video.png)
+
+On a page with a video, such as YouTube, the **▶ Add** button shows the video's time and runs along with it. Each press adds a new line with that exact moment. In the saved note, click a time to jump there. Use `Alt+Shift+S` for this: its window stays open while you pause or skip, but the popup closes when you click the page.
+
+A note shows on its page only if you allow access to that site. If you don't, the note is still saved and Kanso's icon shows how many notes the page has.
+
+## Keyboard shortcuts
 
 | Browser | Open the command palette |
 | --- | --- |
@@ -151,7 +177,9 @@ Schedules, routines, strict mode, the pause page, time limits, feed hiding, focu
 | Chrome and Edge (Mac) | `Cmd+Shift+K` |
 | Firefox | `Alt+Shift+K` |
 
-In Chrome you can change it at `chrome://extensions/shortcuts`.
+`Alt+Shift+S` writes a sticky note in every browser.
+
+In Chrome you can change them at `chrome://extensions/shortcuts`.
 
 ## Privacy and permissions
 
@@ -163,7 +191,7 @@ Kanso asks for no website access when you install it. These are requested only w
 | --- | --- |
 | "Stay focused" page | The site you're blocking |
 | Pause before opening | The site you're pausing |
-| Sticky notes | The site you put a note on |
+| Sticky notes | The sites you put a note on, or all sites if you choose "Show on every website" |
 | Feed hiding | YouTube, TikTok, Instagram, Facebook, X, LinkedIn or Reddit, one at a time |
 | Text snippets | All sites, to notice triggers as you type. What you type is never stored or sent. |
 | `{{clipboard}}` in snippets | Reading the clipboard |

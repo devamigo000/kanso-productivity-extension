@@ -1,43 +1,113 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { addNote } from '@/lib/data';
 import { hostOf } from '@/lib/domains';
+import type { NoteColor } from '@/lib/noteColors';
 import { requestNoteAccess } from '@/lib/notes';
 import { useKanso } from '@/lib/store';
-import type { Note } from '@/lib/types';
+import { addVideoLine, formatVideoTime, VIDEO_TICK_MS, videoSeconds } from '@/lib/video';
 import { formatWhen } from '@/lib/when';
+import { ChecklistButton, ColorField, WhereField, type Where } from './NoteFields';
 import { WhenPicker } from './WhenPicker';
 import { Button, inputClass } from './ui';
 
-/** Write a note that shows when the user comes back to `url`. `onSaved` gets whether Kanso may show it on the page. */
-export function StickyForm({ url, draft = '', onSaved }: { url: string; draft?: string; onSaved: (shown: boolean) => void }) {
+/** The time of the video in a tab. Nothing if it has none, or if the browser doesn't let Kanso look at the page. */
+async function readVideo(tabId: number): Promise<number | undefined> {
+  const [found] = await browser.scripting.executeScript({ target: { tabId }, func: videoSeconds }).catch(() => []);
+  return typeof found?.result === 'number' ? found.result : undefined;
+}
+
+/** The time of the video in a tab, kept up to date while it plays. */
+function useVideoTime(tabId: number | undefined): string | undefined {
+  const [time, setTime] = useState<string>();
+  useEffect(() => {
+    if (tabId === undefined) return;
+    let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    const tick = async () => {
+      const seconds = await readVideo(tabId);
+      if (stopped) return;
+      setTime(seconds === undefined ? undefined : formatVideoTime(seconds));
+      // A video can still appear, but there's no hurry until it does.
+      timer = setTimeout(tick, seconds === undefined ? 1000 : VIDEO_TICK_MS);
+    };
+    void tick();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      setTime(undefined);
+    };
+  }, [tabId]);
+  return time;
+}
+
+interface StickyFormProps {
+  /** The page the note is about. Without one it can go on chosen sites or everywhere. */
+  url?: string;
+  tabId?: number;
+  draft?: string;
+  /** Gets whether Kanso may show the note on its pages. */
+  onSaved: (shown: boolean) => void;
+}
+
+export function StickyForm({ url, tabId, draft = '', onSaved }: StickyFormProps) {
   const update = useKanso((s) => s.update);
   const [content, setContent] = useState(draft);
-  const [pin, setPin] = useState<NonNullable<Note['pin']>>('page');
+  const [where, setWhere] = useState<Where>({ pin: url ? 'page' : 'everywhere' });
+  const [color, setColor] = useState<NoteColor>();
+  const [focusOnly, setFocusOnly] = useState(false);
   const [remindAt, setRemindAt] = useState<number>();
+  const videoTime = useVideoTime(tabId);
+  const area = useRef<HTMLTextAreaElement>(null);
 
+  const ready = !!content.trim() && (where.pin !== 'places' || !!where.places?.length);
   const save = async () => {
-    if (!content.trim()) return;
+    if (!ready) return;
+    const note = { content: content.trim(), sourceUrl: url, ...where, color, focusOnly: focusOnly || undefined, remindAt };
     // Asked first but not waited for: the note is safe even if the browser closes the popup to ask.
-    const access = requestNoteAccess(url);
-    await update((d) => addNote(d, { content: content.trim(), sourceUrl: url, pin, remindAt }));
+    const access = requestNoteAccess(note);
+    await update((d) => addNote(d, note));
     onSaved(await access);
+  };
+  const addVideoTime = async () => {
+    // Read again, so the line gets the moment of the click.
+    const seconds = tabId === undefined ? undefined : await readVideo(tabId);
+    const box = area.current;
+    if (seconds === undefined || !box) return;
+    flushSync(() => setContent((text) => addVideoLine(text, seconds)));
+    box.focus();
+    box.setSelectionRange(box.value.length, box.value.length);
+    box.scrollTop = box.scrollHeight;
   };
 
   return (
     <div className="flex flex-col gap-2">
       <textarea
+        ref={area}
         className={`${inputClass} min-h-20 resize-y`}
-        placeholder={`A note for ${hostOf(url)}. Ctrl+Enter to save.`}
+        placeholder={`${url ? `A note for ${hostOf(url)}` : 'A note to keep in view'}. Ctrl+Enter to save.`}
         value={content}
         onChange={(e) => setContent(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && (e.ctrlKey || e.metaKey) && save()}
         aria-label="Sticky note"
         autoFocus
       />
-      <select className={inputClass} value={pin} onChange={(e) => setPin(e.target.value as 'page' | 'site')} aria-label="Where to show it">
-        <option value="page">Show on this page</option>
-        <option value="site">Show on all of {hostOf(url)}</option>
-      </select>
+      <div className="flex flex-wrap items-center gap-1">
+        <ColorField color={color} onChange={setColor} />
+        <span className="ml-auto flex">
+          {videoTime && (
+            <Button size="sm" variant="ghost" className="tabular-nums" onClick={addVideoTime} aria-label="Add a line with the video's time" title="Add a line with the video's time">
+              ▶ Add {videoTime}
+            </Button>
+          )}
+          <ChecklistButton text={content} onChange={setContent} />
+        </span>
+      </div>
+      <WhereField url={url} where={where} onChange={setWhere} />
+      <label className="flex items-center gap-1.5 text-xs text-muted">
+        <input type="checkbox" checked={focusOnly} onChange={(e) => setFocusOnly(e.target.checked)} className="accent-[var(--k-accent)]" />
+        Only during focus sessions
+      </label>
       {remindAt ? (
         <p className="flex items-center justify-between text-xs text-muted">
           Reminder: {formatWhen(remindAt)}
@@ -48,7 +118,7 @@ export function StickyForm({ url, draft = '', onSaved }: { url: string; draft?: 
       ) : (
         <WhenPicker label="Remind me… (optional)" onPick={setRemindAt} />
       )}
-      <Button variant="primary" onClick={save} disabled={!content.trim()}>
+      <Button variant="primary" onClick={save} disabled={!ready}>
         Save sticky note
       </Button>
     </div>

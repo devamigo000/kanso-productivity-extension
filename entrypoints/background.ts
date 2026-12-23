@@ -8,8 +8,9 @@ import { hostOf } from '@/lib/domains';
 import { recordToday } from '@/lib/history';
 import { grantPass, loadPasses, pausedDomain } from '@/lib/pause';
 import { closeDuplicates, duplicateTabs, selectedTabs, snoozeTabs, wakeTabs } from '@/lib/tabs';
-import { canPin, canShowNotes, notesFor } from '@/lib/notes';
-import { releaseAccess } from '@/lib/access';
+import { canPin, canShowNotes, loadNotesHidden, notesFor, notesState, onNotesHidden, setNotesHidden } from '@/lib/notes';
+import { releaseNoteAccess } from '@/lib/access';
+import { tickItem } from '@/lib/checklist';
 import { runRoutine } from '@/lib/routines';
 import { runningSchedules, scheduleName } from '@/lib/schedule';
 import { formatWhen, WHEN_KEYS, WHEN_LABEL, whenTime, type WhenKey } from '@/lib/when';
@@ -114,7 +115,7 @@ async function doSync(data: KansoData) {
     await syncSnippetScript(data);
   }
 
-  const notesKey = JSON.stringify([data.notes.filter((n) => n.pin), data.settings.theme, isActive]);
+  const notesKey = notesState(data, await loadNotesHidden());
   if (notesKey !== applied.notes) {
     applied.notes = notesKey;
     for (const tab of await browser.tabs.query({})) await showNotes(tab, data);
@@ -149,7 +150,7 @@ async function announceSchedules(data: KansoData) {
 /** Show a page's sticky notes on it. Without access to the site, the toolbar icon shows how many there are. */
 async function showNotes(tab: Browser.tabs.Tab, data: KansoData) {
   if (tab.id === undefined || tab.discarded) return;
-  const notes = tab.incognito ? [] : notesFor(data.notes, tab.url);
+  const notes = tab.incognito || (await loadNotesHidden()) ? [] : notesFor(data.notes, tab.url, data.focusState);
   const allowed = notes.length > 0 && (await canShowNotes(tab.url!));
   try {
     if (allowed) await browser.scripting.executeScript({ target: { tabId: tab.id }, files: ['/sticky.js'] });
@@ -388,6 +389,7 @@ export default defineBackground(() => {
   });
 
   onDataChanged((data) => void syncAll(data));
+  onNotesHidden(() => void syncAll());
   onUserChanged((user) => void (user ? pullSync() : Promise.resolve()).finally(() => syncAll()));
 
   browser.storage.onChanged.addListener((_changes, area) => {
@@ -455,6 +457,10 @@ export default defineBackground(() => {
 
   browser.commands.onCommand.addListener(async (command, tab) => {
     if (command === 'open-palette') await openPalette(tab);
+    if (command === 'sticky-note') {
+      const page = tab ?? (await browser.tabs.query({ active: true, lastFocusedWindow: true }))[0];
+      if (page) await openStickyForm(page, '');
+    }
   });
 
   // The service worker may have been restarted: make sure state is applied.
@@ -484,7 +490,7 @@ async function openQuick(form: `snooze/${string}` | `note/${number}`) {
     url: browser.runtime.getURL(`/quick.html#${form}`),
     type: 'popup',
     width: 420,
-    height: 440,
+    height: 560,
     focused: true,
   });
 }
@@ -564,6 +570,7 @@ async function paletteData(windowId?: number): Promise<PaletteData> {
     routines: data.routines.map(({ id, name }) => ({ id, name })),
     selected: tabs.filter((t) => t.windowId === windowId && t.highlighted).length,
     duplicates: duplicateTabs(tabs).length,
+    stickyNotes: !data.notes.some((n) => n.pin) ? 'none' : (await loadNotesHidden()) ? 'hidden' : 'shown',
     focusActive: data.focusState.isActive,
     locked: isBlocking(data.focusState) && data.focusConfig.strictMode,
   };
@@ -627,6 +634,9 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, p
       await openStickyForm(tab, action.text);
       return { ok: true };
     }
+    case 'hide-notes':
+      await setNotesHidden(action.hidden);
+      return { ok: true };
     case 'settings':
       await browser.runtime.openOptionsPage();
       return { ok: true };
@@ -657,16 +667,36 @@ async function handle(msg: Message, sender: Browser.runtime.MessageSender): Prom
     if (!(await loadUser())) return { ok: false, error: 'Sign in to use Kanso.' };
     if (msg.type === 'palette-data') return await paletteData(msg.windowId ?? sender.tab?.windowId);
     if (msg.type === 'notes-here') {
-      const { notes, settings } = await loadData();
+      const { notes, settings, focusState } = await loadData();
       // The tab's address is newer than the sender's when an app changes its page.
       const url = sender.tab?.id !== undefined ? (await browser.tabs.get(sender.tab.id)).url : undefined;
       return {
-        notes: notesFor(notes, url).map(({ id, content, highlightText, minimized }) => ({ id, content, highlightText, minimized })),
+        notes: ((await loadNotesHidden()) ? [] : notesFor(notes, url, focusState)).map(
+          ({ id, content, highlightText, minimized, color, position }) => ({ id, content, highlightText, minimized, color, position }),
+        ),
         theme: settings.theme,
       };
     }
     if (msg.type === 'edit-note') {
-      await updateData((d) => updateNote(d, msg.id, { content: msg.content }));
+      await updateData((d) => updateNote(d, msg.id, { content: msg.content, color: msg.color }));
+      return { ok: true };
+    }
+    if (msg.type === 'add-note-here') {
+      const tab = sender.tab?.id !== undefined ? await browser.tabs.get(sender.tab.id) : undefined;
+      if (!canPin(tab?.url) || tab?.incognito) return { ok: false, error: "This page can't have a sticky note." };
+      const sourceUrl = tab?.url;
+      await updateData((d) => addNote(d, { content: msg.content, color: msg.color, sourceUrl, pin: 'page' }));
+      return { ok: true };
+    }
+    if (msg.type === 'tick-note') {
+      await updateData((d) => {
+        const note = d.notes.find((n) => n.id === msg.id);
+        return note ? updateNote(d, msg.id, { content: tickItem(note.content, msg.line, msg.text, msg.done) }) : d;
+      });
+      return { ok: true };
+    }
+    if (msg.type === 'move-note') {
+      await updateData((d) => updateNote(d, msg.id, { position: msg.position ?? undefined }));
       return { ok: true };
     }
     if (msg.type === 'minimize-note') {
@@ -674,11 +704,11 @@ async function handle(msg: Message, sender: Browser.runtime.MessageSender): Prom
       return { ok: true };
     }
     if (msg.type === 'delete-note') {
-      const site = hostOf((await loadData()).notes.find((n) => n.id === msg.id)?.sourceUrl);
+      const note = (await loadData()).notes.find((n) => n.id === msg.id);
       await updateData((d) => deleteNote(d, msg.id));
       // Give the card time to go before access to its page does.
       await syncAll();
-      await releaseAccess(site);
+      if (note) await releaseNoteAccess(note);
       return { ok: true };
     }
     if (msg.type === 'run-routine') return { ok: true, count: await runRoutine(msg.id, msg.windowId) };

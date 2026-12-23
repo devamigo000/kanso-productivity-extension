@@ -1,3 +1,4 @@
+import type { NoteColor } from './noteColors';
 import type { Note, Theme } from './types';
 import type { WhenKey } from './when';
 
@@ -19,6 +20,7 @@ export type PaletteAction =
   | { kind: 'run-routine'; id: string }
   /** Open the sticky note form for the current page. */
   | { kind: 'sticky-note'; text: string }
+  | { kind: 'hide-notes'; hidden: boolean }
   | { kind: 'add-task'; text: string }
   | { kind: 'add-note'; text: string };
 
@@ -34,6 +36,8 @@ export interface PaletteData {
   /** Tabs selected in the window, which a snooze applies to together. */
   selected: number;
   duplicates: number;
+  /** Whether there are sticky notes, and whether the user has hidden them all. */
+  stickyNotes: 'none' | 'shown' | 'hidden';
   focusActive: boolean;
   /** Strict mode is protecting the running session. */
   locked: boolean;
@@ -53,7 +57,12 @@ export type Message =
   | { type: 'pause-back' }
   /** From the card on a page: the notes to show there, and what the user did with one. */
   | { type: 'notes-here' }
-  | { type: 'edit-note'; id: string; content: string }
+  | { type: 'edit-note'; id: string; content: string; color: NoteColor }
+  /** A new note for the page it is written on. */
+  | { type: 'add-note-here'; content: string; color: NoteColor }
+  | { type: 'tick-note'; id: string; line: number; text: string; done: boolean }
+  /** null puts the card back in the corner. */
+  | { type: 'move-note'; id: string; position: { x: number; y: number } | null }
   | { type: 'minimize-note'; id: string; minimized: boolean }
   | { type: 'delete-note'; id: string }
   | { type: 'palette-data'; windowId?: number }
@@ -63,7 +72,7 @@ export type Message =
   | { type: 'read-clipboard' };
 
 export interface NotesHere {
-  notes: Pick<Note, 'id' | 'content' | 'highlightText' | 'minimized'>[];
+  notes: Pick<Note, 'id' | 'content' | 'highlightText' | 'minimized' | 'color' | 'position'>[];
   theme: Theme;
 }
 

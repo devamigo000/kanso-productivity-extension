@@ -3,7 +3,7 @@ import { useKanso } from '@/lib/store';
 import { addNote, addTask, deleteTask, setReminder, toggleTask } from '@/lib/data';
 import { hostOf } from '@/lib/domains';
 import { formatWhen } from '@/lib/when';
-import { canPin, notesFor } from '@/lib/notes';
+import { canPin, loadNotesHidden, notesFor, onNotesHidden, setNotesHidden } from '@/lib/notes';
 import { NoteCard } from './NoteList';
 import { StickyForm } from './StickyForm';
 import { WhenPicker } from './WhenPicker';
@@ -39,6 +39,11 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
   const here = pageUrl ? notesFor(notes, pageUrl) : [];
   const others = notes.filter((n) => !here.includes(n));
   const [saved, setSaved] = useState('');
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    void loadNotesHidden().then(setHidden);
+    return onNotesHidden(setHidden);
+  }, []);
   /** The task whose reminder is being set. */
   const [reminding, setReminding] = useState<string | null>(null);
 
@@ -89,18 +94,15 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
           ))}
         </div>
         {kind === 'sticky' ? (
-          pageUrl ? (
-            <StickyForm
-              key={pageUrl}
-              url={pageUrl}
-              onSaved={(shown) => {
-                setKind('note');
-                setSaved(shown ? 'Sticky note saved.' : "Saved. Without access to this site, Kanso's icon shows a count here instead.");
-              }}
-            />
-          ) : (
-            <p className="py-2 text-sm text-muted">{page?.incognito ? "Sticky notes don't work in private windows." : "This page can't have a sticky note. Open a website first."}</p>
-          )
+          <StickyForm
+            key={pageUrl}
+            url={pageUrl ?? undefined}
+            tabId={pageUrl ? page?.id : undefined}
+            onSaved={(shown) => {
+              setKind('note');
+              setSaved(shown ? 'Sticky note saved.' : "Saved. Without site access, Kanso's icon shows a count on its pages instead.");
+            }}
+          />
         ) : kind === 'task' ? (
           <input
             className={inputClass}
@@ -132,6 +134,15 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
           </div>
         )}
       </Card>
+
+      {notes.some((n) => n.pin) && (
+        <p className="mt-2 flex items-center justify-between text-xs text-muted">
+          {hidden ? 'All sticky notes are hidden.' : 'About to share your screen?'}
+          <button type="button" className="text-accent hover:underline" onClick={() => setNotesHidden(!hidden)}>
+            {hidden ? 'Show sticky notes' : 'Hide all sticky notes'}
+          </button>
+        </p>
+      )}
 
       {here.length > 0 && (
         <>
