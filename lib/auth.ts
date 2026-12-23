@@ -74,6 +74,8 @@ export function lockedData(d: KansoData): KansoData {
     ...d,
     // Sticky notes stay off pages.
     notes: [],
+    dayPlan: { date: '', boxes: [] },
+    nextPlan: { date: '', boxes: [] },
     focusState: { ...d.focusState, isActive: false, endTime: null },
     focusConfig: {
       ...d.focusConfig,

@@ -51,6 +51,12 @@ CAPTURE IN TWO CLICKS
 • Set a reminder on any task or note
 • Text snippets: type /sig or /standup in any text box to expand templates with {{date}}, {{time}} and {{clipboard}}
 
+PLAN YOUR DAY
+• Write down everything on your mind, pick your top 3 and give each task a time on a timeline
+• Start the focus timer right from the notification when a block starts, or let it start by itself
+• Plan tomorrow the evening before, and give each weekday a theme
+• Move unfinished blocks to later or to tomorrow when the day slips
+
 DASHBOARD
 • Today's Top 3 priorities, your focus timer and pinned workspaces on one calm page
 • Weekly report of your focus time, with optional time per site
@@ -81,7 +87,7 @@ Kanso helps users stay focused and organized while browsing: a focus timer with 
 - **identity:** Open the Google sign-in window (launchWebAuthFlow). An account is required to use Kanso.
 - **offscreen:** Play locally generated focus noise during focus sessions and read the clipboard for the {{clipboard}} snippet placeholder (MV3 service workers can't do either).
 - **declarativeNetRequest:** Block the sites the user lists during a focus session or at times the user set, show the pause page before sites on the user's pause list, and block sites that reached the user's daily time limit.
-- **notifications:** Tell the user when a focus session or break ends, a schedule starts or ends, a time limit is close, a snoozed tab is back or a task or note reminder is due.
+- **notifications:** Tell the user when a focus session or break ends, a schedule starts or ends, a time limit is close, a block in the day plan starts, a snoozed tab is back or a task or note reminder is due.
 - **contextMenus:** Add "Save highlight / link / page to Kanso", "Add as Kanso task", "Add sticky note to this page" and "Snooze tab" to the right-click menu.
 - **scripting:** Inject the command palette into the current tab when the user presses the shortcut; show the user's own sticky notes on pages of sites they granted access to; read the current time of the page's video when the user writes a sticky note, to offer it as a link; register the optional feed-hiding and snippet scripts after the user turns them on and grants site access.
 - **activeTab:** Get temporary access to the current tab only when the user invokes the command palette.

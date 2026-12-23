@@ -3,17 +3,19 @@ import ReactDOM from 'react-dom/client';
 import { initStore, useKanso } from '@/lib/store';
 import { useApplyTheme } from '@/lib/theme';
 import { useNow } from '@/lib/useNow';
-import { completedToday, formatClock, MODE_LABEL, modeMinutes, todayKey } from '@/lib/focus';
+import { completedToday, formatClock, MODE_LABEL, modeMinutes } from '@/lib/focus';
 import { send } from '@/lib/messages';
+import { themeOn } from '@/lib/plan';
+import { DayPlan } from '@/components/DayPlan';
 import { FocusControls } from '@/components/FocusControls';
 import { RoutineButtons } from '@/components/Routines';
 import { ScheduleStatus } from '@/components/ScheduleStatus';
 import { SearchButton } from '@/components/SearchButton';
 import { SignInGate } from '@/components/SignInGate';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
+import { TopThree } from '@/components/TopThree';
 import { WeeklyReport } from '@/components/WeeklyReport';
 import { Button, Card } from '@/components/ui';
-import type { KansoData } from '@/lib/types';
 import '@/assets/tailwind.css';
 
 function greeting(h: number) {
@@ -21,54 +23,6 @@ function greeting(h: number) {
   if (h < 12) return 'Good morning';
   if (h < 18) return 'Good afternoon';
   return 'Good evening';
-}
-
-/** Today's three priorities; yesterday's unfinished ones are carried over. */
-function todaysItems(data: KansoData) {
-  const { topThree } = data;
-  const base = topThree.date === todayKey() ? topThree.items : topThree.items.filter((i) => !i.done && i.text);
-  return [0, 1, 2].map((i) => base[i] ?? { text: '', done: false });
-}
-
-function TopThree() {
-  const data = useKanso();
-  const items = todaysItems(data);
-  const save = (index: number, patch: Partial<{ text: string; done: boolean }>) =>
-    data.update((d) => {
-      const next = todaysItems(d).map((it, i) => (i === index ? { ...it, ...patch } : it));
-      return { ...d, topThree: { date: todayKey(), items: next } };
-    });
-
-  return (
-    <Card className="p-5">
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Today's top 3</h2>
-      <ol className="flex flex-col gap-2">
-        {items.map((it, i) => (
-          <li key={i} className="flex items-center gap-3">
-            <input
-              type="checkbox"
-              checked={it.done}
-              disabled={!it.text}
-              onChange={(e) => save(i, { done: e.target.checked })}
-              className="h-4 w-4 accent-[var(--k-accent)]"
-              aria-label={`Mark priority ${i + 1} done`}
-            />
-            <input
-              key={`${i}-${it.text}`}
-              defaultValue={it.text}
-              placeholder={['Most important thing today', 'Second priority', 'Third priority'][i]}
-              onBlur={(e) => e.target.value !== it.text && save(i, { text: e.target.value.trim(), done: false })}
-              onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-              className={`flex-1 border-b border-transparent bg-transparent py-1 text-lg outline-none placeholder:text-muted/60 focus:border-border ${
-                it.done ? 'text-muted line-through' : ''
-              }`}
-              aria-label={`Priority ${i + 1}`}
-            />
-          </li>
-        ))}
-      </ol>
-    </Card>
-  );
 }
 
 function FocusCard() {
@@ -138,11 +92,12 @@ function Dashboard() {
   const ready = useKanso((s) => s.ready);
   const now = useNow(10_000);
   const d = new Date(now);
+  const theme = themeOn({ settings: useKanso((s) => s.settings) }, d);
   return (
     <div className="mx-auto flex min-h-screen max-w-4xl flex-col gap-8 px-6 py-10">
       <header className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted">{d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+          <p className="text-sm text-muted">{d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}{theme && ` · ${theme}`}</p>
           <h1 className="text-3xl font-semibold tracking-tight">
             {greeting(d.getHours())}
             <span className="ml-3 font-light text-muted">{d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
@@ -159,6 +114,7 @@ function Dashboard() {
             <TopThree />
             <FocusCard />
           </div>
+          <DayPlan />
           <section>
             <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Work routines</h2>
             <RoutineButtons />

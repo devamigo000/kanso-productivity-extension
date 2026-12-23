@@ -75,6 +75,7 @@ function buildItems(data: PaletteData, query: string, filter: Filter): Item[] {
             ? action('show-notes', 'Show sticky notes', { kind: 'hide-notes', hidden: false })
             : action('hide-notes', 'Hide all sticky notes', { kind: 'hide-notes', hidden: true }),
         ]),
+    action('plan', 'Plan my day', { kind: 'plan' }),
     action('dashboard', 'Open Kanso dashboard', { kind: 'dashboard' }),
     action('settings', 'Open Kanso settings', { kind: 'settings' }),
   ];

@@ -126,7 +126,37 @@ export interface Routine {
 export interface TopThree {
   /** Local date (YYYY-MM-DD) these priorities are for. */
   date: string;
-  items: { text: string; done: boolean }[];
+  /** taskId: set when the priority is one of the user's tasks. */
+  items: { text: string; done: boolean; taskId?: string }[];
+}
+
+/** A block of time set aside for one thing. */
+export interface TimeBox {
+  id: string;
+  text: string;
+  /** Set when the block is for one of the user's tasks. */
+  taskId?: string;
+  /** Minutes from local midnight. */
+  start: number;
+  minutes: number;
+  done: boolean;
+  /** The notification that it starts was shown, or isn't needed. */
+  announced?: boolean;
+  /** Minute of the day to notify again, after "In 5 minutes". */
+  remindAt?: number;
+  /** The focus timer was started for it. */
+  started?: boolean;
+}
+
+/** What Kanso does when a block of the day plan starts. */
+export type PlanStart = 'notify' | 'focus' | 'off';
+
+/** The blocks for one day. Yesterday's stay until today's plan is started, so they can be used again. */
+export interface DayPlan {
+  /** Local date (YYYY-MM-DD). */
+  date: string;
+  /** In order of start time. They never overlap. */
+  boxes: TimeBox[];
 }
 
 export interface Goal {
@@ -166,6 +196,9 @@ export interface Settings {
   syncEnabled: boolean;
   /** Record time per site for the weekly report. */
   trackSites: boolean;
+  planStart: PlanStart;
+  /** What each weekday is for, by day number, 0 = Sunday. */
+  dayThemes: Record<number, string>;
   /** Where saved tabs go unless the user picks another workspace. Set by routines. null = the first one. */
   defaultWorkspaceId: string | null;
 }
@@ -184,6 +217,9 @@ export interface KansoData {
   snippets: Snippet[];
   routines: Routine[];
   topThree: TopThree;
+  dayPlan: DayPlan;
+  /** Tomorrow's plan, made ahead. Read both through lib/plan.ts, which makes it today's when its day comes. */
+  nextPlan: DayPlan;
 }
 
 export const DEFAULT_DATA: KansoData = {
@@ -231,6 +267,8 @@ export const DEFAULT_DATA: KansoData = {
     snippetsEnabled: false,
     syncEnabled: false,
     trackSites: false,
+    planStart: 'notify',
+    dayThemes: {},
     defaultWorkspaceId: null,
   },
   corralTabs: [],
@@ -241,4 +279,6 @@ export const DEFAULT_DATA: KansoData = {
   ],
   routines: [],
   topThree: { date: '', items: [] },
+  dayPlan: { date: '', boxes: [] },
+  nextPlan: { date: '', boxes: [] },
 };

@@ -1,4 +1,5 @@
 import { withDefaults } from './storage';
+import { boxEnd, formatMinute } from './plan';
 import type { KansoData } from './types';
 
 export function exportJson(data: KansoData): string {
@@ -15,6 +16,11 @@ export function exportMarkdown(data: KansoData): string {
   if (!data.tasks.length) out.push('_None_');
   for (const t of data.tasks) {
     out.push(`- [${t.completed ? 'x' : ' '}] ${t.text}${t.sourceUrl ? ` (${t.sourceUrl})` : ''}`);
+  }
+
+  for (const plan of [data.dayPlan, data.nextPlan].filter((p) => p.boxes.length)) {
+    out.push('', `## Day plan for ${plan.date}`, '');
+    for (const b of plan.boxes) out.push(`- [${b.done ? 'x' : ' '}] ${formatMinute(b.start)} to ${formatMinute(boxEnd(b))}: ${b.text}`);
   }
 
   out.push('', '## Notes and highlights', '');

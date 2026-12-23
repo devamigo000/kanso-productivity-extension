@@ -10,8 +10,8 @@ interface KansoStore extends KansoData {
 }
 
 export function pickData(s: KansoStore): KansoData {
-  const { workspaces, tasks, notes, focusConfig, focusState, settings, version, corralTabs, snoozedTabs, snippets, routines, topThree } = s;
-  return { workspaces, tasks, notes, focusConfig, focusState, settings, version, corralTabs, snoozedTabs, snippets, routines, topThree };
+  const { workspaces, tasks, notes, focusConfig, focusState, settings, version, corralTabs, snoozedTabs, snippets, routines, topThree, dayPlan, nextPlan } = s;
+  return { workspaces, tasks, notes, focusConfig, focusState, settings, version, corralTabs, snoozedTabs, snippets, routines, topThree, dayPlan, nextPlan };
 }
 
 export const useKanso = create<KansoStore>()((set, get) => ({

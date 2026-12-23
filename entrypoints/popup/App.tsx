@@ -40,9 +40,10 @@ export default function App({ sidePanel = false }: { sidePanel?: boolean }) {
   const [tab, setTab] = useState<Tab>(focusId ? 'capture' : 'focus');
 
   return (
-    <div className={`flex flex-col bg-bg ${sidePanel ? 'h-screen w-full' : 'h-[520px] w-[380px]'}`}>
-      <header className="flex items-center justify-between border-b border-border px-4 py-3">
+    <div className={`flex flex-col bg-bg ${sidePanel ? 'h-screen w-full' : 'h-[600px] w-[520px]'}`}>
+      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <h1 className="text-base font-semibold tracking-tight">Kanso</h1>
+        {!sidePanel && <SearchButton className="min-w-0 flex-1 truncate" />}
         <div className="flex items-center gap-2">
           <ThemeSwitcher />
           <button
@@ -86,11 +87,14 @@ export default function App({ sidePanel = false }: { sidePanel?: boolean }) {
         </div>
       </header>
 
-      <div className="px-2 pt-2">
-        <SearchButton className="w-full" />
-      </div>
+      {/* The side panel can be too narrow for search in the header. */}
+      {sidePanel && (
+        <div className="px-4 pt-2">
+          <SearchButton className="w-full" />
+        </div>
+      )}
 
-      <nav className="flex gap-1 border-b border-border px-2 py-1.5" role="tablist" aria-label="Sections">
+      <nav className="flex gap-1 border-b border-border px-4 py-1.5" role="tablist" aria-label="Sections">
         {TABS.map((t) => (
           <button
             key={t.id}

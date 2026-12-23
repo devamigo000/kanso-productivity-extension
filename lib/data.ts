@@ -79,8 +79,19 @@ export function addTask(data: KansoData, text: string, sourceUrl?: string): Kans
   return { ...data, tasks: [task, ...data.tasks] };
 }
 
+/** Tick a task or untick it, also where it appears in the top 3 and the day plan. */
 export function toggleTask(data: KansoData, id: string): KansoData {
-  return { ...data, tasks: data.tasks.map((t) => (t.id === id ? { ...t, completed: !t.completed, remindAt: undefined } : t)) };
+  const task = data.tasks.find((t) => t.id === id);
+  if (!task) return data;
+  const done = !task.completed;
+  const tick = <T extends { taskId?: string }>(items: T[]) => items.map((i) => (i.taskId === id ? { ...i, done } : i));
+  return {
+    ...data,
+    tasks: data.tasks.map((t) => (t.id === id ? { ...t, completed: done, remindAt: undefined } : t)),
+    topThree: { ...data.topThree, items: tick(data.topThree.items) },
+    dayPlan: { ...data.dayPlan, boxes: tick(data.dayPlan.boxes) },
+    nextPlan: { ...data.nextPlan, boxes: tick(data.nextPlan.boxes) },
+  };
 }
 
 export function setReminder(data: KansoData, id: string, remindAt: number | undefined): KansoData {

@@ -10,6 +10,7 @@ export type PaletteAction =
   | { kind: 'focus-stop' }
   | { kind: 'settings' }
   | { kind: 'dashboard' }
+  | { kind: 'plan' }
   | { kind: 'close-duplicates' }
   | { kind: 'snooze'; when: WhenKey }
   /** Show a task or note in Kanso. */
