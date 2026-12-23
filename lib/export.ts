@@ -18,9 +18,9 @@ export function exportMarkdown(data: KansoData): string {
     out.push(`- [${t.completed ? 'x' : ' '}] ${t.text}${t.sourceUrl ? ` (${t.sourceUrl})` : ''}`);
   }
 
-  if (data.dayPlan.boxes.length) out.push('', `## Day plan for ${data.dayPlan.date}`, '');
-  for (const b of data.dayPlan.boxes) {
-    out.push(`- [${b.done ? 'x' : ' '}] ${formatMinute(b.start)} to ${formatMinute(boxEnd(b))}: ${b.text}`);
+  for (const plan of [data.dayPlan, data.nextPlan].filter((p) => p.boxes.length)) {
+    out.push('', `## Day plan for ${plan.date}`, '');
+    for (const b of plan.boxes) out.push(`- [${b.done ? 'x' : ' '}] ${formatMinute(b.start)} to ${formatMinute(boxEnd(b))}: ${b.text}`);
   }
 
   out.push('', '## Notes and highlights', '');

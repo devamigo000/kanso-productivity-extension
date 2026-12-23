@@ -1,6 +1,6 @@
 /** Timeboxing: today's plan gives each task a set time. Times are minutes from local midnight. */
 import { toggleTask } from './data';
-import { startFocus, todayKey } from './focus';
+import { isBlocking, startFocus, todayKey } from './focus';
 import { newId } from './id';
 import type { KansoData, Task, TimeBox, TopThree } from './types';
 
@@ -24,10 +24,30 @@ export function formatMinute(minute: number): string {
 
 export const boxEnd = (box: Pick<TimeBox, 'start' | 'minutes'>) => box.start + box.minutes;
 
-/** Today's blocks, earliest first. A plan from another day doesn't count. */
-export function todaysBoxes({ dayPlan }: Pick<KansoData, 'dayPlan'>, now = Date.now()): TimeBox[] {
-  return dayPlan.date === todayKey(new Date(now)) ? dayPlan.boxes : [];
+type Plans = Pick<KansoData, 'dayPlan' | 'nextPlan'>;
+
+/** Which plan: only today and tomorrow can be planned. */
+export type PlanDay = 'today' | 'tomorrow';
+
+export function dateOf(day: PlanDay, now = Date.now()): Date {
+  const d = new Date(now);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (day === 'today' ? 0 : 1));
 }
+
+/** The stored plans with a plan made ahead moved into place once its day has come. */
+function currentPlans({ dayPlan, nextPlan }: Plans, now = Date.now()): Plans {
+  const due = nextPlan.boxes.length > 0 && nextPlan.date <= todayKey(new Date(now)) && nextPlan.date > dayPlan.date;
+  return due ? { dayPlan: nextPlan, nextPlan: { date: '', boxes: [] } } : { dayPlan, nextPlan };
+}
+
+/** The blocks of one day, earliest first. */
+export function boxesOn(data: Plans, day: PlanDay, now = Date.now()): TimeBox[] {
+  const { dayPlan, nextPlan } = currentPlans(data, now);
+  const plan = day === 'today' ? dayPlan : nextPlan;
+  return plan.date === todayKey(dateOf(day, now)) ? plan.boxes : [];
+}
+
+export const todaysBoxes = (data: Plans, now = Date.now()) => boxesOn(data, 'today', now);
 
 /** First and last minute the timeline shows. */
 export function dayRange(boxes: TimeBox[]): { from: number; to: number } {
@@ -70,23 +90,28 @@ export function missedBoxes(boxes: TimeBox[], minute: number): TimeBox[] {
   return boxes.filter((b) => !b.done && boxEnd(b) <= minute);
 }
 
-function withBoxes(data: KansoData, boxes: TimeBox[]): KansoData {
-  return { ...data, dayPlan: { date: todayKey(), boxes: [...boxes].sort((a, b) => a.start - b.start) } };
+function withBoxes(data: KansoData, boxes: TimeBox[], day: PlanDay = 'today'): KansoData {
+  const plan = { date: todayKey(dateOf(day)), boxes: [...boxes].sort((a, b) => a.start - b.start) };
+  return { ...data, ...currentPlans(data), [day === 'today' ? 'dayPlan' : 'nextPlan']: plan };
 }
 
 /** A block set to a time that has already begun needs no notification. */
-const announcedAt = (start: number) => (start <= minuteOfDay() ? true : undefined);
+const announcedAt = (start: number, day: PlanDay = 'today') => (day === 'today' && start <= minuteOfDay() ? true : undefined);
 
-/** Add a block or, with the id of one in today's plan, change it. The caller checks that the time is free. */
-export function saveBox(data: KansoData, fields: { id?: string; text: string; taskId?: string; start: number; minutes: number }): KansoData {
+/** Add a block or, with the id of one in that day's plan, change it. The caller checks that the time is free. */
+export function saveBox(
+  data: KansoData,
+  fields: { id?: string; text: string; taskId?: string; start: number; minutes: number },
+  day: PlanDay = 'today',
+): KansoData {
   const { start, minutes } = fields;
   const text = fields.text.trim();
-  const boxes = todaysBoxes(data);
+  const boxes = boxesOn(data, day);
   const old = boxes.find((b) => b.id === fields.id);
   const [linked, taskId] = linkTask(data, text, fields.taskId);
-  const announced = old?.start === start ? old.announced : announcedAt(start);
-  const box: TimeBox = { id: old?.id ?? newId(), text, taskId, start, minutes, done: old?.done ?? false, announced };
-  return withBoxes(linked, [...boxes.filter((b) => b !== old), box]);
+  const box: TimeBox = { id: old?.id ?? newId(), text, taskId, start, minutes, done: old?.done ?? false };
+  const timing = old?.start === start ? { announced: old.announced, remindAt: old.remindAt, started: old.started } : { announced: announcedAt(start, day) };
+  return withBoxes(linked, [...boxes.filter((b) => b !== old), { ...box, ...timing }], day);
 }
 
 /**
@@ -108,8 +133,12 @@ function linkPriority(data: KansoData, text: string, taskId: string): KansoData 
   return { ...data, topThree: { date: todayKey(), items: items.map((i) => (i.text === text && !i.done ? { ...i, taskId } : i)) } };
 }
 
-export function removeBox(data: KansoData, id: string): KansoData {
-  return withBoxes(data, todaysBoxes(data).filter((b) => b.id !== id));
+export function removeBox(data: KansoData, id: string, day: PlanDay = 'today'): KansoData {
+  return withBoxes(data, boxesOn(data, day).filter((b) => b.id !== id), day);
+}
+
+function changeBox(data: KansoData, id: string, patch: Partial<TimeBox>): KansoData {
+  return withBoxes(data, todaysBoxes(data).map((b) => (b.id === id ? { ...b, ...patch } : b)));
 }
 
 /** Tick a block, along with its task if it has one. */
@@ -117,11 +146,16 @@ export function toggleBox(data: KansoData, id: string): KansoData {
   const box = todaysBoxes(data).find((b) => b.id === id);
   if (!box) return data;
   if (data.tasks.some((t) => t.id === box.taskId && t.completed === box.done)) return toggleTask(data, box.taskId!);
-  return withBoxes(data, todaysBoxes(data).map((b) => (b.id === id ? { ...b, done: !b.done } : b)));
+  return changeBox(data, id, { done: !box.done });
 }
 
 export function markAnnounced(data: KansoData, id: string): KansoData {
-  return withBoxes(data, todaysBoxes(data).map((b) => (b.id === id ? { ...b, announced: true } : b)));
+  return changeBox(data, id, { announced: true });
+}
+
+/** Notify about a block again in a few minutes. */
+export function remindAgain(data: KansoData, id: string, minutes: number): KansoData {
+  return changeBox(data, id, { announced: undefined, remindAt: minuteOfDay() + minutes });
 }
 
 /** Move missed blocks into the first free times from now. Ones that no longer fit today stay where they are. */
@@ -131,30 +165,52 @@ export function moveMissed(data: KansoData, minute = minuteOfDay()): KansoData {
   for (const box of missedBoxes(boxes, minute)) {
     const start = firstFree(boxes, minute, box.minutes, to);
     if (start === null) continue;
-    boxes = boxes.map((b) => (b.id === box.id ? { ...b, start, announced: announcedAt(start) } : b));
+    boxes = boxes.map((b) => (b.id === box.id ? { ...b, start, announced: announcedAt(start), remindAt: undefined, started: undefined } : b));
   }
   return withBoxes(data, boxes);
 }
 
-/** The blocks of the last plan that can be used again: all but the ones whose task is finished or deleted. */
-export function reusableBoxes({ dayPlan, tasks }: Pick<KansoData, 'dayPlan' | 'tasks'>): TimeBox[] {
-  if (dayPlan.date === todayKey()) return [];
-  return dayPlan.boxes.filter((b) => !b.taskId || tasks.some((t) => t.id === b.taskId && !t.completed));
+/** Move missed blocks to tomorrow, at the same time where it is free. Ones that don't fit stay where they are. */
+export function moveMissedToTomorrow(data: KansoData, minute = minuteOfDay()): KansoData {
+  let today = todaysBoxes(data);
+  let tomorrow = boxesOn(data, 'tomorrow');
+  for (const box of missedBoxes(today, minute)) {
+    const start = firstFree(tomorrow, box.start, box.minutes) ?? firstFree(tomorrow, FIRST_HOUR * 60, box.minutes);
+    if (start === null) continue;
+    today = today.filter((b) => b !== box);
+    tomorrow = [...tomorrow, { ...box, start, announced: undefined, remindAt: undefined, started: undefined }];
+  }
+  return withBoxes(withBoxes(data, today), tomorrow, 'tomorrow');
 }
 
-export function reuseLastPlan(data: KansoData): KansoData {
-  return withBoxes(
-    data,
-    reusableBoxes(data).map((b) => ({ ...b, id: newId(), done: false, announced: announcedAt(b.start) })),
-  );
+/** The blocks an empty day can copy from the plan before it: all but the ones whose task is finished or deleted. */
+export function reusableBoxes(data: Plans & Pick<KansoData, 'tasks'>, day: PlanDay): TimeBox[] {
+  if (boxesOn(data, day).length) return [];
+  const { dayPlan } = currentPlans(data);
+  return dayPlan.boxes.filter((b) => !b.taskId || data.tasks.some((t) => t.id === b.taskId && !t.completed));
+}
+
+export function reuseLastPlan(data: KansoData, day: PlanDay): KansoData {
+  const copy = ({ text, taskId, start, minutes }: TimeBox): TimeBox => ({ id: newId(), text, taskId, start, minutes, done: false, announced: announcedAt(start, day) });
+  return withBoxes(data, reusableBoxes(data, day).map(copy), day);
+}
+
+/** A theme for the day, such as "Marketing". */
+export function themeOn({ settings }: Pick<KansoData, 'settings'>, date: Date): string {
+  return settings.dayThemes[date.getDay()] ?? '';
+}
+
+export function setTheme(data: KansoData, weekday: number, theme: string): KansoData {
+  return { ...data, settings: { ...data.settings, dayThemes: { ...data.settings.dayThemes, [weekday]: theme.trim() } } };
 }
 
 /** Start the focus timer for a block: until it ends if its time is now, or else for its full length. */
 export function startBox(data: KansoData, id: string, minute = minuteOfDay()): KansoData {
   const box = todaysBoxes(data).find((b) => b.id === id);
-  if (!box || data.focusState.isActive) return data;
+  // A break gives way, but not other focused work.
+  if (!box || isBlocking(data.focusState)) return data;
   const left = box.start <= minute ? boxEnd(box) - minute : 0;
-  return startFocus(data, 'work', { text: box.text, taskId: box.taskId }, left >= 5 ? left : box.minutes);
+  return startFocus(changeBox(data, id, { announced: true, started: true }), 'work', { text: box.text, taskId: box.taskId }, left >= 5 ? left : box.minutes);
 }
 
 /** Today's three priorities; yesterday's unfinished ones are carried over. */

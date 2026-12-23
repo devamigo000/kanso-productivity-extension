@@ -12,7 +12,7 @@ import { canPin, canShowNotes, loadNotesHidden, notesFor, notesState, onNotesHid
 import { releaseNoteAccess } from '@/lib/access';
 import { tickItem } from '@/lib/checklist';
 import { runRoutine } from '@/lib/routines';
-import { boxEnd, formatMinute, markAnnounced, minuteOfDay, nowAndNext, todaysBoxes } from '@/lib/plan';
+import { boxEnd, formatMinute, markAnnounced, minuteOfDay, nowAndNext, remindAgain, startBox, todaysBoxes } from '@/lib/plan';
 import { runningSchedules, scheduleName } from '@/lib/schedule';
 import { formatWhen, WHEN_KEYS, WHEN_LABEL, whenTime, type WhenKey } from '@/lib/when';
 import { archiveIdleTabs } from '@/lib/corral';
@@ -39,7 +39,11 @@ async function activeData(data?: KansoData): Promise<KansoData> {
 async function updateBadge(data: KansoData) {
   const { isActive, endTime, mode } = data.focusState;
   if (!isActive || !endTime) {
-    await browser.action.setBadgeText({ text: '' });
+    // A planned task is waiting to be started, for when its notification was missed.
+    const { current } = nowAndNext(todaysBoxes(data), minuteOfDay());
+    const waiting = current?.taskId && current.announced && !current.started && data.settings.planStart !== 'off';
+    if (waiting) await browser.action.setBadgeBackgroundColor({ color: BADGE_COLOR.work });
+    await browser.action.setBadgeText({ text: waiting ? 'Go' : '' });
     return;
   }
   const mins = Math.max(0, Math.ceil((endTime - Date.now()) / 60_000));
@@ -124,6 +128,7 @@ async function doSync(data: KansoData) {
 
   await syncNoise(data);
   if (data.settings.syncEnabled) await pushSync(data);
+  await clearOldPlanNotices(data);
   await updateBadge(data);
 }
 
@@ -326,28 +331,93 @@ async function doWakeDue() {
   await announceBox();
 }
 
-/** Tell the user when a block of the day plan starts. One missed while the browser was closed is left alone. */
+/** Wait this long for a session that is about to end, so back-to-back blocks follow on from each other. */
+const ALMOST_OVER_MS = 2 * 60_000;
+const REMIND_MINUTES = 5;
+
+/** Tell the user when a block of the day plan starts, or start its timer. One missed while the browser was closed is left alone. */
 async function announceBox() {
   const data = await loadData();
-  const { current } = nowAndNext(todaysBoxes(data), minuteOfDay());
-  if (!current || current.announced) return;
+  const minute = minuteOfDay();
+  const { current } = nowAndNext(todaysBoxes(data), minute);
+  if (!current || current.announced || (current.remindAt ?? 0) > minute) return;
+  const { planStart } = data.settings;
+  const { isActive, endTime, goal } = data.focusState;
+  const onIt = isActive && goal?.text === current.text;
+  // Only tasks start by themselves: a block like lunch isn't focused work.
+  const auto = planStart === 'focus' && !!current.taskId && boxEnd(current) - minute >= REMIND_MINUTES;
+  if (isActive && !onIt && planStart !== 'off' && (auto || (endTime ?? 0) - Date.now() < ALMOST_OVER_MS)) return;
+
+  const until = formatMinute(boxEnd(current));
+  const iconUrl = browser.runtime.getURL('/icon/128.png');
+  if (auto && !onIt) {
+    await updateData((d) => startBox(d, current.id));
+    await browser.notifications.create(`plan-started:${current.id}`, {
+      type: 'basic',
+      iconUrl,
+      title: `Focus started: ${current.text}`,
+      message: `The timer runs until ${until}.`,
+      // Strict mode asks for its sentence before a session can stop.
+      ...(import.meta.env.FIREFOX || data.focusConfig.strictMode ? {} : { buttons: [{ title: 'Not now' }] }),
+    });
+    return;
+  }
   await updateData((d) => markAnnounced(d, current.id));
-  const { isActive, goal } = data.focusState;
-  // Already working on it.
-  if (!data.settings.planReminders || (isActive && goal?.text === current.text)) return;
+  if (planStart === 'off' || onIt) return;
+  if (isBlocking(data.focusState)) {
+    await browser.notifications.create(`plan-busy:${current.id}`, {
+      type: 'basic',
+      iconUrl,
+      title: `Time for: ${current.text}`,
+      message: `Planned until ${until}. Your focus timer is still running.`,
+    });
+    return;
+  }
   await browser.notifications.create(`plan:${current.id}`, {
     type: 'basic',
-    iconUrl: browser.runtime.getURL('/icon/128.png'),
+    iconUrl,
     title: `Time for: ${current.text}`,
-    message: `Planned until ${formatMinute(boxEnd(current))}. Click to open your plan.`,
+    ...(import.meta.env.FIREFOX
+      ? { message: `Planned until ${until}. Click to start the timer.` }
+      : {
+          message: `Planned until ${until}.`,
+          buttons: [{ title: 'Start focus' }, { title: `In ${REMIND_MINUTES} minutes` }],
+          // Stays on screen until the user answers it or the block is over.
+          requireInteraction: true,
+        }),
   });
+}
+
+/** Take away a block's notification once the block is started, finished, moved or over. */
+async function clearOldPlanNotices(data: KansoData) {
+  const { current } = nowAndNext(todaysBoxes(data), minuteOfDay());
+  const wanted = current && !current.started ? `plan:${current.id}` : '';
+  for (const id of Object.keys(await browser.notifications.getAll())) {
+    if (id.startsWith('plan:') && id !== wanted) await browser.notifications.clear(id);
+  }
+}
+
+async function onNotificationButton(id: string, button: number) {
+  const [kind, value = ''] = id.split(':');
+  if (!(await loadUser())) return;
+  if (kind === 'plan') await updateData((d) => (button === 0 ? startBox(d, value) : remindAgain(d, value, REMIND_MINUTES)));
+  else if (kind === 'plan-started') {
+    // Turned down right away, so don't ask where the user left off.
+    await updateData((d) => {
+      const stopped = isBlocking(d.focusState) && d.focusConfig.strictMode ? d : stopFocus(d);
+      return stopped === d ? d : { ...stopped, focusState: { ...stopped.focusState, wrapUp: null } };
+    });
+  } else return;
+  await browser.notifications.clear(id);
 }
 
 async function onNotificationClicked(id: string) {
   const [kind, value] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)];
   if (kind === 'task') await openCapture(value);
   else if (kind === 'note') await openNote(value);
-  else if (kind === 'plan') await openDashboard(undefined, '#plan');
+  // Firefox has no buttons on notifications, so there a click starts the timer.
+  else if (kind === 'plan' && import.meta.env.FIREFOX) await updateData((d) => startBox(d, value));
+  else if (kind.startsWith('plan')) await openDashboard(undefined, '#plan');
   else if (kind === 'snooze' && value) {
     // The tab may have been closed since.
     const tab = await browser.tabs.update(Number(value), { active: true }).catch(() => undefined);
@@ -443,6 +513,7 @@ export default defineBackground(() => {
   });
 
   browser.notifications.onClicked.addListener((id) => void onNotificationClicked(id));
+  if (!import.meta.env.FIREFOX) browser.notifications.onButtonClicked.addListener((id, button) => void onNotificationButton(id, button));
 
   browser.contextMenus.onClicked.addListener(async (info, tab) => {
     if (!(await loadUser())) return openDashboard();

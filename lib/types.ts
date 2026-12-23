@@ -142,7 +142,14 @@ export interface TimeBox {
   done: boolean;
   /** The notification that it starts was shown, or isn't needed. */
   announced?: boolean;
+  /** Minute of the day to notify again, after "In 5 minutes". */
+  remindAt?: number;
+  /** The focus timer was started for it. */
+  started?: boolean;
 }
+
+/** What Kanso does when a block of the day plan starts. */
+export type PlanStart = 'notify' | 'focus' | 'off';
 
 /** The blocks for one day. Yesterday's stay until today's plan is started, so they can be used again. */
 export interface DayPlan {
@@ -189,8 +196,9 @@ export interface Settings {
   syncEnabled: boolean;
   /** Record time per site for the weekly report. */
   trackSites: boolean;
-  /** Notify when a block in the day plan starts. */
-  planReminders: boolean;
+  planStart: PlanStart;
+  /** What each weekday is for, by day number, 0 = Sunday. */
+  dayThemes: Record<number, string>;
   /** Where saved tabs go unless the user picks another workspace. Set by routines. null = the first one. */
   defaultWorkspaceId: string | null;
 }
@@ -210,6 +218,8 @@ export interface KansoData {
   routines: Routine[];
   topThree: TopThree;
   dayPlan: DayPlan;
+  /** Tomorrow's plan, made ahead. Read both through lib/plan.ts, which makes it today's when its day comes. */
+  nextPlan: DayPlan;
 }
 
 export const DEFAULT_DATA: KansoData = {
@@ -257,7 +267,8 @@ export const DEFAULT_DATA: KansoData = {
     snippetsEnabled: false,
     syncEnabled: false,
     trackSites: false,
-    planReminders: true,
+    planStart: 'notify',
+    dayThemes: {},
     defaultWorkspaceId: null,
   },
   corralTabs: [],
@@ -269,4 +280,5 @@ export const DEFAULT_DATA: KansoData = {
   routines: [],
   topThree: { date: '', items: [] },
   dayPlan: { date: '', boxes: [] },
+  nextPlan: { date: '', boxes: [] },
 };

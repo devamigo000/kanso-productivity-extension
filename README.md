@@ -48,8 +48,10 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 - **Brain dump:** write down everything on your mind. Each line becomes a task.
 - **Top 3:** pick the three that matter most today.
 - **Timeboxing:** drag a task onto the timeline, or press **Plan**, to give it a start time and a length. Blocks never overlap.
-- **Start on time:** Kanso notifies you when a block starts, and **Start** runs the focus timer until the block ends.
-- **When the day slips:** move unfinished blocks to the next free times in one click, or use your last plan again tomorrow.
+- **Start on time:** when a block starts, press **Start focus** on the notification to run the focus timer until the block ends, or let Kanso start it by itself. If you miss it, Kanso's icon says **Go**. Firefox has no buttons on notifications, so there you click the notification.
+- **Plan tomorrow:** switch to **Tomorrow** and the plan is ready in the morning.
+- **Day themes:** give a weekday one kind of work, such as "Monday: Management".
+- **When the day slips:** move unfinished blocks to later today or to tomorrow in one click, or copy your last plan.
 
 ### Tabs
 

@@ -90,6 +90,7 @@ export function toggleTask(data: KansoData, id: string): KansoData {
     tasks: data.tasks.map((t) => (t.id === id ? { ...t, completed: done, remindAt: undefined } : t)),
     topThree: { ...data.topThree, items: tick(data.topThree.items) },
     dayPlan: { ...data.dayPlan, boxes: tick(data.dayPlan.boxes) },
+    nextPlan: { ...data.nextPlan, boxes: tick(data.nextPlan.boxes) },
   };
 }
 

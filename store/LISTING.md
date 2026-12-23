@@ -53,8 +53,9 @@ CAPTURE IN TWO CLICKS
 
 PLAN YOUR DAY
 • Write down everything on your mind, pick your top 3 and give each task a time on a timeline
-• Get a notification when a block starts, and start the focus timer for it in one click
-• Move unfinished blocks to later when the day slips
+• Start the focus timer right from the notification when a block starts, or let it start by itself
+• Plan tomorrow the evening before, and give each weekday a theme
+• Move unfinished blocks to later or to tomorrow when the day slips
 
 DASHBOARD
 • Today's Top 3 priorities, your focus timer and pinned workspaces on one calm page

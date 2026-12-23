@@ -6,13 +6,15 @@ import { Button, Card } from './ui';
 /** What the day plan says to do now and next. */
 export function PlanNow() {
   const now = useNow(10_000);
-  const { dayPlan, focusState, update } = useKanso();
-  const boxes = todaysBoxes({ dayPlan }, now);
+  const data = useKanso();
+  const { focusState, update } = data;
+  const boxes = todaysBoxes(data, now);
   const { current, next } = nowAndNext(boxes, minuteOfDay(now));
   const openPlan = () => browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html#plan') });
 
   return (
-    <Card className="flex flex-col gap-2 text-sm">
+    // A block waiting to be started comes first in the popup.
+    <Card className={`flex flex-col gap-2 text-sm ${current && !focusState.isActive ? 'order-first' : ''}`}>
       {current && (
         <div className="flex items-center gap-2">
           <p className="min-w-0 flex-1 break-words">

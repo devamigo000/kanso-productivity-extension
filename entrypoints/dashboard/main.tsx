@@ -5,6 +5,7 @@ import { useApplyTheme } from '@/lib/theme';
 import { useNow } from '@/lib/useNow';
 import { completedToday, formatClock, MODE_LABEL, modeMinutes } from '@/lib/focus';
 import { send } from '@/lib/messages';
+import { themeOn } from '@/lib/plan';
 import { DayPlan } from '@/components/DayPlan';
 import { FocusControls } from '@/components/FocusControls';
 import { RoutineButtons } from '@/components/Routines';
@@ -91,11 +92,12 @@ function Dashboard() {
   const ready = useKanso((s) => s.ready);
   const now = useNow(10_000);
   const d = new Date(now);
+  const theme = themeOn({ settings: useKanso((s) => s.settings) }, d);
   return (
     <div className="mx-auto flex min-h-screen max-w-4xl flex-col gap-8 px-6 py-10">
       <header className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted">{d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+          <p className="text-sm text-muted">{d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}{theme && ` · ${theme}`}</p>
           <h1 className="text-3xl font-semibold tracking-tight">
             {greeting(d.getHours())}
             <span className="ml-3 font-light text-muted">{d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
