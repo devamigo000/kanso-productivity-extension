@@ -63,6 +63,20 @@ There is no automated test suite.
 3. Try the change in the browser. If you couldn't, say so and list what the user should check.
 4. If the change touches the manifest, the background worker or a browser API, run `npm run build:firefox` too.
 
+## Keep every page up to date
+
+When a feature is added, improved or changed, update everything that describes it in the same branch. Don't wait to be asked.
+
+- `README.md`: the feature list, tables and pictures
+- `docs/index.html`: the intro, feature sections, privacy facts, and the version, sizes and files under Download
+- `docs/docs.html`: the feature's section, the contents list and Troubleshooting
+- `docs/privacy.html` and `store/PRIVACY.md`: what is stored, synced or asked for
+- `docs/terms.html`: "What Kanso is"
+- `store/LISTING.md`: the summary, description and permission reasons
+- Pictures in `docs/assets/screens/` and `store/screenshots/` that show the changed screen, with their alt text
+
+Search all of these for the old wording and numbers before you finish. Say in the final report which pages changed.
+
 ## Ask first
 
 - Pushing to GitHub: the repository is public, and pushing `docs/` can update the live website.

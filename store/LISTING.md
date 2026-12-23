@@ -7,7 +7,7 @@ Copy each field into the Developer Dashboard.
 **Name:** Kanso
 
 **Summary (max 132 characters):**
-Focus timer, site blocking, time limits, tab workspaces, quick capture, snippets and a command palette. Your data stays on your device.
+Focus timer, site blocking, day planner, tab sessions, sticky notes, snippets and universal search. Your data stays on your device.
 
 **Category:** Productivity → Workflow & Planning
 
@@ -58,7 +58,7 @@ PLAN YOUR DAY
 • Move unfinished blocks to later or to tomorrow when the day slips
 
 DASHBOARD
-• Today's Top 3 priorities, your focus timer and pinned workspaces on one calm page
+• Today's Top 3 priorities, your day plan, your focus timer and pinned workspaces on one calm page
 • Weekly report of your focus time, with optional time per site
 
 PRIVATE BY DESIGN
@@ -103,7 +103,7 @@ Certify: data is not sold, not used for unrelated purposes, not used for creditw
 ## Submission checklist
 1. Register a Chrome Web Store developer account (one-time $5 fee) at https://chrome.google.com/webstore/devconsole
 2. The privacy policy is live on GitHub Pages (see the URL above)
-3. Set up Google sign-in (see README), then run `npm run zip` and upload `.output/kanso-1.2.0-chrome.zip`
+3. Set up Google sign-in (see README), then run `npm run zip` and upload `.output/kanso-<version>-chrome.zip`
 4. Fill in the Store listing and Privacy practices tabs from this file
 5. Distribution: Public, all regions; then Submit for review
 
@@ -111,13 +111,13 @@ Certify: data is not sold, not used for unrelated purposes, not used for creditw
 
 ## Firefox (addons.mozilla.org)
 1. Check that `https://b16efcac1681b3178d2cce7f132745ad71dcfba7.extensions.allizom.org/` is in the Redirect URLs in Supabase, or sign-in fails in Firefox.
-2. Run `npm run zip:firefox`. It creates `.output/kanso-1.2.0-firefox.zip` and `kanso-1.2.0-sources.zip`.
+2. Run `npm run zip:firefox`. It creates `.output/kanso-<version>-firefox.zip` and `kanso-<version>-sources.zip`.
 3. Upload the first at https://addons.mozilla.org/developers/ and the sources zip when asked (AMO wants it because the code is bundled). Build instructions for the reviewer: `npm install && npm run zip:firefox`.
 4. Reuse the description above. Change "Ctrl+Shift+K" to "Alt+Shift+K" (Firefox uses Ctrl+Shift+K for its console).
 5. The add-on ID is `kanso@kanso-extension` in `wxt.config.ts`. Change it before the first upload if you want; it can't change later. Changing it also changes the redirect URL above.
 
 ## Microsoft Edge Add-ons
-Upload `.output/kanso-1.2.0-edge.zip` (from `npm run zip:edge`) at https://partner.microsoft.com/dashboard/microsoftedge and reuse the same listing text and screenshots.
+Upload `.output/kanso-<version>-edge.zip` (from `npm run zip:edge`) at https://partner.microsoft.com/dashboard/microsoftedge and reuse the same listing text and screenshots.
 
 ## Safari
 Needs a Mac with Xcode: `xcrun safari-web-extension-converter .output/chrome-mv3`, then build and submit through App Store Connect (Apple Developer account, $99/year).

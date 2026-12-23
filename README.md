@@ -4,13 +4,13 @@
 
 # Kanso
 
-**A focus timer, site blocker, tab manager, sticky notes and one search box in one calm browser extension.**
+**A focus timer, site blocker, day planner, tab manager, sticky notes and one search box in one calm browser extension.**
 
 Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 
 [Website](https://devamigo000.github.io/kanso-productivity-extension/) · [User guide](https://devamigo000.github.io/kanso-productivity-extension/docs.html) · [Privacy policy](https://devamigo000.github.io/kanso-productivity-extension/privacy.html) · [Report an issue](https://github.com/devamigo000/kanso-productivity-extension/issues)
 
-<img src="docs/assets/screens/dashboard.png" alt="Kanso dashboard with today's top 3, a running focus timer, work routines, pinned workspaces and the last 7 days" width="800">
+<img src="docs/assets/screens/dashboard.png" alt="Kanso dashboard with today's top 3, a running focus timer and the day plan" width="800">
 
 </div>
 
@@ -80,9 +80,12 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/assets/screens/focus.png" alt="Focus tab with a session running and its goal"></td>
+    <td width="33%"><img src="docs/assets/screens/focus.png" alt="Focus tab with a session running, its goal and the next block of the day plan"></td>
     <td width="33%"><img src="docs/assets/screens/sessions.png" alt="Sessions tab with a saved session and snooze"></td>
     <td width="33%"><img src="docs/assets/screens/capture.png" alt="Capture tab with tasks and a reminder"></td>
+  </tr>
+  <tr>
+    <td colspan="3"><img src="docs/assets/screens/day-plan.png" alt="The day plan, with a list of tasks beside a timeline of blocks"></td>
   </tr>
   <tr>
     <td colspan="3"><img src="docs/assets/screens/palette.png" alt="Universal search showing saved tabs, a task, a note, a highlight, a snippet and a session"></td>
