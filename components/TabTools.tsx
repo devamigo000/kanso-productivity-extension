@@ -3,6 +3,7 @@ import { send } from '@/lib/messages';
 import { useKanso } from '@/lib/store';
 import { duplicateTabs, rescheduleTab } from '@/lib/tabs';
 import { formatWhen } from '@/lib/when';
+import { Icon } from './Icon';
 import { Button, Card, SectionTitle } from './ui';
 import { WhenPicker } from './WhenPicker';
 
@@ -78,7 +79,7 @@ export function SnoozedTabs() {
               >
                 {t.title}
               </button>
-              <span className="shrink-0 text-[10px] text-muted">{formatWhen(t.wakeAt)}</span>
+              <span className="shrink-0 text-xs text-muted">{formatWhen(t.wakeAt)}</span>
               <button
                 type="button"
                 onClick={() => setChanging(changing === t.id ? null : t.id)}
@@ -91,11 +92,11 @@ export function SnoozedTabs() {
               <button
                 type="button"
                 onClick={() => update((d) => ({ ...d, snoozedTabs: d.snoozedTabs.filter((x) => x.id !== t.id) }))}
-                className="shrink-0 rounded px-1 text-xs text-muted hover:text-red-600"
+                className="flex shrink-0 items-center justify-center rounded text-muted hover:text-red-600"
                 aria-label={`Delete ${t.title}`}
                 title="Delete"
               >
-                ✕
+                <Icon name="close" />
               </button>
               {changing === t.id && (
                 <div className="basis-full">

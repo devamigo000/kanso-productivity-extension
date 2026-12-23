@@ -3,6 +3,7 @@ import { useKanso } from '@/lib/store';
 import { defaultWorkspace, moveSession, removeSession } from '@/lib/data';
 import { send } from '@/lib/messages';
 import type { Session, Workspace } from '@/lib/types';
+import { Icon } from './Icon';
 import { SnoozedTabs, TabTools } from './TabTools';
 import { Button, Card, Empty, SectionTitle, inputClass } from './ui';
 
@@ -68,7 +69,7 @@ export function SessionsPanel() {
       <SectionTitle
         action={
           <select
-            className="rounded border border-border bg-surface px-1 py-0.5 text-xs"
+            className="rounded border border-field bg-surface px-1 py-0.5 text-xs"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             aria-label="Filter by workspace"
@@ -135,7 +136,7 @@ function Corral() {
                 <button type="button" onClick={() => restore(i)} className="min-w-0 flex-1 truncate text-left text-xs" title={`Restore ${t.url}`}>
                   {t.title}
                 </button>
-                <span className="shrink-0 text-[10px] text-muted">{t.archivedAt ? new Date(t.archivedAt).toLocaleDateString() : ''}</span>
+                <span className="shrink-0 text-xs text-muted">{t.archivedAt ? new Date(t.archivedAt).toLocaleDateString() : ''}</span>
               </li>
             ))}
           </ul>
@@ -175,9 +176,7 @@ function SessionRow({ session, ws, workspaces }: { session: Session; ws: Workspa
             {session.tabs.length} tabs · {ws.name} · {new Date(session.createdAt).toLocaleDateString()}
           </span>
         </span>
-        <span className="text-xs text-muted" aria-hidden>
-          {open ? '▾' : '▸'}
-        </span>
+        <Icon name="chevron" className={`size-4 text-muted transition-transform ${open ? 'rotate-90' : ''}`} />
       </button>
 
       {open && (
@@ -210,7 +209,7 @@ function SessionRow({ session, ws, workspaces }: { session: Session; ws: Workspa
               New window
             </Button>
             <select
-              className="rounded border border-border bg-surface px-1 py-1 text-xs"
+              className="rounded border border-field bg-surface px-1 py-1 text-xs"
               value={ws.id}
               onChange={(e) => update((d) => moveSession(d, session.id, e.target.value))}
               aria-label="Move to workspace"

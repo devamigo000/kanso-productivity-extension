@@ -2,6 +2,7 @@ import { useKanso } from '@/lib/store';
 import { setPriority, todaysTopThree, togglePriority } from '@/lib/plan';
 import { byImportance } from '@/lib/data';
 import { dragItem } from './DayPlan';
+import { Icon } from './Icon';
 import { Button, Card } from './ui';
 
 const PLACEHOLDERS = ['Most important thing today', 'Second priority', 'Third priority'];
@@ -38,7 +39,7 @@ export function TopThree() {
                 void data.update((d) => setPriority(d, i, { text, done: false, taskId: d.tasks.find((t) => !t.completed && t.text === text)?.id }));
               }}
               onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-              className={`min-w-0 flex-1 border-b border-transparent bg-transparent py-1 text-lg outline-none placeholder:text-muted/60 focus:border-border ${
+              className={`min-w-0 flex-1 border-b border-transparent bg-transparent py-1 text-lg outline-none placeholder:text-muted focus:border-accent ${
                 it.done ? 'text-muted line-through' : ''
               }`}
               aria-label={`Priority ${i + 1}`}
@@ -50,7 +51,7 @@ export function TopThree() {
                 title="Drag to your day plan"
                 aria-hidden="true"
               >
-                ⠿
+                <Icon name="grip" />
               </span>
             )}
             {!it.done && taskOf(it.taskId)?.why && <p className="basis-full break-words pl-7 text-xs text-muted">{taskOf(it.taskId)!.why}</p>}

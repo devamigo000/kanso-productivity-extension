@@ -34,6 +34,7 @@ import { lengthHint } from '@/lib/timing';
 import type { PlanStart, TimeBox } from '@/lib/types';
 import { useNow } from '@/lib/useNow';
 import { ItemDialog, OpenText } from './ItemDialog';
+import { Segmented } from './Segmented';
 import { ImportantButton, MarkFields, TaskInfo, type Marks } from './TaskMarks';
 import { Button, Card, Empty, inputClass } from './ui';
 
@@ -144,23 +145,18 @@ export function DayPlan() {
         <BrainDump day={day} onPlan={plan} />
         <Card className="flex flex-col gap-3 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex gap-1 rounded-md bg-surface-2 p-0.5" role="radiogroup" aria-label="Day to plan">
-              {(['today', 'tomorrow'] as PlanDay[]).map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  role="radio"
-                  aria-checked={day === d}
-                  onClick={() => {
-                    edit(null);
-                    setDay(d);
-                  }}
-                  className={`rounded px-3 py-1 text-xs font-medium ${day === d ? 'bg-surface text-fg shadow-sm' : 'text-muted'}`}
-                >
-                  {d === 'today' ? 'Today' : 'Tomorrow'}
-                </button>
-              ))}
-            </div>
+            <Segmented
+              label="Day to plan"
+              options={[
+                { id: 'today', label: 'Today' },
+                { id: 'tomorrow', label: 'Tomorrow' },
+              ]}
+              value={day}
+              onChange={(d) => {
+                edit(null);
+                setDay(d);
+              }}
+            />
             <Button size="sm" onClick={() => plan({ text: '' })}>
               Add a block
             </Button>
@@ -213,7 +209,7 @@ export function DayPlan() {
           <label className="flex flex-wrap items-center gap-2 text-xs text-muted">
             When a block starts
             <select
-              className="rounded-md border border-border bg-surface px-2 py-1 text-fg"
+              className="rounded-md border border-field bg-surface px-2 py-1 text-fg"
               value={data.settings.planStart}
               onChange={(e) => {
                 const planStart = e.target.value as PlanStart;
@@ -339,13 +335,13 @@ function BrainDump({ day, onPlan }: { day: PlanDay; onPlan: (item: Dragged) => v
                     size="sm"
                     variant="ghost"
                     onClick={() => update((d) => setPriority(d, free, { text: t.text, done: false, taskId: t.id }))}
-                    aria-label={`Add "${t.text}" to today's top 3`}
+                    aria-label={`Top 3: add "${t.text}"`}
                   >
                     Top 3
                   </Button>
                 )}
                 {!at(day) && (
-                  <Button size="sm" variant="ghost" onClick={() => onPlan({ text: t.text, taskId: t.id })} aria-label={`Give "${t.text}" a time`}>
+                  <Button size="sm" variant="ghost" onClick={() => onPlan({ text: t.text, taskId: t.id })} aria-label={`Plan a time for "${t.text}"`}>
                     Plan
                   </Button>
                 )}
@@ -569,7 +565,7 @@ function Timeline({
                     aria-label={`Mark "${b.text}" done`}
                   />
                 )}
-                <button type="button" onClick={() => onEdit(b)} className="min-w-0 flex-1 text-left" aria-label={`Edit "${b.text}", ${formatMinute(b.start)} to ${formatMinute(boxEnd(b))}`}>
+                <button type="button" onClick={() => onEdit(b)} className="min-h-0 min-w-0 flex-1 text-left" title="Edit this block">
                   <span className={`block truncate ${b.done ? 'line-through' : ''}`}>{b.text}</span>
                   {!short && (
                     <span className="block text-xs text-muted">
@@ -582,7 +578,7 @@ function Timeline({
                   <button
                     type="button"
                     onClick={() => update((d) => startBox(d, b.id))}
-                    className="shrink-0 text-xs font-medium text-accent hover:underline"
+                    className="min-h-0 shrink-0 text-xs font-medium text-accent hover:underline"
                     aria-label={`Start focus on "${b.text}"`}
                   >
                     Start

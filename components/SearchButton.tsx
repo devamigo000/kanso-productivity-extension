@@ -13,7 +13,7 @@ export function SearchButton({ className = '' }: { className?: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`rounded-md border border-border bg-surface px-3 py-1.5 text-left text-sm text-muted hover:bg-surface-2 hover:text-fg ${className}`}
+        className={`rounded-md border border-field bg-surface px-3 py-1.5 text-left text-sm text-muted hover:bg-surface-2 hover:text-fg ${className}`}
       >
         Search everything…
       </button>

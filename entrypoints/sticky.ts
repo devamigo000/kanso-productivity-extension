@@ -3,6 +3,7 @@
  * background worker injects it only on pages that have notes and whose site the user gave access to. Plain DOM keeps it
  * small. The cards sit in a closed shadow root, so the page can't read the notes, and their text is never treated as HTML.
  */
+import { ICONS, type IconName } from '@/lib/icons';
 import { checklistItem, checklistProgress, toggleChecklist } from '@/lib/checklist';
 import { NOTES_CHANGED, send, type Message, type NotesHere } from '@/lib/messages';
 import { NOTE_COLOR_KEYS, NOTE_COLORS, noteColor, type NoteColor } from '@/lib/noteColors';
@@ -35,10 +36,12 @@ const CSS = `
 .shade .quote { max-height: 45vh; }
 .open { cursor: pointer; }
 .bar { display: flex; align-items: center; gap: 2px; font-size: 11px; color: var(--muted); cursor: grab; touch-action: none; user-select: none; }
-.bar span { flex: 1; }
+.bar span { flex: 1; white-space: nowrap; }
 .time { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
-button { font: inherit; font-size: 12px; color: var(--muted); background: none; border: 0; border-radius: 4px; padding: 2px 6px; cursor: pointer; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 1px; margin-top: 4px; }
+button { font: inherit; font-size: 12px; color: var(--muted); background: none; border: 0; border-radius: 4px; min-width: 24px; min-height: 24px; padding: 2px 4px; cursor: pointer; }
+.icon { pointer-events: none; width: 14px; height: 14px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon.filled { fill: currentColor; }
 button:hover { color: var(--fg); }
 button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .grip { padding: 2px 4px 2px 0; cursor: grab; }
@@ -52,7 +55,7 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px
 .item span { min-width: 0; }
 .done { color: var(--muted); text-decoration: line-through; }
 .link { padding: 0 2px; font-size: inherit; color: var(--accent); text-decoration: underline; }
-.swatch { width: 16px; height: 16px; padding: 0; border: 1px solid; border-radius: 50%; }
+.swatch { width: 18px; height: 18px; min-width: 0; min-height: 0; margin: 3px 2.5px; padding: 0; border: 1px solid; border-radius: 50%; }
 .swatch[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: 1px; }
 .gap { flex: 1; }
 textarea { box-sizing: border-box; width: 100%; min-height: 90px; margin-top: 4px; font: inherit; color: var(--fg); background: transparent; border: 1px solid var(--border); border-radius: 4px; padding: 6px; resize: vertical; }
@@ -109,6 +112,16 @@ export default defineUnlistedScript(() => {
     el.addEventListener('click', onClick);
     return el;
   };
+  const icon = (name: IconName) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('class', `icon${name === 'play' ? ' filled' : ''}`);
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', ICONS[name]);
+    svg.append(path);
+    return svg;
+  };
   const act = async (message: Message) => {
     await send(message).catch(() => {});
     await refresh();
@@ -130,7 +143,8 @@ export default defineUnlistedScript(() => {
 
   /** Move a card by dragging its bar, or with the arrow keys on its grip. */
   const movable = (card: HTMLElement, bar: HTMLElement, id: string) => {
-    const grip = button('⠿', 'Move note: drag it, or use the arrow keys. Double-click or press Home to put it back in the corner.', () => {}, 'grip');
+    const grip = button('', 'Move note: drag it, or use the arrow keys. Double-click or press Home to put it back in the corner.', () => {}, 'grip');
+    grip.append(icon('grip'));
     grip.dataset.key = `grip ${id}`;
     const reset = () => void act({ type: 'move-note', id, position: null });
     bar.prepend(grip);
@@ -267,18 +281,18 @@ export default defineUnlistedScript(() => {
     const showTime = () => {
       const video = mainVideo();
       addTime.hidden = !video;
-      if (video) addTime.textContent = `▶ Add ${formatVideoTime(video.currentTime)}`;
+      if (video) addTime.replaceChildren(icon('play'), ` Add ${formatVideoTime(video.currentTime)}`);
     };
     showTime();
     tools.append(addTime);
     // Runs until the editor is gone. It goes on the page right after this.
     const timer = setInterval(() => (area.isConnected ? showTime() : clearInterval(timer)), VIDEO_TICK_MS);
-    tools.append(
-      button('☑ List', 'Turn each line into a box to tick', () => {
-        area.value = toggleChecklist(area.value);
-        area.focus();
-      }),
-    );
+    const list = button('', 'Turn each line into a box to tick', () => {
+      area.value = toggleChecklist(area.value);
+      area.focus();
+    });
+    list.append(icon('checklist'), ' List');
+    tools.append(list);
     bar.append(button('Cancel', 'Cancel editing', stop), button('Save', 'Save note', save));
     note.append(area, tools);
     // After it is on the page.
@@ -334,13 +348,17 @@ export default defineUnlistedScript(() => {
         if (!(e.target as Element).closest('button, label') && !getSelection()?.toString()) enlarge(n.id);
       });
     }
-    const remove = button('✕', 'Delete note', () => {
-      if (remove.textContent === '✕') {
+    const remove = button('', 'Delete note', () => {
+      if (!remove.textContent) {
         remove.textContent = 'Delete?';
         remove.setAttribute('aria-label', 'Confirm deleting the note');
       } else void act({ type: 'delete-note', id: n.id });
     });
-    remove.addEventListener('blur', () => (remove.textContent = '✕'));
+    remove.append(icon('close'));
+    remove.addEventListener('blur', () => {
+      remove.replaceChildren(icon('close'));
+      remove.setAttribute('aria-label', 'Delete note');
+    });
     const open = button('Open', 'Open in a larger view', () => enlarge(n.id));
     open.dataset.key = `open ${n.id}`;
     const edit = (id: string) => () => {

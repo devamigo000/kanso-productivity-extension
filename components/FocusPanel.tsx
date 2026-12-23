@@ -6,6 +6,7 @@ import { FocusControls } from './FocusControls';
 import { PlanNow } from './PlanNow';
 import { RoutineButtons } from './Routines';
 import { ScheduleStatus } from './ScheduleStatus';
+import { Segmented } from './Segmented';
 import { SoundPicker } from './SoundPicker';
 import { Card, SectionTitle } from './ui';
 
@@ -25,23 +26,12 @@ export function FocusPanel() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex gap-1 rounded-lg bg-surface-2 p-1" role="radiogroup" aria-label="Timer mode">
-        {MODES.map((m) => (
-          <button
-            key={m}
-            type="button"
-            role="radio"
-            aria-checked={focusState.mode === m}
-            disabled={running && focusState.mode !== m}
-            onClick={() => selectMode(m)}
-            className={`flex-1 rounded-md px-2 py-1 text-xs font-medium transition disabled:opacity-40 ${
-              focusState.mode === m ? 'bg-surface text-fg shadow-sm' : 'text-muted'
-            }`}
-          >
-            {MODE_LABEL[m]}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        label="Timer mode"
+        options={MODES.map((m) => ({ id: m, label: MODE_LABEL[m], disabled: running && focusState.mode !== m }))}
+        value={focusState.mode}
+        onChange={selectMode}
+      />
 
       <div className="py-2 text-center">
         <div className="font-mono text-6xl font-light tabular-nums" aria-live="off" aria-label="Time remaining">

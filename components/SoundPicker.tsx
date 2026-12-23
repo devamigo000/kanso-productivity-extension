@@ -14,7 +14,7 @@ export function SoundPicker({ className = '' }: { className?: string }) {
     ));
   return (
     <select
-      className={`rounded-md border border-border bg-surface px-2 py-1 text-sm ${className}`}
+      className={`rounded-md border border-field bg-surface px-2 py-1 text-sm ${className}`}
       value={value}
       onChange={(e) => {
         const ambientNoise = e.target.value;

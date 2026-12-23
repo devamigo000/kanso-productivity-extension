@@ -7,6 +7,9 @@ import { FocusPanel } from '@/components/FocusPanel';
 import { SessionsPanel } from '@/components/SessionsPanel';
 import { SearchButton } from '@/components/SearchButton';
 import { CapturePanel } from '@/components/CapturePanel';
+import { Icon } from '@/components/Icon';
+import { moveWithArrows } from '@/components/Segmented';
+import { UndoBar } from '@/components/UndoBar';
 import { DOCS_URL } from '@/lib/links';
 
 type Tab = 'focus' | 'sessions' | 'capture';
@@ -44,45 +47,45 @@ export default function App({ sidePanel = false }: { sidePanel?: boolean }) {
       <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <h1 className="text-base font-semibold tracking-tight">Kanso</h1>
         {!sidePanel && <SearchButton className="min-w-0 flex-1 truncate" />}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <ThemeSwitcher />
           <button
             type="button"
             onClick={() => browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html') })}
-            className="rounded-md px-1.5 py-0.5 text-sm text-muted hover:bg-surface-2 hover:text-fg"
+            className="flex size-7 items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-fg"
             aria-label="Open dashboard"
             title="Open dashboard"
           >
-            ⌂
+            <Icon name="home" />
           </button>
           {!sidePanel && (
             <button
               type="button"
               onClick={openSidePanel}
-              className="rounded-md px-1.5 py-0.5 text-sm text-muted hover:bg-surface-2 hover:text-fg"
+              className="flex size-7 items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-fg"
               aria-label="Open in side panel"
               title="Open in side panel"
             >
-              ◧
+              <Icon name="panel" />
             </button>
           )}
           <button
             type="button"
             onClick={() => browser.tabs.create({ url: DOCS_URL })}
-            className="rounded-md px-1.5 py-0.5 text-sm text-muted hover:bg-surface-2 hover:text-fg"
+            className="flex size-7 items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-fg"
             aria-label="How to use Kanso"
             title="How to use Kanso"
           >
-            ?
+            <Icon name="help" />
           </button>
           <button
             type="button"
             onClick={() => browser.runtime.openOptionsPage()}
-            className="rounded-md px-1.5 py-0.5 text-sm text-muted hover:bg-surface-2 hover:text-fg"
+            className="flex size-7 items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-fg"
             aria-label="Settings"
             title="Settings"
           >
-            ⚙
+            <Icon name="settings" />
           </button>
         </div>
       </header>
@@ -94,34 +97,43 @@ export default function App({ sidePanel = false }: { sidePanel?: boolean }) {
         </div>
       )}
 
-      <nav className="flex gap-1 border-b border-border px-4 py-1.5" role="tablist" aria-label="Sections">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id)}
-            className={`flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-              tab === t.id ? 'bg-accent text-accent-fg' : 'text-muted hover:bg-surface-2'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+      <nav aria-label="Sections" className="border-b border-border px-4 py-1.5">
+        <div className="flex gap-1" role="tablist" aria-label="Sections" onKeyDown={moveWithArrows}>
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              id={`section-${t.id}`}
+              aria-controls="section"
+              aria-selected={tab === t.id}
+              tabIndex={tab === t.id ? 0 : -1}
+              onClick={() => setTab(t.id)}
+              className={`flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                tab === t.id ? 'bg-accent text-accent-fg' : 'text-muted hover:bg-surface-2'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
       </nav>
 
-      <main className="flex-1 overflow-y-auto p-4" role="tabpanel">
-        {!ready ? (
-          <p className="text-sm text-muted">Loading…</p>
-        ) : (
-          <>
-            {tab === 'focus' && <FocusPanel />}
-            {tab === 'sessions' && <SessionsPanel />}
-            {tab === 'capture' && <CapturePanel focusId={focusId} />}
-          </>
-        )}
+      <main className="flex-1 overflow-y-auto p-4">
+        <div id="section" role="tabpanel" aria-labelledby={`section-${tab}`}>
+          {!ready ? (
+            <p className="text-sm text-muted">Loading…</p>
+          ) : (
+            <>
+              {tab === 'focus' && <FocusPanel />}
+              {tab === 'sessions' && <SessionsPanel />}
+              {tab === 'capture' && <CapturePanel focusId={focusId} />}
+            </>
+          )}
+        </div>
       </main>
 
+      <UndoBar />
       <footer className="border-t border-border px-4 py-2.5">
         <Account />
       </footer>

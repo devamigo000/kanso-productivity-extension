@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { releaseNoteAccess } from '@/lib/access';
-import { deleteNote, updateNote } from '@/lib/data';
+import { deleteNote, restoreNote, updateNote } from '@/lib/data';
 import { canPin, hasNoteAccess, requestNoteAccess } from '@/lib/notes';
 import { useKanso } from '@/lib/store';
 import type { Note } from '@/lib/types';
+import { useUndo } from '@/lib/undo';
 import { formatWhen } from '@/lib/when';
+import { Icon } from './Icon';
 import { OpenText, SourceLink } from './ItemDialog';
 import { ChecklistButton, ColorField, NoteText, WhereField, type Where } from './NoteFields';
 import { WhenPicker } from './WhenPicker';
@@ -44,6 +46,15 @@ export function NoteCard({ note: n, large = false, onOpen }: { note: Note; large
     setDraft(null);
   };
   const remove = async () => {
+    const index = useKanso.getState().notes.findIndex((x) => x.id === n.id);
+    useUndo.getState().offer({
+      text: `${n.pin ? 'Sticky note' : n.highlightText ? 'Highlight' : 'Note'} deleted.`,
+      restore: () => {
+        // Deleting it may have given up access to its sites.
+        if (n.pin && allowed) void requestNoteAccess(n);
+        void update((d) => restoreNote(d, n, index));
+      },
+    });
     await update((d) => deleteNote(d, n.id));
     await releaseNoteAccess(n);
   };
@@ -114,8 +125,8 @@ export function NoteCard({ note: n, large = false, onOpen }: { note: Note; large
           >
             {n.remindAt ? 'Cancel reminder' : 'Remind me'}
           </button>
-          <button type="button" className={`${linkButton} hover:text-red-600`} onClick={remove} aria-label="Delete note" title="Delete note">
-            ✕
+          <button type="button" className={`${linkButton} flex items-center justify-center hover:text-red-600`} onClick={remove} aria-label="Delete note" title="Delete note">
+            <Icon name="close" />
           </button>
         </span>
       </div>

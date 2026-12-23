@@ -48,7 +48,7 @@ function PinnedWorkspaces() {
     return (
       <p className="text-sm text-muted">
         Pin workspaces in{' '}
-        <button type="button" className="text-accent hover:underline" onClick={() => browser.runtime.openOptionsPage()}>
+        <button type="button" className="text-accent underline underline-offset-2" onClick={() => browser.runtime.openOptionsPage()}>
           settings
         </button>{' '}
         to see them here.
@@ -110,7 +110,7 @@ function Dashboard() {
         </div>
       </header>
       {ready && (
-        <>
+        <main className="flex flex-col gap-8">
           <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
             <TopThree />
             <FocusCard />
@@ -129,7 +129,7 @@ function Dashboard() {
             <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Last 7 days</h2>
             <WeeklyReport />
           </section>
-        </>
+        </main>
       )}
     </div>
   );

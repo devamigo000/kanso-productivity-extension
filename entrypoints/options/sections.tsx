@@ -27,9 +27,9 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative h-5 w-9 shrink-0 rounded-full transition ${checked ? 'bg-accent' : 'bg-border'}`}
+      className={`relative h-6 w-10 shrink-0 rounded-full transition ${checked ? 'bg-accent' : 'bg-field'}`}
     >
-      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${checked ? 'left-[18px]' : 'left-0.5'}`} />
+      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${checked ? 'left-[18px]' : 'left-0.5'}`} />
     </button>
   );
 }
@@ -49,7 +49,7 @@ export function AutoArchiveSettings() {
         </label>
         <select
           id="archive-hours"
-          className="rounded-md border border-border bg-surface px-2 py-1 text-sm"
+          className="rounded-md border border-field bg-surface px-2 py-1 text-sm"
           value={settings.autoArchiveHours ?? ''}
           onChange={(e) =>
             update((d) => ({ ...d, settings: { ...d.settings, autoArchiveHours: e.target.value ? Number(e.target.value) : null } }))

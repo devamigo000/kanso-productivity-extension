@@ -80,7 +80,7 @@ function App() {
   }
   return (
     <main className="flex min-h-screen flex-col gap-3 bg-bg p-4">
-      {!first ? <p className="text-sm text-muted">That tab is already closed.</p> : form === 'note' ? <Sticky tab={first} /> : <Snooze tabs={tabs} />}
+      {!first ? <h1 className="text-base font-semibold">That tab is already closed</h1> : form === 'note' ? <Sticky tab={first} /> : <Snooze tabs={tabs} />}
     </main>
   );
 }

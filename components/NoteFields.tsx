@@ -5,6 +5,8 @@ import { hostOf } from '@/lib/domains';
 import { NOTE_COLOR_KEYS, NOTE_COLORS, noteColor, type NoteColor } from '@/lib/noteColors';
 import { parsePlaces, sectionOf } from '@/lib/notes';
 import type { Note } from '@/lib/types';
+import { Icon } from './Icon';
+import { moveWithArrows } from './Segmented';
 import { Button, inputClass } from './ui';
 
 export type Pin = NonNullable<Note['pin']>;
@@ -42,7 +44,7 @@ export function WhereField({ url, where, onChange, saved = false }: WhereFieldPr
   };
   return (
     <div className="flex flex-col gap-1.5">
-      <select className={saved ? 'max-w-full self-start rounded border border-border bg-surface px-1 py-0.5 text-xs' : inputClass} value={text !== null ? 'places' : (where.pin ?? '')} onChange={(e) => pick(e.target.value)} aria-label="Where to show it">
+      <select className={saved ? 'max-w-full self-start rounded border border-field bg-surface px-1 py-0.5 text-xs' : inputClass} value={text !== null ? 'places' : (where.pin ?? '')} onChange={(e) => pick(e.target.value)} aria-label="Where to show it">
         {saved && <option value="">Not shown on websites</option>}
         {url && <option value="page">Show on this page</option>}
         {url && <option value="site">Show on all of {hostOf(url)}</option>}
@@ -91,17 +93,18 @@ export function WhereField({ url, where, onChange, saved = false }: WhereFieldPr
 
 export function ColorField({ color, onChange }: { color?: NoteColor; onChange: (color: NoteColor) => void }) {
   return (
-    <div className="flex gap-1" role="radiogroup" aria-label="Note color">
+    <div className="flex gap-1" role="radiogroup" aria-label="Note color" onKeyDown={moveWithArrows}>
       {NOTE_COLOR_KEYS.map((c) => (
         <button
           key={c}
           type="button"
           role="radio"
           aria-checked={noteColor(color) === c}
+          tabIndex={noteColor(color) === c ? 0 : -1}
           aria-label={c}
           title={c}
           onClick={() => onChange(c)}
-          className={`size-5 rounded-full border ${noteColor(color) === c ? 'ring-2 ring-accent' : ''}`}
+          className={`size-6 rounded-full border ${noteColor(color) === c ? 'ring-2 ring-accent' : ''}`}
           style={{ background: NOTE_COLORS[c].light[0], borderColor: NOTE_COLORS[c].light[1] }}
         />
       ))}
@@ -112,7 +115,7 @@ export function ColorField({ color, onChange }: { color?: NoteColor; onChange: (
 export function ChecklistButton({ text, onChange }: { text: string; onChange: (text: string) => void }) {
   return (
     <Button size="sm" variant="ghost" onClick={() => onChange(toggleChecklist(text))} title="Turn each line into a box to tick">
-      ☑ Checklist
+      <Icon name="checklist" className="size-3.5" /> Checklist
     </Button>
   );
 }

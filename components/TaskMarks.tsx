@@ -1,6 +1,7 @@
 import { updateTask } from '@/lib/data';
 import { useKanso } from '@/lib/store';
 import type { Task } from '@/lib/types';
+import { Icon } from './Icon';
 
 export type Marks = Pick<Task, 'important' | 'urgent'>;
 
@@ -34,9 +35,9 @@ export function ImportantButton({ task }: { task: Task }) {
       aria-label={`Mark "${task.text}" as important`}
       title={important ? 'Important. Click to undo' : 'Mark as important'}
       onClick={() => update((d) => updateTask(d, task.id, { important: !important || undefined }))}
-      className={`shrink-0 rounded px-1 leading-5 ${important ? 'text-accent' : 'text-muted hover:text-fg'}`}
+      className={`flex shrink-0 items-center justify-center rounded ${important ? 'text-accent' : 'text-muted hover:text-fg'}`}
     >
-      {important ? '★' : '☆'}
+      <Icon name="star" filled={important} />
     </button>
   );
 }

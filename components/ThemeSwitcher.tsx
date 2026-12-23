@@ -17,7 +17,7 @@ export function ThemeSwitcher() {
       <select
         value={theme}
         onChange={(e) => setTheme(e.target.value as Theme)}
-        className="rounded-md border border-border bg-surface px-1.5 py-0.5 text-xs text-fg"
+        className="rounded-md border border-field bg-surface px-1.5 py-0.5 text-xs text-fg"
         aria-label="Theme"
       >
         {OPTIONS.map((o) => (

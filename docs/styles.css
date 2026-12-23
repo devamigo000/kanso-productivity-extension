@@ -645,7 +645,6 @@ kbd {
 }
 .palette-item[aria-selected='true'] small {
   color: inherit;
-  opacity: 0.8;
 }
 .palette-empty {
   padding: 1rem 0.8rem;

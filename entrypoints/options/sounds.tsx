@@ -188,7 +188,7 @@ export function SoundSettings() {
       <ul className="flex flex-col gap-1 text-sm text-muted">
         {MORE.map((m) => (
           <li key={m.name}>
-            <a href={m.url} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+            <a href={m.url} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">
               {m.name}
             </a>
             : {m.how}

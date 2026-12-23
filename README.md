@@ -68,7 +68,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 
 ### Capture
 
-- **Tasks and notes:** add them from the popup, or save the current page. Tasks, notes and sticky notes each have their own list. Click one to read it in a larger view.
+- **Tasks and notes:** add them from the popup, or save the current page. Tasks, notes and sticky notes each have their own list, and finished tasks fold away. Click one to read it in a larger view.
 - **First small step:** for a task that's hard to start, write one small step and when you'll take it. The reminder shows that step and starts the timer.
 - **Back to the text:** the link on a highlight or a task saved from a page opens that page at the saved text. If the text isn't there, the page opens as usual.
 - **Sticky notes:** put a note or checklist on a page, a site, several sites or every website, and take notes on videos with the exact time. See [Sticky notes](#sticky-notes).
@@ -82,6 +82,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 - **Dashboard:** your top 3 priorities for the day, the day plan, the timer, work routines and pinned workspaces on one page. Your New Tab page is left alone.
 - **Side panel:** keep Kanso open beside the page (a sidebar in Firefox).
 - **Themes:** Light, Dark, OLED, or match your system.
+- **Keyboard and screen readers:** move between tabs and choices with the arrow keys, undo a deleted task or note, and read text and fields with clear contrast in every theme.
 - **Backup and sync:** export to JSON or Markdown, import from JSON, and optionally sync settings and snippets through your browser account.
 
 <table>
@@ -166,11 +167,11 @@ Until you publish the app under **Audience** in the Google Auth Platform, only t
 ## Getting started
 
 1. Pin Kanso to your toolbar, click its icon and press **Continue with Google**. This also creates your account the first time.
-2. Open Settings (⚙) and add the sites you want blocked. Allow access when asked, so Kanso can show its "Stay focused" page instead of the browser's error page.
+2. Open Settings (the gear button) and add the sites you want blocked. Allow access when asked, so Kanso can show its "Stay focused" page instead of the browser's error page.
 3. Press **Start focus** in the **Focus** tab.
 4. When a window gets crowded, open the **Sessions** tab and press **Save & close tabs**.
 
-Schedules, routines, strict mode, the pause page, time limits, feed hiding, focus sounds, auto-archive, snippets and sync are off until you set them up in Settings. The ⌂ button opens the dashboard and ◧ opens the side panel.
+Schedules, routines, strict mode, the pause page, time limits, feed hiding, focus sounds, auto-archive, snippets and sync are off until you set them up in Settings. The house button opens the dashboard and the button next to it opens the side panel.
 
 ## Sticky notes
 
@@ -193,7 +194,7 @@ Press `Alt+Shift+S` on any page, right-click and choose **Add sticky note to thi
 
 ![A lesson video with a Kanso note beside it, with a time at the start of each line](docs/assets/screens/sticky-video.png)
 
-On a page with a video, such as YouTube, the **▶ Add** button shows the video's time and runs along with it. Each press adds a new line with that exact moment. In the saved note, click a time to jump there. Use `Alt+Shift+S` for this: its window stays open while you pause or skip, but the popup closes when you click the page.
+On a page with a video, such as YouTube, the **Add** button shows the video's time and runs along with it. Each press adds a new line with that exact moment. In the saved note, click a time to jump there. Use `Alt+Shift+S` for this: its window stays open while you pause or skip, but the popup closes when you click the page.
 
 A note shows on its page only if you allow access to that site. If you don't, the note is still saved and Kanso's icon shows how many notes the page has.
 

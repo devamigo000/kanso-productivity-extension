@@ -82,7 +82,7 @@ export function WeeklyReport() {
             Time per site is off.{' '}
             <button
               type="button"
-              className="text-accent hover:underline"
+              className="text-accent underline underline-offset-2"
               onClick={() => browser.tabs.create({ url: browser.runtime.getURL('/options.html#report') })}
             >
               See what it records
@@ -151,7 +151,7 @@ function FocusBars({ history, days }: { history: History; days: string[] }) {
         {days.map((d, i) => (
           <div key={d} className="group flex flex-1 flex-col items-center justify-end gap-1">
             <span
-              className={`whitespace-nowrap text-[11px] tabular-nums text-muted ${
+              className={`whitespace-nowrap text-xs tabular-nums text-muted ${
                 seconds[i]! > 0 && (i === peak || i === days.length - 1) ? '' : 'opacity-0 group-hover:opacity-100'
               }`}
             >

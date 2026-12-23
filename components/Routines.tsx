@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from './Icon';
 import { deleteRoutine, saveRoutine } from '@/lib/data';
 import { hostOf } from '@/lib/domains';
 import { send } from '@/lib/messages';
@@ -44,9 +45,7 @@ export function RoutineButtons() {
           onClick={() => start(r.id)}
           className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-left hover:bg-surface-2 disabled:opacity-50"
         >
-          <span aria-hidden className="text-xs text-accent">
-            ▶
-          </span>
+          <Icon name="play" filled className="size-3.5 text-accent" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">{r.name}</span>
             <span className="block truncate text-xs text-muted">{summary(r, workspaces.find((w) => w.id === r.workspaceId)?.name)}</span>

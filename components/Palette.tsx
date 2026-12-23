@@ -284,7 +284,7 @@ export function Palette({ onClose, windowId }: { onClose: () => void; windowId?:
           lastGroup = item.group;
           return (
             <li key={item.id} role="presentation">
-              {header && <div className="px-4 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted">{header}</div>}
+              {header && <div className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-muted">{header}</div>}
               <div
                 id={`kanso-item-${i}`}
                 data-index={i}
@@ -303,7 +303,7 @@ export function Palette({ onClose, windowId }: { onClose: () => void; windowId?:
                 )}
                 <span className="min-w-0 flex-1 truncate text-sm">{item.title}</span>
                 {item.subtitle && (
-                  <span className={`max-w-[40%] shrink-0 truncate text-xs ${i === active ? 'opacity-80' : 'text-muted'}`}>
+                  <span className={`max-w-[40%] shrink-0 truncate text-xs ${i === active ? '' : 'text-muted'}`}>
                     {item.subtitle}
                   </span>
                 )}
@@ -312,7 +312,7 @@ export function Palette({ onClose, windowId }: { onClose: () => void; windowId?:
           );
         })}
       </ul>
-      <div className="flex gap-4 border-t border-border px-4 py-2 text-[11px] text-muted">
+      <div className="flex gap-4 border-t border-border px-4 py-2 text-xs text-muted">
         <span>↑↓ to move</span>
         <span>Enter to open</span>
         <span>Tab to filter</span>

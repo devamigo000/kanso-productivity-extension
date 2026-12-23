@@ -126,6 +126,19 @@ export function deleteTask(data: KansoData, id: string): KansoData {
   return { ...data, tasks: data.tasks.filter((t) => t.id !== id) };
 }
 
+/** Put a deleted item back where it was. */
+function putBack<T extends { id: string }>(items: T[], item: T, index: number): T[] {
+  return items.some((i) => i.id === item.id) ? items : [...items.slice(0, index), item, ...items.slice(index)];
+}
+
+export function restoreTask(data: KansoData, task: Task, index: number): KansoData {
+  return { ...data, tasks: putBack(data.tasks, task, index) };
+}
+
+export function restoreNote(data: KansoData, note: Note, index: number): KansoData {
+  return { ...data, notes: putBack(data.notes, note, index) };
+}
+
 /** Change a note. Only a new text counts as an update of the note itself. */
 export function updateNote(data: KansoData, id: string, patch: Partial<Omit<Note, 'id' | 'createdAt' | 'updatedAt'>>): KansoData {
   return {

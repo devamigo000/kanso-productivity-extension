@@ -7,6 +7,7 @@ import { candidates, closeDay, finishedToday, isClosed, leftToday, setShutdownRe
 import { useKanso } from '@/lib/store';
 import { formatMinutes } from '@/lib/usage';
 import { Dialog } from './Dialog';
+import { Icon } from './Icon';
 import { ThoughtList } from './Thoughts';
 import { useHistory } from './WeeklyReport';
 import { Button, Card, Empty, inputClass } from './ui';
@@ -65,7 +66,7 @@ export function ShutdownCard() {
                 const time = e.target.value;
                 if (time) void update((d) => setShutdownReminder(d, time));
               }}
-              className="rounded-md border border-border bg-surface px-2 py-1 text-fg"
+              className="rounded-md border border-field bg-surface px-2 py-1 text-fg"
               aria-label="Reminder time"
             />
           )}
@@ -129,9 +130,7 @@ function DoneList() {
         <ul className="flex flex-col gap-2 text-sm">
           {items.map((i) => (
             <li key={i.id} className="flex items-baseline gap-2">
-              <span className="text-accent" aria-hidden="true">
-                ✓
-              </span>
+              <Icon name="check" className="size-4 translate-y-0.5 text-accent" />
               <span className="min-w-0 flex-1 break-words">{i.text}</span>
               {i.actual !== undefined && (
                 <span className="shrink-0 text-xs text-muted">

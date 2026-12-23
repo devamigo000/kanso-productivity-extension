@@ -7,6 +7,7 @@ import { requestNoteAccess } from '@/lib/notes';
 import { useKanso } from '@/lib/store';
 import { addVideoLine, formatVideoTime, VIDEO_TICK_MS, videoSeconds } from '@/lib/video';
 import { formatWhen } from '@/lib/when';
+import { Icon } from './Icon';
 import { ChecklistButton, ColorField, WhereField, type Where } from './NoteFields';
 import { WhenPicker } from './WhenPicker';
 import { Button, inputClass } from './ui';
@@ -99,7 +100,7 @@ export function StickyForm({ url, tabId, draft = '', onSaved }: StickyFormProps)
         <span className="ml-auto flex">
           {videoTime && (
             <Button size="sm" variant="ghost" className="tabular-nums" onClick={addVideoTime} aria-label="Add a line with the video's time" title="Add a line with the video's time">
-              ▶ Add {videoTime}
+              <Icon name="play" filled className="size-3" /> Add {videoTime}
             </Button>
           )}
           <ChecklistButton text={content} onChange={setContent} />

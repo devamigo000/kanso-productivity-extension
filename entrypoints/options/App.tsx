@@ -54,7 +54,7 @@ export default function App() {
         </p>
       </header>
       {ready && (
-        <div className="flex flex-col gap-8">
+        <main className="flex flex-col gap-8">
           <AccountSettings />
           <Section id="appearance" title="Appearance">
             <div className="flex items-center justify-between">
@@ -90,7 +90,7 @@ export default function App() {
           <SnippetSettings />
           <SyncSettings />
           <DataSettings locked={locked} />
-        </div>
+        </main>
       )}
     </div>
   );
@@ -250,7 +250,7 @@ function WorkspaceSettings() {
             <select
               value={w.color}
               onChange={(e) => update((d) => updateWorkspace(d, w.id, { color: e.target.value }))}
-              className="h-7 w-10 cursor-pointer appearance-none rounded border border-border text-transparent"
+              className="h-7 w-10 cursor-pointer appearance-none rounded border border-field text-transparent"
               style={{ background: w.color }}
               aria-label={`Color for ${w.name}`}
             >
