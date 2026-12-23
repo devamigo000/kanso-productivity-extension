@@ -4,13 +4,13 @@
 
 # Kanso
 
-**A focus timer, site blocker, tab manager and quick-capture tool in one calm browser extension.**
+**A focus timer, site blocker, tab manager, sticky notes and one search box in one calm browser extension.**
 
 Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 
 [Website](https://devamigo000.github.io/kanso-productivity-extension/) · [User guide](https://devamigo000.github.io/kanso-productivity-extension/docs.html) · [Privacy policy](https://devamigo000.github.io/kanso-productivity-extension/privacy.html) · [Report an issue](https://github.com/devamigo000/kanso-productivity-extension/issues)
 
-<img src="docs/assets/screens/dashboard.png" alt="Kanso dashboard with today's top 3, a running focus timer, pinned workspaces and the last 7 days" width="800">
+<img src="docs/assets/screens/dashboard.png" alt="Kanso dashboard with today's top 3, a running focus timer, work routines, pinned workspaces and the last 7 days" width="800">
 
 </div>
 
@@ -34,7 +34,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 - **Focus timer:** 25-minute sessions with 5 and 15-minute breaks, all adjustable. The time left shows on the toolbar icon, and every fourth session earns a long break.
 - **Session goal and next step:** name what you're working on before you start. When you stop, write your next step and Kanso shows it when you come back.
 - **Site blocking:** the sites you list, subdomains included, are blocked while a focus session is running.
-- **Scheduled blocking:** block those sites at set times, such as weekdays from 9 to 5, without starting a timer.
+- **Scheduled blocking:** block those sites at set times, such as weekdays from 9 to 5, without starting a timer. Each schedule has a name and its own choice of sites, and you can skip it for a day.
 - **Strict mode:** optional. While sites are blocked, you have to type a sentence to stop early, change the blocking settings or log out.
 - **Pause before opening:** sites you pick ask if you really want to open them, after a short wait.
 - **Daily time limits:** set the minutes per day for a site. Kanso warns you 5 minutes before the limit, then blocks the site until midnight.
@@ -47,20 +47,22 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 - **Sessions:** save a window's tabs under a name and close them in one click. Restore them in the same window, in a new one, or one link at a time. Pinned tabs are left alone.
 - **Workspaces:** group sessions by project, each with its own color.
 - **Corral:** automatically archive tabs you haven't used for 1 to 24 hours, and restore them when you need them. Pinned, active and playing tabs are never archived.
-- **Snooze:** close a tab and have it open again later, such as tomorrow at 9 AM.
+- **Snooze:** close one tab or several and have them open again later, such as tomorrow at 9 AM.
+- **Work routines:** open your websites and a workspace's saved tabs and start a focus session in one click.
 - **Duplicate cleanup:** close extra copies of pages you already have open.
 
 ### Capture
 
 - **Tasks and notes:** add them from the popup, or save the current page.
-- **Reminders:** set a time on a task and get a notification.
+- **Sticky notes:** leave a note on a page or a whole site and see it there when you come back.
+- **Reminders:** set a time on a task or note and get a notification.
 - **Right-click menu:** save selected text as a highlight with a link to its source, turn it into a task, or save a link or page.
 - **Text snippets:** type a trigger such as `/sig` or `/standup` in a text box and it expands into your template. Templates can use `{{date}}`, `{{time}}` and `{{clipboard}}`.
 
 ### Everywhere
 
-- **Command palette:** search open tabs, saved sessions, tasks, notes and actions, or type to add a task or note.
-- **Dashboard:** your top 3 priorities for the day, the timer and pinned workspaces on one page. Your New Tab page is left alone.
+- **Universal search:** the command palette searches open, saved, snoozed and archived tabs, sessions, tasks, notes, highlights, snippets and actions, with filters, or type to add a task or note.
+- **Dashboard:** your top 3 priorities for the day, the timer, work routines and pinned workspaces on one page. Your New Tab page is left alone.
 - **Side panel:** keep Kanso open beside the page (a sidebar in Firefox).
 - **Themes:** Light, Dark, OLED, or match your system.
 - **Backup and sync:** export to JSON or Markdown, import from JSON, and optionally sync settings and snippets through your browser account.
@@ -72,10 +74,16 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
     <td width="33%"><img src="docs/assets/screens/capture.png" alt="Capture tab with tasks and a reminder"></td>
   </tr>
   <tr>
-    <td colspan="3"><img src="docs/assets/screens/palette.png" alt="Command palette searching notes, sessions and actions"></td>
+    <td colspan="3"><img src="docs/assets/screens/palette.png" alt="Universal search showing saved tabs, a task, a note, a highlight, a snippet and a session"></td>
   </tr>
   <tr>
-    <td colspan="3"><img src="docs/assets/screens/settings.png" alt="Settings with blocked sites and a weekday schedule"></td>
+    <td colspan="3"><img src="docs/assets/screens/sticky.png" alt="A sticky note in the corner of a web page"></td>
+  </tr>
+  <tr>
+    <td colspan="3"><img src="docs/assets/screens/routines.png" alt="Editing a work routine in settings"></td>
+  </tr>
+  <tr>
+    <td colspan="3"><img src="docs/assets/screens/settings.png" alt="Settings with a Work schedule and a Study schedule"></td>
   </tr>
 </table>
 
@@ -133,7 +141,7 @@ Until you publish the app under **Audience** in the Google Auth Platform, only t
 3. Press **Start focus** in the **Focus** tab.
 4. When a window gets crowded, open the **Sessions** tab and press **Save & close tabs**.
 
-Schedules, strict mode, the pause page, time limits, feed hiding, focus sounds, auto-archive, snippets and sync are off until you set them up in Settings. The ⌂ button opens the dashboard and ◧ opens the side panel.
+Schedules, routines, strict mode, the pause page, time limits, feed hiding, focus sounds, auto-archive, snippets and sync are off until you set them up in Settings. The ⌂ button opens the dashboard and ◧ opens the side panel.
 
 ## Keyboard shortcut
 
@@ -147,7 +155,7 @@ In Chrome you can change it at `chrome://extensions/shortcuts`.
 
 ## Privacy and permissions
 
-Your tabs, tasks, notes and settings are stored in the browser on your device. Your Google name, email and profile details go to Supabase, which runs the sign-in, and are used only for your account. If you turn on sync, your theme, timer settings, blocked sites, schedules, pause list, time limits, feed settings and snippets go through your browser's own sync storage. Sessions, tasks and notes are never synced.
+Your tabs, tasks, notes and settings are stored in the browser on your device. Your Google name, email and profile details go to Supabase, which runs the sign-in, and are used only for your account. If you turn on sync, your theme, timer settings, blocked sites, schedules, pause list, time limits, feed settings and snippets go through your browser's own sync storage. Sessions, tasks, notes and routines are never synced.
 
 Kanso asks for no website access when you install it. These are requested only when you use the feature:
 
@@ -155,6 +163,7 @@ Kanso asks for no website access when you install it. These are requested only w
 | --- | --- |
 | "Stay focused" page | The site you're blocking |
 | Pause before opening | The site you're pausing |
+| Sticky notes | The site you put a note on |
 | Feed hiding | YouTube, TikTok, Instagram, Facebook, X, LinkedIn or Reddit, one at a time |
 | Text snippets | All sites, to notice triggers as you type. What you type is never stored or sent. |
 | `{{clipboard}}` in snippets | Reading the clipboard |
@@ -175,13 +184,13 @@ Built with [WXT](https://wxt.dev/), React, TypeScript, Tailwind CSS and Zustand,
 | `npm run zip` | Zip for the Chrome Web Store |
 | `npm run zip:edge` | Zip for Edge Add-ons |
 | `npm run zip:firefox` | Zip for Firefox Add-ons, plus the source zip Mozilla asks for |
-| `npm run zip:download` | The Chrome, Edge and Firefox zips offered on the website, with a fixed extension ID |
+| `npm run zip:download` | The Chrome, Edge and Firefox zips offered on the website, with a fixed extension ID. Copies live in `docs/downloads/` |
 
 ### Project structure
 
 ```text
 entrypoints/     Background worker, popup, settings, dashboard, side panel,
-                 blocked and pause pages, command palette, and the feed and snippet scripts
+                 blocked and pause pages, command palette, and the sticky note, feed and snippet scripts
 components/      Shared React components
 lib/             Types, storage, and the logic behind each feature
 assets/          Tailwind CSS and theme colors

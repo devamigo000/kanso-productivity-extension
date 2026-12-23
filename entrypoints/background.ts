@@ -1,21 +1,25 @@
 import { loadUser, lockedData, onUserChanged, refreshSession, signIn, signOut } from '@/lib/auth';
 import { loadData, onDataChanged, saveData, updateData } from '@/lib/storage';
 import { finishFocus, isBlocking, MODE_LABEL, modeMinutes, startFocus, stopFocus } from '@/lib/focus';
-import { blockReason, domainsToBlock, redirectOpenTabs, syncBlockRules } from '@/lib/blocking';
+import { activeBlocks, domainsToBlock, redirectOpenTabs, syncBlockRules } from '@/lib/blocking';
 import { collapseWindow, restoreSession } from '@/lib/sessions';
-import { addNote, addTask, setReminder } from '@/lib/data';
+import { addNote, addTask, defaultWorkspace, deleteNote, setReminder, updateNote } from '@/lib/data';
 import { hostOf } from '@/lib/domains';
 import { recordToday } from '@/lib/history';
 import { grantPass, loadPasses, pausedDomain } from '@/lib/pause';
-import { closeDuplicates, duplicateTabs, snoozeTab, wakeTabs } from '@/lib/tabs';
-import { WHEN_KEYS, WHEN_LABEL, whenTime, type WhenKey } from '@/lib/when';
+import { closeDuplicates, duplicateTabs, selectedTabs, snoozeTabs, wakeTabs } from '@/lib/tabs';
+import { canPin, canShowNotes, notesFor } from '@/lib/notes';
+import { releaseAccess } from '@/lib/access';
+import { runRoutine } from '@/lib/routines';
+import { runningSchedules, scheduleName } from '@/lib/schedule';
+import { formatWhen, WHEN_KEYS, WHEN_LABEL, whenTime, type WhenKey } from '@/lib/when';
 import { archiveIdleTabs } from '@/lib/corral';
 import { budgetDomainFor, exhaustedDomains, loadUsage, saveUsage, WARN_BEFORE_SECONDS } from '@/lib/usage';
 import { syncFeedScript, syncSnippetScript } from '@/lib/feeds';
 import { readClipboard, syncNoise } from '@/lib/noise';
 import { pullSync, pushSync } from '@/lib/sync';
-import type { Message, MessageResult, PaletteAction, PaletteData } from '@/lib/messages';
-import type { KansoData } from '@/lib/types';
+import { NOTES_CHANGED, type Message, type MessageResult, type NotesHere, type PaletteAction, type PaletteData } from '@/lib/messages';
+import type { KansoData, Note } from '@/lib/types';
 
 const END_ALARM = 'focus-end';
 const TICK_ALARM = 'kanso-tick';
@@ -47,7 +51,7 @@ async function ensureAlarms() {
 }
 
 /** Cached keys of what we last applied, so each sync only does the work that changed. */
-const applied = { focus: '', block: '', scripts: '' };
+const applied = { focus: '', block: '', scripts: '', notes: '' };
 let queue: Promise<void> = Promise.resolve();
 
 /** Run syncs one at a time so rule and script updates never overlap. */
@@ -61,6 +65,7 @@ function syncAll(data?: KansoData): Promise<void> {
 function forceResync() {
   applied.block = '';
   applied.scripts = '';
+  applied.notes = '';
   return syncAll();
 }
 
@@ -92,14 +97,15 @@ async function doSync(data: KansoData) {
   }
 
   // Redirect already-open distracting tabs once per focus session or scheduled block.
-  const reason = blockReason(data);
-  if (reason) {
+  const blocks = activeBlocks(data);
+  if (blocks) {
     const { redirectedFor } = await browser.storage.session.get('redirectedFor');
-    if (redirectedFor !== reason) {
-      await browser.storage.session.set({ redirectedFor: reason });
-      await redirectOpenTabs(data.focusConfig.blocklist);
+    if (redirectedFor !== blocks.reason) {
+      await browser.storage.session.set({ redirectedFor: blocks.reason });
+      await redirectOpenTabs(blocks.domains);
     }
   }
+  await announceSchedules(data);
 
   const scriptsKey = JSON.stringify([data.focusConfig.feedEradicator, data.settings.snippetsEnabled]);
   if (scriptsKey !== applied.scripts) {
@@ -108,9 +114,55 @@ async function doSync(data: KansoData) {
     await syncSnippetScript(data);
   }
 
+  const notesKey = JSON.stringify([data.notes.filter((n) => n.pin), data.settings.theme, isActive]);
+  if (notesKey !== applied.notes) {
+    applied.notes = notesKey;
+    for (const tab of await browser.tabs.query({})) await showNotes(tab, data);
+  }
+
   await syncNoise(data);
   if (data.settings.syncEnabled) await pushSync(data);
   await updateBadge(data);
+}
+
+/** Tell the user when a schedule starts blocking and when it is over. */
+async function announceSchedules(data: KansoData) {
+  const { announced = {} } = (await browser.storage.session.get('announced')) as { announced?: Record<string, { name: string; end: number }> };
+  const now = Date.now();
+  const running = runningSchedules(data.focusConfig, now);
+  const next = Object.fromEntries(running.map((r) => [`${r.schedule.id} ${r.day}`, { name: scheduleName(r.schedule), end: r.end }]));
+  if (JSON.stringify(next) === JSON.stringify(announced)) return;
+  await browser.storage.session.set({ announced: next });
+
+  const notify = (title: string, message: string) =>
+    browser.notifications.create({ type: 'basic', iconUrl: browser.runtime.getURL('/icon/128.png'), title, message });
+  for (const { schedule, day, sites, end } of running) {
+    if (`${schedule.id} ${day}` in announced) continue;
+    await notify(`${scheduleName(schedule)} has started`, `${sites.length} ${sites.length === 1 ? 'site is' : 'sites are'} blocked until ${formatWhen(end)}.`);
+  }
+  // One that was skipped, turned off or deleted before its end needs no notice.
+  for (const [key, { name, end }] of Object.entries(announced)) {
+    if (!(key in next) && end <= now) await notify(`${name} is over`, 'Your blocked sites are open again, unless a focus session or time limit is blocking them.');
+  }
+}
+
+/** Show a page's sticky notes on it. Without access to the site, the toolbar icon shows how many there are. */
+async function showNotes(tab: Browser.tabs.Tab, data: KansoData) {
+  if (tab.id === undefined || tab.discarded) return;
+  const notes = tab.incognito ? [] : notesFor(data.notes, tab.url);
+  const allowed = notes.length > 0 && (await canShowNotes(tab.url!));
+  try {
+    if (allowed) await browser.scripting.executeScript({ target: { tabId: tab.id }, files: ['/sticky.js'] });
+    // Takes the card away if this page had one.
+    else if (canPin(tab.url)) await browser.tabs.sendMessage(tab.id, { type: NOTES_CHANGED });
+  } catch {
+    // No card on this page, or the browser doesn't let extensions touch it.
+  }
+  // The timer has the badge while it runs. null goes back to the badge all tabs share.
+  const text = notes.length && !allowed && !data.focusState.isActive ? String(notes.length) : null;
+  // The types leave out null, which both browsers document.
+  await browser.action.setBadgeText({ tabId: tab.id, text } as Browser.action.BadgeTextDetails).catch(() => {});
+  if (text) await browser.action.setBadgeBackgroundColor({ tabId: tab.id, color: '#ca8a04' }).catch(() => {});
 }
 
 /** Longest gap credited between two checkpoints, so a sleeping laptop or a missed tick isn't counted. */
@@ -259,11 +311,22 @@ async function doWakeDue() {
     });
     await updateData((d) => setReminder(d, task.id, undefined));
   }
+  for (const note of (await loadData()).notes.filter((n) => n.remindAt && n.remindAt <= now)) {
+    await browser.notifications.create(`note:${note.id}`, {
+      type: 'basic',
+      iconUrl: browser.runtime.getURL('/icon/128.png'),
+      title: hostOf(note.sourceUrl) ? `Note reminder: ${hostOf(note.sourceUrl)}` : 'Note reminder',
+      message: (note.content || note.highlightText || '').slice(0, 300),
+    });
+    // Unfold the note, so it is in view when the user opens the page.
+    await updateData((d) => updateNote(d, note.id, { remindAt: undefined, minimized: undefined }));
+  }
 }
 
 async function onNotificationClicked(id: string) {
   const [kind, value] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)];
   if (kind === 'task') await openCapture(value);
+  else if (kind === 'note') await openNote(value);
   else if (kind === 'snooze' && value) {
     // The tab may have been closed since.
     const tab = await browser.tabs.update(Number(value), { active: true }).catch(() => undefined);
@@ -272,16 +335,29 @@ async function onNotificationClicked(id: string) {
   await browser.notifications.clear(id);
 }
 
+/** Go to the page a note is about, or to the note itself if it has none. */
+async function openNote(id: string) {
+  const note = (await loadData()).notes.find((n) => n.id === id);
+  if (!note) return;
+  if (!canPin(note.sourceUrl)) return openCapture(id);
+  const page: Note = { ...note, pin: 'page' };
+  const open = (await browser.tabs.query({})).find((t) => !t.incognito && notesFor([page], t.url).length > 0);
+  const tab = open?.id !== undefined ? await browser.tabs.update(open.id, { active: true }) : await browser.tabs.create({ url: note.sourceUrl });
+  if (tab) await browser.windows.update(tab.windowId, { focused: true });
+}
+
 function setupContextMenus() {
   browser.contextMenus.removeAll(() => {
     browser.contextMenus.create({ id: 'save-selection', title: 'Save highlight to Kanso', contexts: ['selection'] });
     browser.contextMenus.create({ id: 'task-selection', title: 'Add as Kanso task', contexts: ['selection'] });
     browser.contextMenus.create({ id: 'save-link', title: 'Save link to Kanso', contexts: ['link'] });
     browser.contextMenus.create({ id: 'save-page', title: 'Save page to Kanso', contexts: ['page'] });
+    browser.contextMenus.create({ id: 'sticky-note', title: 'Add sticky note to this page', contexts: ['page', 'selection'] });
     browser.contextMenus.create({ id: 'snooze', title: 'Snooze tab', contexts: ['page'] });
     for (const key of WHEN_KEYS) {
       browser.contextMenus.create({ id: `snooze-${key}`, parentId: 'snooze', title: WHEN_LABEL[key], contexts: ['page'] });
     }
+    browser.contextMenus.create({ id: 'snooze-custom', parentId: 'snooze', title: 'Pick a date and time…', contexts: ['page'] });
   });
 }
 
@@ -323,6 +399,10 @@ export default defineBackground(() => {
   browser.tabs.onUpdated.addListener((_id, info, tab) => {
     if ((info.url || info.audible !== undefined) && tab.active) void checkpointUsage();
   });
+  browser.tabs.onUpdated.addListener(async (_id, info, tab) => {
+    // A new address without a load is an app changing its page.
+    if (info.status === 'complete' || info.url) await showNotes(tab, await activeData());
+  });
   browser.windows.onFocusChanged.addListener(() => void checkpointUsage());
   browser.idle?.setDetectionInterval(IDLE_SECONDS);
   browser.idle?.onStateChanged.addListener(() => void checkpointUsage());
@@ -354,8 +434,12 @@ export default defineBackground(() => {
       await updateData((d) => addNote(d, { content: info.linkUrl!, sourceUrl: info.linkUrl }));
     } else if (info.menuItemId === 'save-page' && pageUrl) {
       await updateData((d) => addNote(d, { content: pageTitle, sourceUrl: pageUrl }));
+    } else if (info.menuItemId === 'sticky-note' && tab) {
+      return openStickyForm(tab, info.selectionText ?? '');
+    } else if (info.menuItemId === 'snooze-custom' && tab) {
+      return openQuick(`snooze/${(await selectedTabs(tab)).map((t) => t.id).join(',')}`);
     } else if (String(info.menuItemId).startsWith('snooze-') && tab) {
-      const failed = await snoozeTab(tab, whenTime(String(info.menuItemId).slice('snooze-'.length) as WhenKey)).catch(() => true);
+      const failed = await snoozeTabs(await selectedTabs(tab), whenTime(String(info.menuItemId).slice('snooze-'.length) as WhenKey)).then(() => false, () => true);
       if (failed) return;
     } else {
       return;
@@ -394,6 +478,23 @@ async function openCapture(itemId: string) {
   });
 }
 
+/** A small window with one form: a time for snoozed tabs, or a new sticky note. */
+async function openQuick(form: `snooze/${string}` | `note/${number}`) {
+  await browser.windows.create({
+    url: browser.runtime.getURL(`/quick.html#${form}`),
+    type: 'popup',
+    width: 420,
+    height: 440,
+    focused: true,
+  });
+}
+
+async function openStickyForm(tab: Browser.tabs.Tab, text: string) {
+  if (tab.id === undefined) return;
+  await browser.storage.session.set({ stickyDraft: text });
+  await openQuick(`note/${tab.id}`);
+}
+
 async function pullIfSignedIn() {
   if (await loadUser()) await pullSync();
 }
@@ -423,7 +524,7 @@ async function openPalette(tab?: Browser.tabs.Tab) {
   });
 }
 
-async function paletteData(): Promise<PaletteData> {
+async function paletteData(windowId?: number): Promise<PaletteData> {
   const [data, tabs] = await Promise.all([loadData(), browser.tabs.query({})]);
   const self = browser.runtime.getURL('/');
   return {
@@ -443,9 +544,25 @@ async function paletteData(): Promise<PaletteData> {
     tasks: data.tasks.map(({ id, text, completed, sourceUrl }) => ({ id, text, completed, sourceUrl })),
     notes: data.notes.map((n) => ({
       id: n.id,
+      highlight: !!n.highlightText,
       text: [n.highlightText, n.content].filter(Boolean).join(' ').slice(0, 5000),
       sourceUrl: n.sourceUrl,
     })),
+    savedTabs: [
+      ...data.workspaces.flatMap((w) =>
+        w.sessions.flatMap((s) => s.tabs.map(({ title, url }) => ({ title, url, from: s.title, action: { kind: 'open-url', url } as const }))),
+      ),
+      ...data.snoozedTabs.map(({ id, title, url }) => ({ title, url, from: 'Snoozed', action: { kind: 'wake-tab', id } as const })),
+      ...data.corralTabs.map(({ title, url, archivedAt }) => ({
+        title,
+        url,
+        from: 'Corral',
+        action: { kind: 'restore-archived', url, archivedAt } as const,
+      })),
+    ],
+    snippets: data.snippets,
+    routines: data.routines.map(({ id, name }) => ({ id, name })),
+    selected: tabs.filter((t) => t.windowId === windowId && t.highlighted).length,
     duplicates: duplicateTabs(tabs).length,
     focusActive: data.focusState.isActive,
     locked: isBlocking(data.focusState) && data.focusConfig.strictMode,
@@ -464,7 +581,7 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, p
     case 'collapse': {
       if (windowId === undefined) return { ok: false, error: 'No window' };
       const data = await loadData();
-      return { ok: true, count: await collapseWindow(windowId, data.workspaces[0]!.id) };
+      return { ok: true, count: await collapseWindow(windowId, defaultWorkspace(data)) };
     }
     case 'focus-start':
       await updateData((d) => startFocus(d, d.focusState.isActive ? d.focusState.mode : 'work'));
@@ -484,13 +601,32 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, p
     case 'snooze': {
       const tab = page ?? (await browser.tabs.query({ active: true, windowId }))[0];
       if (!tab) return { ok: false, error: 'No tab' };
-      await snoozeTab(tab, whenTime(action.when));
+      const count = await snoozeTabs(await selectedTabs(tab), whenTime(action.when));
       await flashBadge();
-      return { ok: true };
+      return { ok: true, count };
     }
     case 'open-item':
       await openCapture(action.id);
       return { ok: true };
+    case 'open-url':
+      await browser.tabs.create({ windowId, url: action.url });
+      return { ok: true };
+    case 'wake-tab':
+      return { ok: true, count: (await wakeTabs(action.id)).length };
+    case 'restore-archived': {
+      await browser.tabs.create({ windowId, url: action.url });
+      const { url, archivedAt } = action;
+      await updateData((d) => ({ ...d, corralTabs: d.corralTabs.filter((t) => t.url !== url || t.archivedAt !== archivedAt) }));
+      return { ok: true };
+    }
+    case 'run-routine':
+      return { ok: true, count: await runRoutine(action.id, windowId) };
+    case 'sticky-note': {
+      const tab = page ?? (await browser.tabs.query({ active: true, windowId }))[0];
+      if (!tab) return { ok: false, error: 'No tab' };
+      await openStickyForm(tab, action.text);
+      return { ok: true };
+    }
     case 'settings':
       await browser.runtime.openOptionsPage();
       return { ok: true };
@@ -508,7 +644,7 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, p
   }
 }
 
-async function handle(msg: Message, sender: Browser.runtime.MessageSender): Promise<MessageResult | PaletteData | string> {
+async function handle(msg: Message, sender: Browser.runtime.MessageSender): Promise<MessageResult | PaletteData | NotesHere | string> {
   try {
     if (msg.type === 'sign-in') {
       await signIn();
@@ -519,7 +655,33 @@ async function handle(msg: Message, sender: Browser.runtime.MessageSender): Prom
       return { ok: true };
     }
     if (!(await loadUser())) return { ok: false, error: 'Sign in to use Kanso.' };
-    if (msg.type === 'palette-data') return await paletteData();
+    if (msg.type === 'palette-data') return await paletteData(msg.windowId ?? sender.tab?.windowId);
+    if (msg.type === 'notes-here') {
+      const { notes, settings } = await loadData();
+      // The tab's address is newer than the sender's when an app changes its page.
+      const url = sender.tab?.id !== undefined ? (await browser.tabs.get(sender.tab.id)).url : undefined;
+      return {
+        notes: notesFor(notes, url).map(({ id, content, highlightText, minimized }) => ({ id, content, highlightText, minimized })),
+        theme: settings.theme,
+      };
+    }
+    if (msg.type === 'edit-note') {
+      await updateData((d) => updateNote(d, msg.id, { content: msg.content }));
+      return { ok: true };
+    }
+    if (msg.type === 'minimize-note') {
+      await updateData((d) => updateNote(d, msg.id, { minimized: msg.minimized || undefined }));
+      return { ok: true };
+    }
+    if (msg.type === 'delete-note') {
+      const site = hostOf((await loadData()).notes.find((n) => n.id === msg.id)?.sourceUrl);
+      await updateData((d) => deleteNote(d, msg.id));
+      // Give the card time to go before access to its page does.
+      await syncAll();
+      await releaseAccess(site);
+      return { ok: true };
+    }
+    if (msg.type === 'run-routine') return { ok: true, count: await runRoutine(msg.id, msg.windowId) };
     if (msg.type === 'read-clipboard') return (await readClipboard()) as unknown as MessageResult;
     if (msg.type === 'palette-run') {
       // From an in-page palette the sender tab is the page; from the fallback window we get windowId explicitly.
@@ -528,9 +690,11 @@ async function handle(msg: Message, sender: Browser.runtime.MessageSender): Prom
       return await runPalette(msg.action, windowId, fromPage ? sender.tab : undefined);
     }
     if (msg.type === 'close-duplicates') return { ok: true, count: await closeDuplicates() };
-    if (msg.type === 'snooze-tab') {
-      await snoozeTab(await browser.tabs.get(msg.tabId), msg.wakeAt);
-      return { ok: true };
+    if (msg.type === 'snooze-tabs') {
+      const tabs = await Promise.all(msg.tabIds.map((id) => browser.tabs.get(id).catch(() => null)));
+      const found = tabs.filter((t) => t !== null);
+      if (!found.length) throw new Error('That tab is already closed.');
+      return { ok: true, count: await snoozeTabs(found, msg.wakeAt) };
     }
     if (msg.type === 'wake-tab') return { ok: true, count: (await wakeTabs(msg.id)).length };
     if (msg.type === 'pause-back') {

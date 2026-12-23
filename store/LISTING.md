@@ -20,7 +20,7 @@ Kanso brings the essentials of a calm, focused browser into one lightweight exte
 FOCUS WITHOUT THE NOISE
 • Pomodoro timer (25 / 5 / 15 minutes, adjustable) with time left shown on the toolbar
 • Blocks the distracting sites you choose, during focus sessions or at set times
-• Block sites on a schedule, such as weekdays from 9 to 5
+• Name your schedules, such as Work and Study, and give each its own sites and hours
 • Optional strict mode: type a sentence before you can stop early
 • Pause before opening: distracting sites ask if you really want to go there
 • Name your goal before a session and write your next step after it
@@ -34,18 +34,21 @@ CLOSE TABS, KEEP THEM
 • Group sessions into color-coded workspaces like Work, Research and Reading
 • Restore a session in the current window, a new window, or one link at a time
 • Auto-archive tabs you haven't used for hours into a restorable Corral
-• Snooze a tab until tonight, tomorrow or any time you pick
+• Snooze one tab or several until tonight, tomorrow or any time you pick
+• Work routines: one click opens your websites and saved tabs and starts a focus session
 • Close duplicate tabs in one click
 • Open Kanso in Chrome's side panel
 
-COMMAND PALETTE
+UNIVERSAL SEARCH
 • Press Ctrl+Shift+K (Cmd+Shift+K on Mac) on any page
-• Jump to any open tab, restore a saved session, find a task or note, start a focus session or add a task without touching the mouse
+• Search open tabs, saved and snoozed tabs, sessions, tasks, notes, highlights and snippets in one place, with filters
+• Start a focus session or a routine, or add a task, without touching the mouse
 
 CAPTURE IN TWO CLICKS
 • Right-click selected text to save it as a highlight with its source link
 • Add tasks and notes from the popup, or save the current page
-• Set a reminder on any task
+• Sticky notes: leave a note on a page or a whole site and see it when you come back
+• Set a reminder on any task or note
 • Text snippets: type /sig or /standup in any text box to expand templates with {{date}}, {{time}} and {{clipboard}}
 
 DASHBOARD
@@ -67,22 +70,22 @@ PRIVATE BY DESIGN
 ## Privacy practices tab
 
 **Single purpose:**
-Kanso helps users stay focused and organized while browsing: a focus timer with site blocking, saving, snoozing and restoring tabs, capturing notes and tasks, and a keyboard command palette to reach these actions.
+Kanso helps users stay focused and organized while browsing: a focus timer with site blocking, saving, snoozing and restoring tabs, capturing notes and tasks and showing them on the pages they belong to, and a keyboard command palette to reach these actions.
 
 **Permission justifications:**
-- **tabs:** Read titles and URLs of open tabs to save them as sessions and to list them in the command palette; close, snooze and reopen tabs and find duplicates on the user's request; count time on sites with a daily limit and, only if the user turns it on, time per site for the weekly report.
+- **tabs:** Read titles and URLs of open tabs to save them as sessions and to list them in the command palette; close, snooze and reopen tabs and find duplicates on the user's request; open the pages of a work routine without opening one twice; tell whether the current page has one of the user's sticky notes; count time on sites with a daily limit and, only if the user turns it on, time per site for the weekly report.
 - **storage:** Save the user's sessions, tasks, notes and settings locally.
 - **unlimitedStorage:** Users may save many sessions and notes over time; avoids losing data at the default quota.
-- **alarms:** Run the focus timer, scheduled blocking, daily time limit tracking, snoozed tabs, task reminders and idle-tab auto-archive while the service worker is asleep.
+- **alarms:** Run the focus timer, scheduled blocking, daily time limit tracking, snoozed tabs, task and note reminders and idle-tab auto-archive while the service worker is asleep.
 - **idle:** Pause time-limit and weekly report counting while the user is away from the computer.
 - **identity:** Open the Google sign-in window (launchWebAuthFlow). An account is required to use Kanso.
 - **offscreen:** Play locally generated focus noise during focus sessions and read the clipboard for the {{clipboard}} snippet placeholder (MV3 service workers can't do either).
 - **declarativeNetRequest:** Block the sites the user lists during a focus session or at times the user set, show the pause page before sites on the user's pause list, and block sites that reached the user's daily time limit.
-- **notifications:** Tell the user when a focus session or break ends, a time limit is close, a snoozed tab is back or a task reminder is due.
-- **contextMenus:** Add "Save highlight / link / page to Kanso", "Add as Kanso task" and "Snooze tab" to the right-click menu.
-- **scripting:** Inject the command palette into the current tab when the user presses the shortcut; register the optional feed-hiding and snippet scripts after the user turns them on and grants site access.
+- **notifications:** Tell the user when a focus session or break ends, a schedule starts or ends, a time limit is close, a snoozed tab is back or a task or note reminder is due.
+- **contextMenus:** Add "Save highlight / link / page to Kanso", "Add as Kanso task", "Add sticky note to this page" and "Snooze tab" to the right-click menu.
+- **scripting:** Inject the command palette into the current tab when the user presses the shortcut; show the user's own sticky notes on pages of sites they granted access to; register the optional feed-hiding and snippet scripts after the user turns them on and grants site access.
 - **activeTab:** Get temporary access to the current tab only when the user invokes the command palette.
-- **Optional host permissions (`*://*/*`, `<all_urls>`):** Nothing is requested at install. Requested only when the user acts: one site at a time for blocked sites (to show Kanso's "Stay focused" page instead of an error), for sites on the pause list, and for feed hiding on YouTube/TikTok/Instagram/Facebook/X/LinkedIn/Reddit; all sites only when the user turns on text snippets, which must detect triggers in any text field.
+- **Optional host permissions (`*://*/*`, `<all_urls>`):** Nothing is requested at install. Requested only when the user acts: one site at a time for blocked sites (to show Kanso's "Stay focused" page instead of an error), for sites on the pause list, for a site the user puts a sticky note on (to show the note there), and for feed hiding on YouTube/TikTok/Instagram/Facebook/X/LinkedIn/Reddit; all sites only when the user turns on text snippets, which must detect triggers in any text field.
 - **Optional clipboardRead:** Requested only if the user allows the {{clipboard}} snippet placeholder.
 - **Remote code:** No, Kanso does not use remote code. All code is in the package.
 
@@ -94,7 +97,7 @@ Certify: data is not sold, not used for unrelated purposes, not used for creditw
 ## Submission checklist
 1. Register a Chrome Web Store developer account (one-time $5 fee) at https://chrome.google.com/webstore/devconsole
 2. The privacy policy is live on GitHub Pages (see the URL above)
-3. Set up Google sign-in (see README), then run `npm run zip` and upload `.output/kanso-1.1.0-chrome.zip`
+3. Set up Google sign-in (see README), then run `npm run zip` and upload `.output/kanso-1.2.0-chrome.zip`
 4. Fill in the Store listing and Privacy practices tabs from this file
 5. Distribution: Public, all regions; then Submit for review
 
@@ -102,13 +105,13 @@ Certify: data is not sold, not used for unrelated purposes, not used for creditw
 
 ## Firefox (addons.mozilla.org)
 1. Check that `https://b16efcac1681b3178d2cce7f132745ad71dcfba7.extensions.allizom.org/` is in the Redirect URLs in Supabase, or sign-in fails in Firefox.
-2. Run `npm run zip:firefox`. It creates `.output/kanso-1.1.0-firefox.zip` and `kanso-1.1.0-sources.zip`.
+2. Run `npm run zip:firefox`. It creates `.output/kanso-1.2.0-firefox.zip` and `kanso-1.2.0-sources.zip`.
 3. Upload the first at https://addons.mozilla.org/developers/ and the sources zip when asked (AMO wants it because the code is bundled). Build instructions for the reviewer: `npm install && npm run zip:firefox`.
 4. Reuse the description above. Change "Ctrl+Shift+K" to "Alt+Shift+K" (Firefox uses Ctrl+Shift+K for its console).
 5. The add-on ID is `kanso@kanso-extension` in `wxt.config.ts`. Change it before the first upload if you want; it can't change later. Changing it also changes the redirect URL above.
 
 ## Microsoft Edge Add-ons
-Upload `.output/kanso-1.1.0-edge.zip` (from `npm run zip:edge`) at https://partner.microsoft.com/dashboard/microsoftedge and reuse the same listing text and screenshots.
+Upload `.output/kanso-1.2.0-edge.zip` (from `npm run zip:edge`) at https://partner.microsoft.com/dashboard/microsoftedge and reuse the same listing text and screenshots.
 
 ## Safari
 Needs a Mac with Xcode: `xcrun safari-web-extension-converter .output/chrome-mv3`, then build and submit through App Store Connect (Apple Developer account, $99/year).

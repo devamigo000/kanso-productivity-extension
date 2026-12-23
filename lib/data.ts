@@ -1,5 +1,5 @@
 import { newId } from './id';
-import type { KansoData, Note, Session, Task, Workspace } from './types';
+import type { KansoData, Note, Routine, Session, Task, Workspace } from './types';
 
 export function findSession(data: KansoData, sessionId: string): { ws: Workspace; session: Session } | null {
   for (const ws of data.workspaces) {
@@ -60,7 +60,12 @@ export function deleteWorkspace(data: KansoData, id: string): KansoData {
   if (!doomed) return data;
   const [first, ...others] = data.workspaces.filter((w) => w.id !== id);
   if (!first) return data;
-  return { ...data, workspaces: [{ ...first, sessions: [...doomed.sessions, ...first.sessions] }, ...others] };
+  return {
+    ...data,
+    workspaces: [{ ...first, sessions: [...doomed.sessions, ...first.sessions] }, ...others],
+    routines: data.routines.map((r) => (r.workspaceId === id ? { ...r, workspaceId: undefined, sessionId: undefined } : r)),
+    settings: data.settings.defaultWorkspaceId === id ? { ...data.settings, defaultWorkspaceId: null } : data.settings,
+  };
 }
 
 export function addNote(data: KansoData, fields: Partial<Note> & { content: string }): KansoData {
@@ -84,6 +89,29 @@ export function setReminder(data: KansoData, id: string, remindAt: number | unde
 
 export function deleteTask(data: KansoData, id: string): KansoData {
   return { ...data, tasks: data.tasks.filter((t) => t.id !== id) };
+}
+
+/** Change a note. Only a new text counts as an update of the note itself. */
+export function updateNote(data: KansoData, id: string, patch: Partial<Omit<Note, 'id' | 'createdAt' | 'updatedAt'>>): KansoData {
+  return {
+    ...data,
+    notes: data.notes.map((n) => (n.id === id ? { ...n, ...patch, updatedAt: 'content' in patch ? Date.now() : n.updatedAt } : n)),
+  };
+}
+
+/** The workspace saved tabs go to when the user hasn't picked one. */
+export function defaultWorkspace(data: Pick<KansoData, 'workspaces' | 'settings'>): string {
+  const { defaultWorkspaceId } = data.settings;
+  return (data.workspaces.find((w) => w.id === defaultWorkspaceId) ?? data.workspaces[0])?.id ?? '';
+}
+
+export function saveRoutine(data: KansoData, routine: Routine): KansoData {
+  const exists = data.routines.some((r) => r.id === routine.id);
+  return { ...data, routines: exists ? data.routines.map((r) => (r.id === routine.id ? routine : r)) : [...data.routines, routine] };
+}
+
+export function deleteRoutine(data: KansoData, id: string): KansoData {
+  return { ...data, routines: data.routines.filter((r) => r.id !== id) };
 }
 
 export function deleteNote(data: KansoData, id: string): KansoData {

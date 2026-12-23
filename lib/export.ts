@@ -26,6 +26,13 @@ export function exportMarkdown(data: KansoData): string {
     if (n.sourceUrl) out.push(`Source: ${n.sourceUrl}`, '');
   }
 
+  if (data.routines.length) out.push('', '## Work routines', '');
+  for (const r of data.routines) {
+    out.push(`### ${r.name}`, '', ...r.urls.map((u) => `- ${u}`));
+    if (r.focus) out.push(`- Focus for ${r.focus.minutes} minutes${r.focus.goal ? `: ${r.focus.goal}` : ''}`);
+    out.push('');
+  }
+
   out.push('', '## Workspaces', '');
   for (const ws of data.workspaces) {
     out.push(`### ${ws.name}`, '');

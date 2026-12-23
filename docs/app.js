@@ -85,6 +85,8 @@
     { group: 'Actions', label: 'Switch to light theme', hint: 'Theme', run: () => { setTheme('light'); toast('Light theme on.'); } },
     { group: 'Go to', label: 'Download Kanso', hint: 'Chrome, Edge, Firefox', run: () => go('download') },
     { group: 'Go to', label: 'Features', hint: 'Section', run: () => go('features') },
+    { group: 'Go to', label: 'Sticky notes guide', hint: 'Guide', run: () => (location.href = 'docs.html#sticky') },
+    { group: 'Go to', label: 'Work routines guide', hint: 'Guide', run: () => (location.href = 'docs.html#routines') },
     { group: 'Go to', label: 'Privacy', hint: 'Section', run: () => go('privacy') },
     { group: 'Go to', label: 'Privacy policy', hint: 'privacy.html', run: () => (location.href = 'privacy.html') },
     { group: 'Go to', label: 'Source code on GitHub', hint: 'github.com', run: () => (location.href = 'https://github.com/devamigo000/kanso-productivity-extension') },
@@ -101,7 +103,7 @@
   function makePalette(root, { onDone } = {}) {
     const uid = root.id;
     root.innerHTML = `
-      <input class="palette-input" type="text" placeholder="Search tabs, sessions and actions..." aria-label="Search commands" role="combobox" aria-expanded="true" aria-controls="${uid}-list" autocomplete="off" spellcheck="false">
+      <input class="palette-input" type="text" placeholder="Search features and actions..." aria-label="Search commands" role="combobox" aria-expanded="true" aria-controls="${uid}-list" autocomplete="off" spellcheck="false">
       <ul class="palette-list" id="${uid}-list" role="listbox"></ul>
       <div class="palette-foot"><span>↑↓ to move</span><span>Enter to run</span>${onDone ? '<span>Esc to close</span>' : ''}</div>`;
     const input = $('input', root);

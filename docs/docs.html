@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How to use Kanso: user guide</title>
-  <meta name="description" content="Step-by-step guide to every Kanso feature: focus timer, site blocking, schedules, strict mode, time limits, feed hiding, tab sessions, capture, snippets, the command palette and the dashboard.">
+  <meta name="description" content="Step-by-step guide to every Kanso feature: focus timer, site blocking, schedules, strict mode, time limits, feed hiding, tab sessions, work routines, capture, sticky notes, snippets, search and the dashboard.">
   <meta name="theme-color" content="#0f766e">
   <link rel="icon" type="image/png" href="assets/favicon-32.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,9 +44,11 @@
           <li><a href="#sounds">Focus sounds</a></li>
           <li><a href="#sessions">Sessions and workspaces</a></li>
           <li><a href="#corral">Auto-archive and snooze</a></li>
+          <li><a href="#routines">Work routines</a></li>
           <li><a href="#capture">Tasks, notes and highlights</a></li>
+          <li><a href="#sticky">Sticky notes</a></li>
           <li><a href="#snippets">Text snippets</a></li>
-          <li><a href="#palette">Command palette</a></li>
+          <li><a href="#palette">Search and command palette</a></li>
           <li><a href="#dashboard">Dashboard and weekly report</a></li>
           <li><a href="#panel">Side panel and themes</a></li>
           <li><a href="#data">Backup, import and sync</a></li>
@@ -73,7 +75,7 @@
 
         <section id="timer">
           <h2>Focus timer</h2>
-          <figure class="guide-shot narrow"><img src="assets/screens/focus.png" alt="Kanso popup with a focus session running, 18:35 left, working on Write the launch blog post" width="640" height="680" loading="lazy"></figure>
+          <figure class="guide-shot narrow"><img src="assets/screens/focus.png" alt="Kanso popup with a focus session running, working on Write the launch blog post, and a routine below" width="640" height="680" loading="lazy"></figure>
           <ol class="guide-steps">
             <li>Open the <strong>Focus</strong> tab in the popup.</li>
             <li>Optionally type what you're working on in <strong>What will you work on?</strong>. It shows in the popup, on the dashboard and on the "Stay focused" page.</li>
@@ -100,10 +102,12 @@
           <ol class="guide-steps">
             <li>Open <strong>Settings › Scheduled blocking</strong> and press <strong>Add a schedule</strong>.</li>
             <li>Pick a start and end time, and the days it applies to.</li>
+            <li>Give it a name such as Work or Study, and choose whether it blocks all your blocked sites or only the ones you tick.</li>
             <li>Use the switch to turn a schedule on or off without deleting it.</li>
           </ol>
-          <p>If the end time is earlier than the start, blocking runs past midnight into the next day.</p>
-          <figure class="guide-shot"><img src="assets/screens/settings.png" alt="Kanso settings with four blocked sites and a weekday 9 AM to 5 PM schedule" width="1280" height="800" loading="lazy"></figure>
+          <p>If the end time is earlier than the start, blocking runs past midnight into the next day. A notification tells you when a schedule starts and ends.</p>
+          <p>Day off? Press <strong>Skip today</strong> in Settings or in the popup. The schedule comes back on its next day. With strict mode on, Kanso asks for the sentence first.</p>
+          <figure class="guide-shot"><img src="assets/screens/settings.png" alt="Kanso settings with a weekday Work schedule for all blocked sites and a weekend Study schedule for two of them" width="1280" height="800" loading="lazy"></figure>
         </section>
 
         <section id="strict">
@@ -163,19 +167,46 @@
         <section id="corral">
           <h2>Auto-archive and snooze</h2>
           <p><strong>Auto-archive:</strong> under <strong>Settings › Auto-archive idle tabs</strong>, choose a time from 1 to 24 hours. Tabs you haven't used for that long move to the Corral, where you can restore them. Pinned, active and playing tabs are never archived.</p>
-          <p><strong>Snooze:</strong> in the Sessions tab, use <strong>Snooze this tab until…</strong> to close the current tab and have it open again in 1 hour, this evening at 6 PM, tomorrow at 9 AM, next Monday at 9 AM, or a time you choose.</p>
+          <p><strong>Snooze:</strong> in the Sessions tab, use <strong>Snooze this tab until…</strong> to close the current tab and have it open again in 1 hour, this evening at 6 PM, tomorrow at 9 AM, next Monday at 9 AM, or a time you choose. You can also right-click the page and pick <strong>Snooze tab</strong>.</p>
+          <p>To snooze several tabs together, hold Ctrl (Cmd on Mac) and click them first. <strong>Change time</strong> next to a snoozed tab moves it. Tabs in private windows can't be snoozed.</p>
           <p><strong>Duplicates:</strong> when you have the same page open more than once, the Sessions tab offers to close the extra copies in one click.</p>
+        </section>
+
+        <section id="routines">
+          <h2>Work routines</h2>
+          <p>Get everything ready for a kind of work in one click.</p>
+          <ol class="guide-steps">
+            <li>Open <strong>Settings › Work routines</strong> and press <strong>Add a routine</strong>.</li>
+            <li>Name it and add the websites to open, or press <strong>Add this window's tabs</strong>.</li>
+            <li>Optionally choose a workspace. The routine opens its newest saved session, or the one you pick, and new sessions are saved to that workspace from then on.</li>
+            <li>Optionally tick <strong>Start a focus session</strong> and set its goal and length.</li>
+          </ol>
+          <p>Start a routine from the popup's Focus tab, the dashboard or the command palette. Tabs that are already open aren't opened again, and a timer that's already running keeps going.</p>
+          <figure class="guide-shot"><img src="assets/screens/routines.png" alt="Editing a routine called Morning work with three websites, the Work workspace and a 45-minute focus session" width="1280" height="800" loading="lazy"></figure>
         </section>
 
         <section id="capture">
           <h2>Tasks, notes and highlights</h2>
-          <figure class="guide-shot narrow"><img src="assets/screens/capture.png" alt="Kanso Capture tab with tasks, one with a reminder at 7:15 PM" width="640" height="680" loading="lazy"></figure>
+          <figure class="guide-shot narrow"><img src="assets/screens/capture.png" alt="Kanso Capture tab with tasks, one of them with a reminder" width="640" height="680" loading="lazy"></figure>
           <ul class="guide-list">
             <li><strong>Add a task or note:</strong> open the <strong>Capture</strong> tab, choose Task or Note, type and press Enter.</li>
             <li><strong>Save the page you're on:</strong> press <strong>Save this page</strong>.</li>
-            <li><strong>Reminders:</strong> press <strong>Remind me</strong> next to a task and pick a time. You get a notification when it's due.</li>
+            <li><strong>Reminders:</strong> press <strong>Remind me</strong> next to a task or note and pick a time. You get a notification when it's due.</li>
             <li><strong>From any page:</strong> select text and right-click to <strong>Save highlight to Kanso</strong> (kept with a link to its source) or <strong>Add as Kanso task</strong>. Right-click a link or the page to save it.</li>
           </ul>
+        </section>
+
+        <section id="sticky">
+          <h2>Sticky notes</h2>
+          <p>Leave a note on a website and see it the next time you're there.</p>
+          <ol class="guide-steps">
+            <li>On the page, open the <strong>Capture</strong> tab and choose <strong>Sticky note</strong>, or right-click and choose <strong>Add sticky note to this page</strong>.</li>
+            <li>Write the note, and choose whether it shows on this page or on the whole site. You can add a reminder too.</li>
+            <li>Press <strong>Save sticky note</strong> and allow access to the site when asked.</li>
+          </ol>
+          <p>The note appears in the corner of the page, where you can edit, minimize or delete it. If you don't allow access, the note is still saved, and Kanso's toolbar icon shows how many notes the page has.</p>
+          <p>To show a note or highlight you already have, choose <strong>Show on this page</strong> or <strong>Show on the whole site</strong> under it in the Capture tab. Sticky notes don't show in private windows.</p>
+          <figure class="guide-shot"><img src="assets/screens/sticky.png" alt="A web page with a yellow Kanso sticky note in the top right corner" width="1040" height="600" loading="lazy"></figure>
         </section>
 
         <section id="snippets">
@@ -190,9 +221,10 @@
         </section>
 
         <section id="palette">
-          <h2>Command palette</h2>
-          <figure class="guide-shot"><img src="assets/screens/palette.png" alt="Kanso command palette searching for laun, showing a note, a session and actions" width="1280" height="520" loading="lazy"></figure>
-          <p>Press the shortcut on any page to search open tabs, saved sessions, tasks, notes and actions. Use the arrow keys to move, Enter to open and Esc to close. To capture something new, type it and choose <strong>Add task</strong> or <strong>Save note</strong> at the bottom of the list.</p>
+          <h2>Search and command palette</h2>
+          <figure class="guide-shot"><img src="assets/screens/palette.png" alt="Kanso search for laun, showing saved and snoozed tabs, a task, a note, a highlight, a snippet and a session" width="1280" height="741" loading="lazy"></figure>
+          <p>Press the shortcut on any page or <strong>Search everything…</strong> in the popup or dashboard, to search open tabs, saved sessions and the tabs inside them, snoozed and archived tabs, tasks, notes, highlights, snippets, routines and actions. Use the arrow keys to move, Enter to open and Esc to close. Press Tab to show only one kind, such as Notes. Choosing a snippet copies its text.</p>
+          <p> To capture something new, type it and choose <strong>Add task</strong> or <strong>Save note</strong> at the bottom of the list.</p>
           <table class="guide-table">
             <thead><tr><th scope="col">Browser</th><th scope="col">Shortcut</th></tr></thead>
             <tbody>
@@ -206,11 +238,12 @@
 
         <section id="dashboard">
           <h2>Dashboard and weekly report</h2>
-          <figure class="guide-shot"><img src="assets/screens/dashboard.png" alt="Kanso dashboard with today's top 3, a running timer, pinned workspaces and a 7-day report" width="1280" height="900" loading="lazy"></figure>
+          <figure class="guide-shot"><img src="assets/screens/dashboard.png" alt="Kanso dashboard with today's top 3, a running timer, work routines, pinned workspaces and a 7-day report" width="1280" height="1270" loading="lazy"></figure>
           <p>Press ⌂ in the popup to open the dashboard. It's a separate page, so your New Tab page is left alone.</p>
           <ul class="guide-list">
             <li><strong>Today's top 3:</strong> write your three priorities for the day and tick them off. They reset each day.</li>
             <li><strong>Focus:</strong> start and stop sessions, with today's count.</li>
+            <li><strong>Work routines:</strong> start a routine in one click.</li>
             <li><strong>Pinned workspaces:</strong> open a saved session's tabs in one click.</li>
             <li><strong>Last 7 days:</strong> focus time, finished sessions and how often you turned back at a paused site, compared with the week before.</li>
           </ul>
@@ -228,7 +261,7 @@
           <ul class="guide-list">
             <li><strong>Export:</strong> under <strong>Settings › Your data</strong>, download everything as JSON, or your sessions, tasks and notes as Markdown.</li>
             <li><strong>Import:</strong> load a JSON export, for example to move to another browser or computer.</li>
-            <li><strong>Sync:</strong> under <strong>Settings › Sync across browsers</strong>, sync your settings, blocked sites, schedules, limits and snippets through your browser's own account. Sessions, tasks and notes are never synced.</li>
+            <li><strong>Sync:</strong> under <strong>Settings › Sync across browsers</strong>, sync your settings, blocked sites, schedules, limits and snippets through your browser's own account. Sessions, tasks, notes and routines are never synced.</li>
           </ul>
           <p>Your data lives in your browser on this device. Removing Kanso deletes it, so export a backup first.</p>
         </section>
@@ -249,6 +282,8 @@
             <dd>Firefox removes add-ons loaded from about:debugging when it closes. Load the zip again, or wait for the version on Firefox Add-ons.</dd>
             <dt>Feed hiding doesn't seem to work</dt>
             <dd>Reload the site's tab after turning it on, and check you allowed access to that site.</dd>
+            <dt>A sticky note doesn't show on its page</dt>
+            <dd>Open the note in the Capture tab. If it says <strong>Allow access to show it</strong>, press that and accept the browser's prompt. A note set to show on one page doesn't appear on the site's other pages.</dd>
             <dt>The keyboard shortcut does nothing</dt>
             <dd>Another extension may use the same keys. Pick a different shortcut at chrome://extensions/shortcuts. The palette also can't open on the browser's own pages, such as the New Tab page or settings.</dd>
           </dl>

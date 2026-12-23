@@ -1,18 +1,43 @@
 import { useEffect, useState } from 'react';
 import { useKanso } from '@/lib/store';
-import { addNote, addTask, deleteNote, deleteTask, setReminder, toggleTask } from '@/lib/data';
+import { addNote, addTask, deleteTask, setReminder, toggleTask } from '@/lib/data';
 import { hostOf } from '@/lib/domains';
 import { formatWhen } from '@/lib/when';
+import { canPin, notesFor } from '@/lib/notes';
+import { NoteCard } from './NoteList';
+import { StickyForm } from './StickyForm';
 import { WhenPicker } from './WhenPicker';
 import { Button, Card, Empty, SectionTitle, inputClass } from './ui';
 
-type Kind = 'task' | 'note';
+type Kind = 'task' | 'note' | 'sticky';
+
+const KIND_LABEL: Record<Kind, string> = { task: 'Task', note: 'Note', sticky: 'Sticky note' };
+
+/** The page next to the popup or side panel, as the user moves between tabs. */
+function useCurrentPage(): Browser.tabs.Tab | undefined {
+  const [tab, setTab] = useState<Browser.tabs.Tab>();
+  useEffect(() => {
+    const read = () => void browser.tabs.query({ active: true, currentWindow: true }).then(([t]) => setTab(t));
+    read();
+    browser.tabs.onActivated.addListener(read);
+    browser.tabs.onUpdated.addListener(read);
+    return () => {
+      browser.tabs.onActivated.removeListener(read);
+      browser.tabs.onUpdated.removeListener(read);
+    };
+  }, []);
+  return tab;
+}
 
 /** `focusId`: a task or note to scroll to and mark, when Kanso was opened to show it. */
 export function CapturePanel({ focusId }: { focusId?: string }) {
   const { tasks, notes, update } = useKanso();
   const [kind, setKind] = useState<Kind>('task');
   const [text, setText] = useState('');
+  const page = useCurrentPage();
+  const pageUrl = !page?.incognito && canPin(page?.url) ? page.url : null;
+  const here = pageUrl ? notesFor(notes, pageUrl) : [];
+  const others = notes.filter((n) => !here.includes(n));
   const [saved, setSaved] = useState('');
   /** The task whose reminder is being set. */
   const [reminding, setReminding] = useState<string | null>(null);
@@ -47,20 +72,36 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
     <div>
       <Card className="flex flex-col gap-2">
         <div className="flex gap-1 rounded-md bg-surface-2 p-0.5" role="radiogroup" aria-label="Capture type">
-          {(['task', 'note'] as Kind[]).map((k) => (
+          {(['task', 'note', 'sticky'] as Kind[]).map((k) => (
             <button
               key={k}
               type="button"
               role="radio"
               aria-checked={kind === k}
-              onClick={() => setKind(k)}
+              onClick={() => {
+                setKind(k);
+                setSaved('');
+              }}
               className={`flex-1 rounded px-2 py-0.5 text-xs font-medium ${kind === k ? 'bg-surface text-fg shadow-sm' : 'text-muted'}`}
             >
-              {k === 'task' ? 'Task' : 'Note'}
+              {KIND_LABEL[k]}
             </button>
           ))}
         </div>
-        {kind === 'task' ? (
+        {kind === 'sticky' ? (
+          pageUrl ? (
+            <StickyForm
+              key={pageUrl}
+              url={pageUrl}
+              onSaved={(shown) => {
+                setKind('note');
+                setSaved(shown ? 'Sticky note saved.' : "Saved. Without access to this site, Kanso's icon shows a count here instead.");
+              }}
+            />
+          ) : (
+            <p className="py-2 text-sm text-muted">{page?.incognito ? "Sticky notes don't work in private windows." : "This page can't have a sticky note. Open a website first."}</p>
+          )
+        ) : kind === 'task' ? (
           <input
             className={inputClass}
             placeholder="What needs doing?"
@@ -81,14 +122,29 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
             autoFocus
           />
         )}
-        <div className="flex items-center gap-2">
-          <Button variant="primary" onClick={save} disabled={!text.trim()}>
-            Add {kind}
-          </Button>
-          <Button onClick={savePage}>Save this page</Button>
-          {saved && <span className="text-xs text-muted">{saved}</span>}
-        </div>
+        {kind !== 'sticky' && (
+          <div className="flex items-center gap-2">
+            <Button variant="primary" onClick={save} disabled={!text.trim()}>
+              Add {kind}
+            </Button>
+            <Button onClick={savePage}>Save this page</Button>
+            {saved && <span role="status" className="text-xs text-muted">{saved}</span>}
+          </div>
+        )}
       </Card>
+
+      {here.length > 0 && (
+        <>
+          <SectionTitle>Sticky notes here</SectionTitle>
+          <ul className="flex flex-col gap-2">
+            {here.map((n) => (
+              <li key={n.id} id={`item-${n.id}`}>
+                <NoteCard note={n} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       <SectionTitle>Tasks</SectionTitle>
       {tasks.length === 0 ? (
@@ -145,25 +201,9 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
         <Empty>Right-click selected text on any page and choose "Save highlight to Kanso".</Empty>
       ) : (
         <ul className="flex flex-col gap-2">
-          {notes.map((n) => (
+          {others.map((n) => (
             <li key={n.id} id={`item-${n.id}`} className={`rounded-lg ${marked(n.id)}`}>
-              <Card className="group">
-                {n.highlightText && (
-                  <blockquote className="mb-1 border-l-2 border-accent pl-2 text-sm italic">{n.highlightText}</blockquote>
-                )}
-                {n.content && <p className="whitespace-pre-wrap break-words text-sm">{n.content}</p>}
-                <div className="mt-1 flex items-center gap-2 text-xs text-muted">
-                  <span>{new Date(n.createdAt).toLocaleDateString()}</span>
-                  {n.sourceUrl && (
-                    <a href={n.sourceUrl} target="_blank" rel="noreferrer" className="truncate text-accent hover:underline">
-                      {hostOf(n.sourceUrl) || n.sourceUrl}
-                    </a>
-                  )}
-                  <span className="ml-auto">
-                    <DeleteButton label="Delete note" onClick={() => update((d) => deleteNote(d, n.id))} />
-                  </span>
-                </div>
-              </Card>
+              <NoteCard note={n} />
             </li>
           ))}
         </ul>

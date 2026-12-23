@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useKanso } from '@/lib/store';
-import { moveSession, removeSession } from '@/lib/data';
+import { defaultWorkspace, moveSession, removeSession } from '@/lib/data';
 import { send } from '@/lib/messages';
 import type { Session, Workspace } from '@/lib/types';
 import { SnoozedTabs, TabTools } from './TabTools';
@@ -11,7 +11,10 @@ export function SessionsPanel() {
   const corral = useKanso((s) => s.corralTabs);
   const autoArchive = useKanso((s) => s.settings.autoArchiveHours);
   const [title, setTitle] = useState('');
-  const [workspaceId, setWorkspaceId] = useState(workspaces[0]?.id ?? '');
+  const settings = useKanso((s) => s.settings);
+  /** Follows the default until the user picks one here. */
+  const [picked, setWorkspaceId] = useState('');
+  const workspaceId = workspaces.some((w) => w.id === picked) ? picked : defaultWorkspace({ workspaces, settings });
   const [filter, setFilter] = useState<string>('all');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');

@@ -1,0 +1,85 @@
+/** A small window with one form, opened from the right-click menu or the palette: #snooze/<tab ids> or #note/<tab id>. */
+import { useEffect, useState } from 'react';
+import ReactDOM from 'react-dom/client';
+import { SignInGate } from '@/components/SignInGate';
+import { StickyForm } from '@/components/StickyForm';
+import { WhenPicker } from '@/components/WhenPicker';
+import { send } from '@/lib/messages';
+import { canPin } from '@/lib/notes';
+import { initStore, useKanso } from '@/lib/store';
+import { useApplyTheme } from '@/lib/theme';
+import '@/assets/tailwind.css';
+
+const [form, ids = ''] = location.hash.slice(1).split('/');
+const tabIds = ids.split(',').map(Number).filter(Boolean);
+
+function Snooze({ tabs }: { tabs: Browser.tabs.Tab[] }) {
+  const [error, setError] = useState('');
+  const snooze = async (wakeAt: number) => {
+    const result = await send({ type: 'snooze-tabs', tabIds, wakeAt });
+    if (result.ok) window.close();
+    else setError(result.error);
+  };
+  return (
+    <>
+      <h1 className="text-base font-semibold">{tabs.length > 1 ? `Snooze ${tabs.length} tabs` : 'Snooze tab'}</h1>
+      <ul className="max-h-40 overflow-y-auto text-sm text-muted">
+        {tabs.map((t) => (
+          <li key={t.id} className="truncate">
+            {t.title}
+          </li>
+        ))}
+      </ul>
+      <WhenPicker label="Snooze until…" onPick={snooze} startCustom />
+      {error && (
+        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+          {error}
+        </p>
+      )}
+    </>
+  );
+}
+
+function Sticky({ tab }: { tab: Browser.tabs.Tab }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  useEffect(() => {
+    browser.storage.session.get('stickyDraft').then(async ({ stickyDraft }) => {
+      setDraft((stickyDraft as string | undefined) ?? '');
+      await browser.storage.session.remove('stickyDraft');
+    });
+  }, []);
+  if (!canPin(tab.url) || tab.incognito) {
+    return <p className="text-sm text-muted">{tab.incognito ? "Sticky notes don't work in private windows." : "This page can't have a sticky note."}</p>;
+  }
+  return (
+    <>
+      <h1 className="text-base font-semibold">New sticky note</h1>
+      <p className="truncate text-sm text-muted">{tab.title}</p>
+      {draft !== null && <StickyForm url={tab.url} draft={draft} onSaved={() => window.close()} />}
+    </>
+  );
+}
+
+function App() {
+  useApplyTheme();
+  const ready = useKanso((s) => s.ready);
+  const [tabs, setTabs] = useState<Browser.tabs.Tab[] | null>(null);
+  useEffect(() => {
+    Promise.all(tabIds.map((id) => browser.tabs.get(id).catch(() => null))).then((found) => setTabs(found.filter((t) => t !== null)));
+  }, []);
+  if (!ready || !tabs) return null;
+  const [first] = tabs;
+  return (
+    <main className="flex min-h-screen flex-col gap-3 bg-bg p-4">
+      {!first ? <p className="text-sm text-muted">That tab is already closed.</p> : form === 'note' ? <Sticky tab={first} /> : <Snooze tabs={tabs} />}
+    </main>
+  );
+}
+
+initStore();
+window.addEventListener('keydown', (e) => e.key === 'Escape' && window.close());
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <SignInGate>
+    <App />
+  </SignInGate>,
+);

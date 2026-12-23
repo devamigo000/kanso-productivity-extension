@@ -29,8 +29,8 @@ export function nextMode(state: FocusState, justFinished: FocusMode): FocusMode 
   return completedToday(state) % 4 === 0 ? 'longBreak' : 'shortBreak';
 }
 
-export function startFocus(data: KansoData, mode: FocusMode, goal: Goal | null = null, now = Date.now()): KansoData {
-  const minutes = modeMinutes(data.focusConfig, mode);
+export function startFocus(data: KansoData, mode: FocusMode, goal: Goal | null = null, minutes = modeMinutes(data.focusConfig, mode)): KansoData {
+  const now = Date.now();
   const { focusState } = data;
   const next: FocusState = { ...focusState, isActive: true, mode, startedAt: now, endTime: now + minutes * 60_000 };
   // A break keeps the note prompt and the last note; a new focus session replaces them.

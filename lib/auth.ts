@@ -72,6 +72,8 @@ export function onUserChanged(cb: (user: AuthUser | null) => void): () => void {
 export function lockedData(d: KansoData): KansoData {
   return {
     ...d,
+    // Sticky notes stay off pages.
+    notes: [],
     focusState: { ...d.focusState, isActive: false, endTime: null },
     focusConfig: {
       ...d.focusConfig,

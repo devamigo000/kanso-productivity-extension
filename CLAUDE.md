@@ -21,7 +21,7 @@ If a task fits none of these, use `sonnet`. If it spans two rows, use the higher
 - Sign-in: `lib/auth.ts`
 - Saved data: `lib/types.ts`, `lib/storage.ts`, `lib/store.ts`, `lib/sync.ts`, and import in `lib/export.ts`
 - Blocking, timer and time limits: `lib/blocking.ts`, `lib/focus.ts`, `lib/schedule.ts`, `lib/pause.ts`, `lib/usage.ts`, `lib/history.ts`
-- Scripts that run on other people's pages: `entrypoints/feeds.ts`, `entrypoints/snippets.ts`, `entrypoints/palette.tsx`, `lib/feeds.ts`, `lib/feedSites.ts`
+- Scripts that run on other people's pages: `entrypoints/feeds.ts`, `entrypoints/snippets.ts`, `entrypoints/palette.tsx`, `entrypoints/sticky.ts`, `lib/feeds.ts`, `lib/feedSites.ts`
 - Permissions or anything else in the manifest (`wxt.config.ts`)
 - Privacy policy changes
 - Planning a new feature, finding a bug whose cause is unknown, and the final review before a store release
@@ -46,6 +46,7 @@ If a task fits none of these, use `sonnet`. If it spans two rows, use the higher
 - Use `browser.*`, not `chrome.*`. Check that an API exists in Firefox before relying on it.
 - Use the theme colors from `assets/tailwind.css` (`bg-surface`, `text-fg`, `text-muted`) so Light, Dark and OLED all work. Controls need keyboard access and labels.
 - No analytics or remote code. The only outside server is Supabase Auth, for the required Google sign-in (`lib/auth.ts`).
+- Give site access back only through `releaseAccess` in `lib/access.ts`, because several features can share one site's access.
 - Ask for site access only when the user turns a feature on. A new permission also needs a reason in `store/LISTING.md` and an entry in both `store/PRIVACY.md` and `docs/privacy.html`.
 
 ## Decisions that override `prd.md`

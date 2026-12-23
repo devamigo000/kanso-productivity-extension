@@ -1,6 +1,6 @@
 import { newId } from './id';
 import { loadData, updateData } from './storage';
-import type { SnoozedTab } from './types';
+import type { KansoData, SnoozedTab } from './types';
 
 const SAVABLE = /^(https?|file|ftp):/;
 
@@ -30,21 +30,39 @@ export async function closeDuplicates(): Promise<number> {
   return extra.length;
 }
 
-/** Close a tab and open it again at `wakeAt`. */
-export async function snoozeTab(tab: Browser.tabs.Tab, wakeAt: number): Promise<void> {
-  if (tab.id === undefined || !tab.url || !SAVABLE.test(tab.url)) throw new Error("This page can't be snoozed.");
+const byTime = (tabs: SnoozedTab[]) => [...tabs].sort((a, b) => a.wakeAt - b.wakeAt);
+
+/** The tabs a snooze is about: every selected tab when `tab` is one of several, otherwise just `tab`. */
+export async function selectedTabs(tab: Browser.tabs.Tab): Promise<Browser.tabs.Tab[]> {
+  const selected = await browser.tabs.query({ windowId: tab.windowId, highlighted: true });
+  return selected.length > 1 && selected.some((t) => t.id === tab.id) ? selected : [tab];
+}
+
+/** Close tabs from one window and open them again at `wakeAt`. Returns how many were snoozed. */
+export async function snoozeTabs(tabs: Browser.tabs.Tab[], wakeAt: number): Promise<number> {
   if (!(wakeAt > Date.now())) throw new Error('Choose a time in the future.');
-  const saved: SnoozedTab = {
+  // A private tab would be written to disk and come back in a normal window.
+  const allowed = tabs.filter((t) => t.id !== undefined && t.url && SAVABLE.test(t.url) && !t.incognito);
+  const windowId = allowed[0]?.windowId;
+  if (windowId === undefined) {
+    throw new Error(tabs.some((t) => t.incognito) ? "Private tabs can't be snoozed." : "This page can't be snoozed.");
+  }
+  const saved: SnoozedTab[] = allowed.map((t) => ({
     id: newId(),
-    title: tab.title || tab.url,
-    url: tab.url,
-    favIconUrl: tab.favIconUrl?.startsWith('http') ? tab.favIconUrl : undefined,
+    title: t.title || t.url!,
+    url: t.url!,
+    favIconUrl: t.favIconUrl?.startsWith('http') ? t.favIconUrl : undefined,
     wakeAt,
-  };
-  await updateData((d) => ({ ...d, snoozedTabs: [...d.snoozedTabs, saved].sort((a, b) => a.wakeAt - b.wakeAt) }));
-  // Keep the window open when this is its only tab.
-  if ((await browser.tabs.query({ windowId: tab.windowId })).length === 1) await browser.tabs.create({ windowId: tab.windowId });
-  await browser.tabs.remove(tab.id);
+  }));
+  await updateData((d) => ({ ...d, snoozedTabs: byTime([...d.snoozedTabs, ...saved]) }));
+  // Keep the window open when nothing else is left in it.
+  if ((await browser.tabs.query({ windowId })).length === allowed.length) await browser.tabs.create({ windowId });
+  await browser.tabs.remove(allowed.map((t) => t.id!));
+  return allowed.length;
+}
+
+export function rescheduleTab(data: KansoData, id: string, wakeAt: number): KansoData {
+  return { ...data, snoozedTabs: byTime(data.snoozedTabs.map((t) => (t.id === id ? { ...t, wakeAt } : t))) };
 }
 
 /** Open a tab in the background, or in a new window when none is open. */

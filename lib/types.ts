@@ -47,6 +47,12 @@ export interface Note {
   content: string;
   highlightText?: string;
   sourceUrl?: string;
+  /** Show the note as a card when the user visits sourceUrl's page, or any page of its site. */
+  pin?: 'page' | 'site';
+  /** The card is folded up. */
+  minimized?: boolean;
+  /** When to show a reminder (ms). Cleared once it has been shown. */
+  remindAt?: number;
   createdAt: number;
   updatedAt: number;
 }
@@ -54,12 +60,17 @@ export interface Note {
 /** Block the user's blocked sites at set times. An end at or before the start runs into the next day. */
 export interface Schedule {
   id: string;
+  name?: string;
   enabled: boolean;
   /** Days it starts on, 0 = Sunday. */
   days: number[];
   /** Local time, HH:MM. */
   start: string;
   end: string;
+  /** The blocked sites this schedule applies to. Missing means all of them. */
+  sites?: string[];
+  /** Local date (YYYY-MM-DD) whose window the user chose to skip. */
+  skip?: string;
 }
 
 export interface FocusConfig {
@@ -89,6 +100,18 @@ export interface Snippet {
   id: string;
   trigger: string;
   content: string;
+}
+
+/** Opens websites and a saved session, and starts a focus session, in one click. */
+export interface Routine {
+  id: string;
+  name: string;
+  urls: string[];
+  workspaceId?: string;
+  /** The session to open from that workspace. Missing means its newest one. */
+  sessionId?: string;
+  /** Missing means the routine starts no timer. */
+  focus?: { goal: string; minutes: number };
 }
 
 export interface TopThree {
@@ -134,6 +157,8 @@ export interface Settings {
   syncEnabled: boolean;
   /** Record time per site for the weekly report. */
   trackSites: boolean;
+  /** Where saved tabs go unless the user picks another workspace. Set by routines. null = the first one. */
+  defaultWorkspaceId: string | null;
 }
 
 /** Everything Kanso persists. Stored under one key in browser.storage.local. */
@@ -148,6 +173,7 @@ export interface KansoData {
   corralTabs: SavedTab[];
   snoozedTabs: SnoozedTab[];
   snippets: Snippet[];
+  routines: Routine[];
   topThree: TopThree;
 }
 
@@ -196,6 +222,7 @@ export const DEFAULT_DATA: KansoData = {
     snippetsEnabled: false,
     syncEnabled: false,
     trackSites: false,
+    defaultWorkspaceId: null,
   },
   corralTabs: [],
   snoozedTabs: [],
@@ -203,5 +230,6 @@ export const DEFAULT_DATA: KansoData = {
     { id: 'example-sig', trigger: '/sig', content: 'Best regards,\nYour Name' },
     { id: 'example-standup', trigger: '/standup', content: 'Standup {{date}}\nYesterday:\nToday:\nBlockers:' },
   ],
+  routines: [],
   topThree: { date: '', items: [] },
 };
