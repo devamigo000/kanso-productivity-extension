@@ -184,7 +184,7 @@ Built with [WXT](https://wxt.dev/), React, TypeScript, Tailwind CSS and Zustand,
 | `npm run zip` | Zip for the Chrome Web Store |
 | `npm run zip:edge` | Zip for Edge Add-ons |
 | `npm run zip:firefox` | Zip for Firefox Add-ons, plus the source zip Mozilla asks for |
-| `npm run zip:download` | The Chrome, Edge and Firefox zips offered on the website, with a fixed extension ID |
+| `npm run zip:download` | The Chrome, Edge and Firefox zips offered on the website, with a fixed extension ID. Copies live in `docs/downloads/` |
 
 ### Project structure
 
