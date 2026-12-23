@@ -3,8 +3,8 @@ import { WHEN_LABEL, whenOptions, whenTime, type WhenKey } from '@/lib/when';
 import { Button, inputClass } from './ui';
 
 /** A menu of times, with a date and time box for anything else. */
-export function WhenPicker({ label, onPick }: { label: string; onPick: (time: number) => void }) {
-  const [custom, setCustom] = useState<string | null>(null);
+export function WhenPicker({ label, onPick, startCustom = false }: { label: string; onPick: (time: number) => void; startCustom?: boolean }) {
+  const [custom, setCustom] = useState<string | null>(startCustom ? '' : null);
   const time = custom ? new Date(custom).getTime() : NaN;
 
   if (custom !== null) {

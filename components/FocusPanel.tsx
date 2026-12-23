@@ -1,11 +1,11 @@
 import { useKanso } from '@/lib/store';
 import { useNow } from '@/lib/useNow';
 import { completedToday, formatClock, MODE_LABEL, modeMinutes } from '@/lib/focus';
-import { scheduledUntil } from '@/lib/schedule';
-import { formatWhen } from '@/lib/when';
 import type { FocusMode } from '@/lib/types';
 import { FocusControls } from './FocusControls';
-import { Card } from './ui';
+import { RoutineButtons } from './Routines';
+import { ScheduleStatus } from './ScheduleStatus';
+import { Card, SectionTitle } from './ui';
 
 const MODES: FocusMode[] = ['work', 'shortBreak', 'longBreak'];
 
@@ -15,7 +15,6 @@ export function FocusPanel() {
   const running = focusState.isActive && focusState.endTime !== null;
   const remaining = running ? focusState.endTime! - now : modeMinutes(focusConfig, focusState.mode) * 60_000;
   const done = completedToday(focusState);
-  const scheduleEnd = scheduledUntil(focusConfig.schedules, now);
 
   const selectMode = (mode: FocusMode) => {
     if (running) return;
@@ -53,10 +52,8 @@ export function FocusPanel() {
               : 'On a break'
             : 'Ready'}
         </p>
-        {scheduleEnd && focusConfig.blocklist.length > 0 && (
-          <p className="mt-1 text-xs text-muted">Your schedule is blocking sites until {formatWhen(scheduleEnd)}</p>
-        )}
       </div>
+      <ScheduleStatus />
 
       <FocusControls />
 
@@ -72,6 +69,11 @@ export function FocusPanel() {
           {focusConfig.blocklist.length ? `Blocked sites (${focusConfig.blocklist.length})` : 'Add sites to block'}
         </button>
       </Card>
+
+      <div>
+        <SectionTitle>Routines</SectionTitle>
+        <RoutineButtons />
+      </div>
     </div>
   );
 }

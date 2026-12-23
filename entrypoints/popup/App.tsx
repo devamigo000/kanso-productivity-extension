@@ -5,6 +5,7 @@ import { Account } from '@/components/Account';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { FocusPanel } from '@/components/FocusPanel';
 import { SessionsPanel } from '@/components/SessionsPanel';
+import { SearchButton } from '@/components/SearchButton';
 import { CapturePanel } from '@/components/CapturePanel';
 import { DOCS_URL } from '@/lib/links';
 
@@ -84,6 +85,10 @@ export default function App({ sidePanel = false }: { sidePanel?: boolean }) {
           </button>
         </div>
       </header>
+
+      <div className="px-2 pt-2">
+        <SearchButton className="w-full" />
+      </div>
 
       <nav className="flex gap-1 border-b border-border px-2 py-1.5" role="tablist" aria-label="Sections">
         {TABS.map((t) => (

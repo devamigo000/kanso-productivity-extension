@@ -5,7 +5,8 @@ import { normalizeDomain, originsFor } from '@/lib/domains';
 import { clearHistory } from '@/lib/history';
 import { newId } from '@/lib/id';
 import { PASS_MINUTES } from '@/lib/pause';
-import { activeWindow } from '@/lib/schedule';
+import { StrictChallenge, useLockedUntil } from '@/components/StrictChallenge';
+import { activeWindow, isSkipped, scheduleSites, skippableWindow, skipSchedule } from '@/lib/schedule';
 import { useKanso } from '@/lib/store';
 import { useNow } from '@/lib/useNow';
 import { formatWhen } from '@/lib/when';
@@ -34,7 +35,15 @@ const DAYS: [number, string, string][] = [
 
 export function ScheduleSettings() {
   const { focusConfig, change } = useConfig();
+  const update = useKanso((s) => s.update);
   const now = useNow(10_000);
+  /** While blocking runs, this whole page already asks for the sentence. */
+  const locked = useLockedUntil() !== null;
+  const [asking, setAsking] = useState('');
+  const setSkip = (id: string, day: string | undefined) => {
+    setAsking('');
+    void update((d) => skipSchedule(d, id, day));
+  };
   const edit = (id: string, patch: Partial<Schedule>) =>
     change((c) => ({ schedules: c.schedules.map((s) => (s.id === id ? { ...s, ...patch } : s)) }));
   const add = () =>
@@ -49,13 +58,24 @@ export function ScheduleSettings() {
       <ul className="flex flex-col divide-y divide-border">
         {focusConfig.schedules.map((s, i) => {
           const running = activeWindow(s, now);
+          const skippable = skippableWindow(s, now);
+          const skipped = isSkipped(s, now);
+          const label = s.name?.trim() || `Schedule ${i + 1}`;
           return (
             <li key={s.id} className="flex flex-col gap-3 py-4 first:pt-0">
+              <input
+                className={inputClass}
+                placeholder="Name, such as Work or Study"
+                defaultValue={s.name ?? ''}
+                onBlur={(e) => e.target.value.trim() !== (s.name ?? '') && edit(s.id, { name: e.target.value.trim() || undefined })}
+                maxLength={40}
+                aria-label={`Schedule ${i + 1} name`}
+              />
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <input type="time" required className={narrowInput} value={s.start} onChange={(e) => e.target.value && edit(s.id, { start: e.target.value })} aria-label={`Schedule ${i + 1} start`} />
                 to
                 <input type="time" required className={narrowInput} value={s.end} onChange={(e) => e.target.value && edit(s.id, { end: e.target.value })} aria-label={`Schedule ${i + 1} end`} />
-                <span className="flex-1 text-xs text-muted">{running && `Blocking until ${formatWhen(running.end)}`}</span>
+                <span className="flex-1 text-xs text-muted">{skipped ? 'Skipped today' : running && scheduleSites(s, focusConfig.blocklist).length > 0 && `Blocking until ${formatWhen(running.end)}`}</span>
                 <Toggle checked={s.enabled} onChange={(enabled) => edit(s.id, { enabled })} label={`Schedule ${i + 1}`} />
                 <Button size="sm" variant="ghost" onClick={() => change((c) => ({ schedules: c.schedules.filter((x) => x.id !== s.id) }))} aria-label={`Remove schedule ${i + 1}`}>
                   Remove
@@ -78,6 +98,25 @@ export function ScheduleSettings() {
                   );
                 })}
               </div>
+              <SchedulePicker schedule={s} label={label} blocklist={focusConfig.blocklist} onChange={(sites) => edit(s.id, { sites })} />
+              {skippable && (
+                <div>
+                  <Button
+                    size="sm"
+                    onClick={() =>
+                      skipped ? setSkip(s.id, undefined) : focusConfig.strictMode && !locked ? setAsking(s.id) : setSkip(s.id, skippable.day)
+                    }
+                    aria-label={skipped ? `Turn ${label} back on for today` : `Skip ${label} today`}
+                  >
+                    {skipped ? "Don't skip today" : 'Skip today'}
+                  </Button>
+                  {asking === s.id && (
+                    <div className="mt-2">
+                      <StrictChallenge action="skip this schedule today" onPass={() => setSkip(s.id, skippable.day)} onCancel={() => setAsking('')} />
+                    </div>
+                  )}
+                </div>
+              )}
             </li>
           );
         })}
@@ -87,6 +126,46 @@ export function ScheduleSettings() {
         <p className="mt-2 text-xs text-muted">Add sites under Blocked sites, or a schedule has nothing to block.</p>
       )}
     </Section>
+  );
+}
+
+/** Which of the blocked sites a schedule applies to. */
+function SchedulePicker({
+  schedule,
+  label,
+  blocklist,
+  onChange,
+}: {
+  schedule: Schedule;
+  label: string;
+  blocklist: string[];
+  onChange: (sites: string[] | undefined) => void;
+}) {
+  if (!blocklist.length) return null;
+  const chosen = scheduleSites(schedule, blocklist);
+  return (
+    <div className="flex flex-col gap-2 text-sm">
+      <select className={narrowInput} value={schedule.sites ? 'some' : 'all'} onChange={(e) => onChange(e.target.value === 'all' ? undefined : blocklist)} aria-label={`Sites ${label} blocks`}>
+        <option value="all">Block all my blocked sites</option>
+        <option value="some">Block only the sites I tick</option>
+      </select>
+      {schedule.sites && (
+        <div className="flex flex-wrap gap-x-4 gap-y-1" role="group" aria-label={`Sites ${label} blocks`}>
+          {blocklist.map((d) => (
+            <label key={d} className="flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                className="accent-[var(--k-accent)]"
+                checked={chosen.includes(d)}
+                onChange={(e) => onChange(e.target.checked ? [...chosen, d] : chosen.filter((x) => x !== d))}
+              />
+              {d}
+            </label>
+          ))}
+        </div>
+      )}
+      {!chosen.length && <p className="text-xs text-muted">Tick at least one site, or this schedule has nothing to block.</p>}
+    </div>
   );
 }
 

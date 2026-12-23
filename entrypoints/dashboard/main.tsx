@@ -6,6 +6,9 @@ import { useNow } from '@/lib/useNow';
 import { completedToday, formatClock, MODE_LABEL, modeMinutes, todayKey } from '@/lib/focus';
 import { send } from '@/lib/messages';
 import { FocusControls } from '@/components/FocusControls';
+import { RoutineButtons } from '@/components/Routines';
+import { ScheduleStatus } from '@/components/ScheduleStatus';
+import { SearchButton } from '@/components/SearchButton';
 import { SignInGate } from '@/components/SignInGate';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { WeeklyReport } from '@/components/WeeklyReport';
@@ -77,6 +80,7 @@ function FocusCard() {
     <Card className="flex flex-col items-center gap-3 p-5 text-center">
       <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">{MODE_LABEL[focusState.mode]}</h2>
       <div className="font-mono text-5xl font-light tabular-nums">{formatClock(remaining)}</div>
+      <ScheduleStatus />
       <FocusControls />
       <p className="text-xs text-muted">{completedToday(focusState)} focus {completedToday(focusState) === 1 ? 'session' : 'sessions'} today</p>
     </Card>
@@ -144,7 +148,10 @@ function Dashboard() {
             <span className="ml-3 font-light text-muted">{d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
           </h1>
         </div>
-        <ThemeSwitcher />
+        <div className="flex items-center gap-3">
+          <SearchButton className="w-48" />
+          <ThemeSwitcher />
+        </div>
       </header>
       {ready && (
         <>
@@ -152,6 +159,10 @@ function Dashboard() {
             <TopThree />
             <FocusCard />
           </div>
+          <section>
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Work routines</h2>
+            <RoutineButtons />
+          </section>
           <section>
             <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Pinned workspaces</h2>
             <PinnedWorkspaces />

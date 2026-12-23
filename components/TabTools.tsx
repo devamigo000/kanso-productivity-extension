@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { send } from '@/lib/messages';
 import { useKanso } from '@/lib/store';
-import { duplicateTabs } from '@/lib/tabs';
+import { duplicateTabs, rescheduleTab } from '@/lib/tabs';
 import { formatWhen } from '@/lib/when';
 import { Button, Card, SectionTitle } from './ui';
 import { WhenPicker } from './WhenPicker';
@@ -9,24 +9,30 @@ import { WhenPicker } from './WhenPicker';
 /** Snooze the current tab and close duplicates. */
 export function TabTools() {
   const [duplicates, setDuplicates] = useState(0);
+  const [selected, setSelected] = useState(1);
   const [message, setMessage] = useState('');
 
   useEffect(() => {
     const count = () => void browser.tabs.query({}).then((tabs) => setDuplicates(duplicateTabs(tabs).length));
+    const countSelected = () =>
+      void browser.tabs.query({ highlighted: true, currentWindow: true }).then((tabs) => setSelected(Math.max(1, tabs.length)));
     count();
+    countSelected();
+    browser.tabs.onHighlighted.addListener(countSelected);
     browser.tabs.onUpdated.addListener(count);
     browser.tabs.onRemoved.addListener(count);
     return () => {
+      browser.tabs.onHighlighted.removeListener(countSelected);
       browser.tabs.onUpdated.removeListener(count);
       browser.tabs.onRemoved.removeListener(count);
     };
   }, []);
 
   const snooze = async (wakeAt: number) => {
-    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-    if (tab?.id === undefined) return;
-    const result = await send({ type: 'snooze-tab', tabId: tab.id, wakeAt });
-    setMessage(result.ok ? `Snoozed until ${formatWhen(wakeAt)}.` : result.error);
+    // The tab in view is always one of the selected ones.
+    const tabs = await browser.tabs.query({ highlighted: true, currentWindow: true });
+    const result = await send({ type: 'snooze-tabs', tabIds: tabs.map((t) => t.id!), wakeAt });
+    setMessage(result.ok ? `${result.count === 1 ? 'Snoozed' : `Snoozed ${result.count} tabs`} until ${formatWhen(wakeAt)}.` : result.error);
   };
 
   const closeDuplicates = async () => {
@@ -36,7 +42,7 @@ export function TabTools() {
 
   return (
     <Card className="mt-2 flex flex-col gap-2">
-      <WhenPicker label="Snooze this tab until…" onPick={snooze} />
+      <WhenPicker label={selected > 1 ? `Snooze ${selected} selected tabs until…` : 'Snooze this tab until…'} onPick={snooze} />
       {duplicates > 0 && (
         <Button onClick={closeDuplicates}>
           Close {duplicates} duplicate {duplicates === 1 ? 'tab' : 'tabs'}
@@ -54,6 +60,8 @@ export function TabTools() {
 export function SnoozedTabs() {
   const snoozed = useKanso((s) => s.snoozedTabs);
   const update = useKanso((s) => s.update);
+  /** The tab whose time is being changed. */
+  const [changing, setChanging] = useState<string | null>(null);
   if (!snoozed.length) return null;
   return (
     <>
@@ -61,7 +69,7 @@ export function SnoozedTabs() {
       <Card className="p-1">
         <ul>
           {snoozed.map((t) => (
-            <li key={t.id} className="flex items-center gap-2 rounded px-2 py-1 hover:bg-surface-2">
+            <li key={t.id} className="flex flex-wrap items-center gap-2 rounded px-2 py-1 hover:bg-surface-2">
               <button
                 type="button"
                 onClick={() => send({ type: 'wake-tab', id: t.id })}
@@ -73,6 +81,15 @@ export function SnoozedTabs() {
               <span className="shrink-0 text-[10px] text-muted">{formatWhen(t.wakeAt)}</span>
               <button
                 type="button"
+                onClick={() => setChanging(changing === t.id ? null : t.id)}
+                aria-expanded={changing === t.id}
+                aria-label={`Change time for ${t.title}`}
+                className="shrink-0 rounded px-1 text-xs text-muted hover:text-fg"
+              >
+                Change time
+              </button>
+              <button
+                type="button"
                 onClick={() => update((d) => ({ ...d, snoozedTabs: d.snoozedTabs.filter((x) => x.id !== t.id) }))}
                 className="shrink-0 rounded px-1 text-xs text-muted hover:text-red-600"
                 aria-label={`Delete ${t.title}`}
@@ -80,6 +97,17 @@ export function SnoozedTabs() {
               >
                 ✕
               </button>
+              {changing === t.id && (
+                <div className="basis-full">
+                  <WhenPicker
+                    label="Open it…"
+                    onPick={(wakeAt) => {
+                      setChanging(null);
+                      void update((d) => rescheduleTab(d, t.id, wakeAt));
+                    }}
+                  />
+                </div>
+              )}
             </li>
           ))}
         </ul>

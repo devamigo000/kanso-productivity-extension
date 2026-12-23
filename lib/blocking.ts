@@ -1,22 +1,26 @@
 import { isBlocking } from './focus';
 import { originsFor } from './domains';
-import { scheduledUntil } from './schedule';
+import { runningSchedules } from './schedule';
 import type { KansoData } from './types';
 
 const blockedPage = (domain: string) => `/blocked.html?site=${domain}` as const;
 
-/** When the block list is on, a key for the focus session or schedule behind it. Null when it is off. */
-export function blockReason(data: KansoData, now = Date.now()): string | null {
-  if (isBlocking(data.focusState, now)) return `focus-${data.focusState.endTime}`;
-  const until = scheduledUntil(data.focusConfig.schedules, now);
-  return until ? `schedule-${until}` : null;
+/** The listed sites blocked right now, and a key for the focus session or schedules behind that. */
+export function activeBlocks(data: KansoData, now = Date.now()): { reason: string; domains: string[] } | null {
+  const running = runningSchedules(data.focusConfig, now);
+  const focus = isBlocking(data.focusState, now);
+  if (!focus && !running.length) return null;
+  const reasons = running.map((r) => `schedule-${r.schedule.id}-${r.end}`);
+  if (focus) reasons.push(`focus-${data.focusState.endTime}`);
+  return {
+    reason: reasons.join(' '),
+    domains: focus ? data.focusConfig.blocklist : [...new Set(running.flatMap((r) => r.sites))],
+  };
 }
 
-/** Every domain that should be blocked right now: the blocklist during focus or a schedule, plus sites over their daily budget. */
+/** Every domain that should be blocked right now: the blocklist during focus, each running schedule's sites, plus sites over their daily budget. */
 export function domainsToBlock(data: KansoData, exhausted: string[]): string[] {
-  const set = new Set(exhausted);
-  if (blockReason(data)) for (const d of data.focusConfig.blocklist) set.add(d);
-  return [...set];
+  return [...new Set([...exhausted, ...(activeBlocks(data)?.domains ?? [])])];
 }
 
 /**

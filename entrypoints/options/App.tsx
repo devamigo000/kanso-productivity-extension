@@ -11,6 +11,8 @@ import type { KansoData } from '@/lib/types';
 import { StrictChallenge, useLockedUntil } from '@/components/StrictChallenge';
 import { formatWhen } from '@/lib/when';
 import { PauseSettings, ReportSettings, ScheduleSettings } from './blocking';
+import { releaseAccess } from '@/lib/access';
+import { RoutineEditor } from '@/components/Routines';
 import { DOCS_URL } from '@/lib/links';
 import {
   AccountSettings,
@@ -73,6 +75,13 @@ export default function App() {
             <PauseSettings />
             <BudgetSettings />
           </Lockable>
+          <Section
+            id="routines"
+            title="Work routines"
+            description="Open your websites and saved tabs and start a focus session in one click, from the popup, the dashboard or the command palette. Tabs that are already open aren't opened twice."
+          >
+            <RoutineEditor />
+          </Section>
           <NoiseSettings />
           <ReportSettings />
           <FeedSettings />
@@ -174,8 +183,7 @@ function BlocklistSettings() {
       ...d,
       focusConfig: { ...d.focusConfig, blocklist: d.focusConfig.blocklist.filter((x) => x !== domain) },
     }));
-    // The pause page needs the same access.
-    if (!focusConfig.pauseSites.includes(domain)) await browser.permissions.remove({ origins: originsFor(domain) }).catch(() => {});
+    await releaseAccess(domain);
   };
 
   return (
