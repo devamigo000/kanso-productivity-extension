@@ -172,8 +172,8 @@ async function showNotes(tab: Browser.tabs.Tab, data: KansoData) {
   if (text) await browser.action.setBadgeBackgroundColor({ tabId: tab.id, color: '#ca8a04' }).catch(() => {});
 }
 
-/** Longest gap credited between two checkpoints, so a sleeping laptop or a missed tick isn't counted. */
-const MAX_CREDIT_MS = 90_000;
+/** Checkpoints are at most a tick apart. A longer gap means the computer slept, so only one tick of it counts. */
+const MAX_GAP_MS = 90_000;
 /** Seconds without keyboard/mouse input before Chrome reports "idle". Playing audio or video still counts. */
 const IDLE_SECONDS = 120;
 
@@ -183,11 +183,12 @@ interface UsageCursor {
   /** The site for the weekly report, if tracking is on. */
   site: string | null;
   since: number;
-  audible: boolean;
+  /** The user was away from the computer, so the time after this checkpoint doesn't count. */
+  away: boolean;
 }
 
 /** The site the user is looking at right now (active tab of the focused window), if it is one Kanso counts time for. */
-async function currentSite({ focusConfig, settings }: KansoData): Promise<Omit<UsageCursor, 'since'> | null> {
+async function currentSite({ focusConfig, settings }: KansoData): Promise<{ domain: string | null; site: string | null; audible: boolean } | null> {
   const budgets = focusConfig.dailyBudgets;
   if (!Object.keys(budgets).length && !settings.trackSites) return null;
   const win = await browser.windows.getLastFocused().catch(() => null);
@@ -208,6 +209,7 @@ let tracking: Promise<void> = Promise.resolve();
  * Credit time on sites with a daily limit, and on every site while the weekly report tracks them. Called on every tick and whenever the active tab, its URL, window focus
  * or idle state changes: the time since the last checkpoint goes to the site that was showing then.
  * Time counts while the user is active, or while the tab is playing sound (watching a video without touching the mouse).
+ * It never counts while the screen is locked.
  */
 function checkpointUsage(): Promise<void> {
   tracking = tracking.then(doCheckpoint).catch((e) => console.error('Kanso usage tracking failed', e));
@@ -220,14 +222,16 @@ async function doCheckpoint() {
   const now = Date.now();
   const { usageCursor } = (await browser.storage.session.get('usageCursor')) as { usageCursor?: UsageCursor };
   const current = await currentSite(data);
-  const idle = browser.idle ? (await browser.idle.queryState(IDLE_SECONDS)) !== 'active' : false;
+  const state = browser.idle ? await browser.idle.queryState(IDLE_SECONDS) : 'active';
+  const away = state === 'locked' || (state === 'idle' && !current?.audible);
   await browser.storage.session.set({
-    usageCursor: { domain: null, site: null, audible: false, ...current, since: now } satisfies UsageCursor,
+    usageCursor: { domain: current?.domain ?? null, site: current?.site ?? null, away, since: now } satisfies UsageCursor,
   });
 
-  if (!usageCursor) return;
-  if (idle && !usageCursor.audible && !current?.audible) return;
-  const elapsed = Math.min(now - usageCursor.since, MAX_CREDIT_MS);
+  // Go by how the stretch began: coming back to the computer must not count the time away.
+  if (!usageCursor || usageCursor.away) return;
+  const gap = now - usageCursor.since;
+  const elapsed = gap > MAX_GAP_MS ? TICK_SECONDS * 1000 : gap;
   if (elapsed <= 0) return;
 
   const { domain, site } = usageCursor;
@@ -477,6 +481,9 @@ export default defineBackground(() => {
     await syncAll();
     await wakeDue();
   });
+
+  // Turning the extension off and on again fires neither event above, and the browser may have dropped the alarms.
+  void ensureAlarms();
 
   onDataChanged((data) => void syncAll(data));
   onNotesHidden(() => void syncAll());

@@ -41,7 +41,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 - **Daily time limits:** set the minutes per day for a site. Kanso warns you 5 minutes before the limit, then blocks the site until midnight.
 - **Feed hiding:** hide the distracting parts of YouTube, TikTok, Instagram, Facebook, X, LinkedIn and Reddit. You choose what to hide on each site, such as the home feed, Shorts, Reels, Explore, stories or comments. Search and messages stay.
 - **Focus sounds:** white, pink or brown noise during focus sessions, generated on your device.
-- **Weekly report:** focus time, finished sessions and pauses for the last 7 days on the dashboard. Time per site is optional and off by default.
+- **Weekly report:** focus time, finished sessions and pauses for the last 7 days on the dashboard. Time per site is optional and off by default, and counts only the tab in front while you're using the browser.
 
 ### Day plan
 

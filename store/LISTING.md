@@ -59,7 +59,7 @@ PLAN YOUR DAY
 
 DASHBOARD
 • Today's Top 3 priorities, your day plan, your focus timer and pinned workspaces on one calm page
-• Weekly report of your focus time, with optional time per site
+• Weekly report of your focus time, with optional time per site that stops while you're away
 
 PRIVATE BY DESIGN
 • Your tabs, tasks and notes stay on your device. No analytics, no ads

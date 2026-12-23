@@ -31,6 +31,7 @@ export function WeeklyReport() {
   const week = sumDays(history, days);
   const before = sumDays(history, lastDays(7, 7));
   const pauses = week.turnedBack + week.opened;
+  const siteSeconds = Object.values(week.sites).reduce((sum, s) => sum + s, 0);
   const sites = Object.entries(week.sites)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5);
@@ -48,19 +49,25 @@ export function WeeklyReport() {
       <Card className="p-5">
         <h3 className="mb-3 text-sm font-medium">Most time on</h3>
         {sites.length > 0 ? (
-          <ol className="flex flex-col gap-3">
-            {sites.map(([site, seconds]) => (
-              <li key={site} className="text-sm">
-                <div className="flex justify-between gap-3">
-                  <span className="truncate">{site}</span>
-                  <span className="shrink-0 tabular-nums text-muted">{formatMinutes(seconds)}</span>
-                </div>
-                <div className="mt-1 h-1.5 rounded-full bg-surface-2" aria-hidden="true">
-                  <div className="h-full rounded-full bg-accent" style={{ width: `${(seconds / sites[0]![1]) * 100}%` }} />
-                </div>
-              </li>
-            ))}
-          </ol>
+          <>
+            <ol className="flex flex-col gap-3">
+              {sites.map(([site, seconds]) => (
+                <li key={site} className="text-sm">
+                  <div className="flex justify-between gap-3">
+                    <span className="truncate">{site}</span>
+                    <span className="shrink-0 tabular-nums text-muted">{formatMinutes(seconds)}</span>
+                  </div>
+                  <div className="mt-1 h-1.5 rounded-full bg-surface-2" aria-hidden="true">
+                    <div className="h-full rounded-full bg-accent" style={{ width: `${(seconds / sites[0]![1]) * 100}%` }} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 text-xs text-muted">
+              {formatMinutes(siteSeconds)} on all sites in the last 7 days.{' '}
+              {trackSites ? 'Counts only the tab in front, while you are using the browser.' : 'Time per site is off now, so nothing new is added.'}
+            </p>
+          </>
         ) : trackSites ? (
           <p className="text-sm text-muted">Nothing recorded yet. Time shows up here as you browse.</p>
         ) : (
