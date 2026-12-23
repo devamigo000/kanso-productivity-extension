@@ -28,6 +28,12 @@ const CSS = `
 .moved { position: fixed; z-index: 2147483646; width: 280px; max-width: calc(100vw - 32px); }
 .note { width: 100%; padding: 8px 12px 10px; }
 .note.moved { width: 280px; }
+.shade { position: fixed; inset: 0; z-index: 2147483647; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgb(0 0 0 / .5); }
+.shade .note { width: 640px; max-width: 100%; padding: 16px 20px 20px; font-size: 17px; line-height: 1.6; }
+.shade .bar { cursor: default; font-size: 12px; }
+.shade .body { max-height: 65vh; }
+.shade .quote { max-height: 45vh; }
+.open { cursor: pointer; }
 .bar { display: flex; align-items: center; gap: 2px; font-size: 11px; color: var(--muted); cursor: grab; touch-action: none; user-select: none; }
 .bar span { flex: 1; }
 .time { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -83,6 +89,8 @@ export default defineUnlistedScript(() => {
   type HereNote = NotesHere['notes'][number];
   /** The note being edited, or NEW. The cards aren't redrawn until the user is done with it. */
   let editing: string | null = null;
+  /** The note in the larger view. */
+  let large: string | null = null;
   let dragging = false;
   let dark = false;
   let shown: HereNote[] = [];
@@ -277,10 +285,18 @@ export default defineUnlistedScript(() => {
     queueMicrotask(() => area.focus());
   };
 
+  const enlarge = (id: string | null) => {
+    const from = large;
+    large = id;
+    draw();
+    const key = id ? 'close' : `open ${from}`;
+    [...root.querySelectorAll<HTMLElement>('[data-key]')].find((el) => el.dataset.key === key)?.focus();
+  };
+
   const drawNote = (n: HereNote): HTMLElement => {
     const progress = checklistProgress(n.content);
     const count = progress ? `${progress.done}/${progress.total}` : '';
-    if (n.minimized && editing !== n.id) {
+    if (n.minimized && editing !== n.id && large !== n.id) {
       const lines = n.content.split('\n').map((l) => checklistItem(l) ?? { text: l.trim(), done: false });
       const first = lines.find((l) => l.text && !l.done)?.text ?? lines[0]!.text;
       const text = [count, first || n.highlightText].filter(Boolean).join(' · ');
@@ -301,8 +317,23 @@ export default defineUnlistedScript(() => {
       drawEditor(n, note, bar);
       return note;
     }
+    if (large === n.id) {
+      if (n.content) note.append(drawBody(n));
+      const close = button('Close', 'Close the larger view', () => enlarge(null));
+      close.dataset.key = 'close';
+      bar.append(close);
+      return note;
+    }
     movable(note, bar, n.id);
     if (n.content) note.append(drawBody(n));
+    for (const text of note.querySelectorAll<HTMLElement>('.body, .quote')) {
+      text.classList.add('open');
+      text.title = 'Click to open';
+      text.addEventListener('click', (e) => {
+        // Boxes and video times in the text do their own thing, and so does selecting it.
+        if (!(e.target as Element).closest('button, label') && !getSelection()?.toString()) enlarge(n.id);
+      });
+    }
     const remove = button('✕', 'Delete note', () => {
       if (remove.textContent === '✕') {
         remove.textContent = 'Delete?';
@@ -310,12 +341,15 @@ export default defineUnlistedScript(() => {
       } else void act({ type: 'delete-note', id: n.id });
     });
     remove.addEventListener('blur', () => (remove.textContent = '✕'));
+    const open = button('Open', 'Open in a larger view', () => enlarge(n.id));
+    open.dataset.key = `open ${n.id}`;
     const edit = (id: string) => () => {
       editing = id;
       draw();
     };
     bar.append(
       button('+', 'Add another note to this page', edit(NEW)),
+      open,
       button('Edit', 'Edit note', edit(n.id)),
       button('–', 'Minimize note', () => act({ type: 'minimize-note', id: n.id, minimized: true })),
       remove,
@@ -330,7 +364,16 @@ export default defineUnlistedScript(() => {
     for (const n of editing === NEW ? [...shown, { id: NEW, content: '' }] : shown) {
       const card = drawNote(n);
       paint(card, noteColor(n.color));
-      if (n.position) {
+      if (n.id === large && editing !== n.id) {
+        const shade = element('div', 'shade');
+        shade.addEventListener('click', (e) => e.target === shade && enlarge(null));
+        shade.addEventListener('keydown', (e) => e.key === 'Escape' && enlarge(null));
+        shade.setAttribute('role', 'dialog');
+        shade.setAttribute('aria-modal', 'true');
+        shade.setAttribute('aria-label', 'Sticky note');
+        shade.append(card);
+        moved.push(shade);
+      } else if (n.position) {
         place(card, n.position);
         moved.push(card);
       } else stack.append(card);

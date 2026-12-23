@@ -64,7 +64,8 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 
 ### Capture
 
-- **Tasks and notes:** add them from the popup, or save the current page.
+- **Tasks and notes:** add them from the popup, or save the current page. Click one to read it in a larger view.
+- **Back to the text:** the link on a highlight or a task saved from a page opens that page at the saved text. If the text isn't there, the page opens as usual.
 - **Sticky notes:** put a note or checklist on a page, a site, several sites or every website, and take notes on videos with the exact time. See [Sticky notes](#sticky-notes).
 - **Reminders:** set a time on a task or note and get a notification.
 - **Right-click menu:** save selected text as a highlight with a link to its source, turn it into a task, or save a link or page.
@@ -89,6 +90,9 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
   </tr>
   <tr>
     <td colspan="3"><img src="docs/assets/screens/palette.png" alt="Universal search showing saved tabs, a task, a note, a highlight, a snippet and a session"></td>
+  </tr>
+  <tr>
+    <td colspan="3" align="center"><img src="docs/assets/screens/note-view.png" width="50%" alt="A highlight open in the larger view, with a link to the page it came from"></td>
   </tr>
   <tr>
     <td colspan="3"><img src="docs/assets/screens/sticky.png" alt="A reminder and a checklist as sticky notes on a web page"></td>
@@ -170,7 +174,7 @@ Press `Alt+Shift+S` on any page, right-click and choose **Add sticky note to thi
 
 - **Checklists:** press **Checklist** to turn each line into a box you can tick on the page.
 - **Focus notes:** tick **Only during focus sessions** to see a note only while the timer runs.
-- **On the page:** drag a note anywhere, edit, minimize or delete it, or press **+** to add another. Pick one of five colors while you write.
+- **On the page:** click a note to read it in a larger view, drag it anywhere, edit, minimize or delete it, or press **+** to add another. Pick one of five colors while you write.
 - **Highlights:** a highlight shown as a sticky note has **Find on page**, which takes you back to the text.
 - **Hide all:** hide every sticky note from the Capture tab or the command palette before you share your screen.
 

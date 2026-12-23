@@ -32,6 +32,7 @@ import {
 import { useKanso } from '@/lib/store';
 import type { PlanStart, TimeBox } from '@/lib/types';
 import { useNow } from '@/lib/useNow';
+import { ItemDialog, OpenText } from './ItemDialog';
 import { Button, Card, Empty, inputClass } from './ui';
 
 /** Height of one minute on the timeline. */
@@ -262,6 +263,8 @@ function BrainDump({ day, onPlan }: { day: PlanDay; onPlan: (item: Dragged) => v
   const data = useKanso();
   const { update } = data;
   const [text, setText] = useState('');
+  /** The task in the larger view. */
+  const [opened, setOpened] = useState<string | null>(null);
   const topThree = todaysTopThree(data);
   const planned = { today: todaysBoxes(data), tomorrow: boxesOn(data, 'tomorrow') };
   const free = topThree.findIndex((i) => !i.text);
@@ -304,11 +307,11 @@ function BrainDump({ day, onPlan }: { day: PlanDay; onPlan: (item: Dragged) => v
                   className="mt-0.5 accent-[var(--k-accent)]"
                   aria-label={`Mark "${t.text}" done`}
                 />
-                <span className="min-w-0 flex-1 break-words">
+                <OpenText label={`Task: ${t.text.slice(0, 80)}`} onOpen={() => setOpened(t.id)} className="min-w-0 flex-1 break-words">
                   {t.text}
                   {today && <span className="block text-xs text-muted">Planned at {formatMinute(today.start)}</span>}
                   {tomorrow && <span className="block text-xs text-muted">Planned tomorrow at {formatMinute(tomorrow.start)}</span>}
-                </span>
+                </OpenText>
                 {!inTopThree && free >= 0 && (
                   <Button
                     size="sm"
@@ -329,6 +332,7 @@ function BrainDump({ day, onPlan }: { day: PlanDay; onPlan: (item: Dragged) => v
           })}
         </ul>
       )}
+      {opened && <ItemDialog key={opened} id={opened} onClose={() => setOpened(null)} />}
     </Card>
   );
 }

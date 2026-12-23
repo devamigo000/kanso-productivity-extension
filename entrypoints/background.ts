@@ -21,6 +21,7 @@ import { syncFeedScript, syncSnippetScript } from '@/lib/feeds';
 import { readClipboard, syncNoise } from '@/lib/noise';
 import { pullSync, pushSync } from '@/lib/sync';
 import { NOTES_CHANGED, type Message, type MessageResult, type NotesHere, type PaletteAction, type PaletteData } from '@/lib/messages';
+import { linkToText } from '@/lib/textLink';
 import type { KansoData, Note } from '@/lib/types';
 
 const END_ALARM = 'focus-end';
@@ -437,7 +438,7 @@ async function openNote(id: string) {
   if (!canPin(note.sourceUrl)) return openCapture(id);
   const page: Note = { ...note, pin: 'page' };
   const open = (await browser.tabs.query({})).find((t) => !t.incognito && notesFor([page], t.url).length > 0);
-  const tab = open?.id !== undefined ? await browser.tabs.update(open.id, { active: true }) : await browser.tabs.create({ url: note.sourceUrl });
+  const tab = open?.id !== undefined ? await browser.tabs.update(open.id, { active: true }) : await browser.tabs.create({ url: linkToText(note.sourceUrl, note.highlightText || note.content) });
   if (tab) await browser.windows.update(tab.windowId, { focused: true });
 }
 
@@ -571,12 +572,12 @@ async function openDashboard(windowId?: number, section: '' | '#plan' = '') {
   await browser.tabs.create({ url: browser.runtime.getURL(`/dashboard.html${section}`), windowId });
 }
 
-/** Kanso's Capture tab in a small window, scrolled to one task or note. */
+/** Kanso's Capture tab in a small window, with one task or note open. */
 async function openCapture(itemId: string) {
   await browser.windows.create({
     url: browser.runtime.getURL(`/sidepanel.html#capture/${itemId}`),
     type: 'popup',
-    width: 420,
+    width: 520,
     height: 640,
     focused: true,
   });

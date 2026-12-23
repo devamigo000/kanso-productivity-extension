@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useKanso } from '@/lib/store';
 import { addNote, addTask, deleteTask, setReminder, toggleTask } from '@/lib/data';
-import { hostOf } from '@/lib/domains';
 import { formatWhen } from '@/lib/when';
 import { canPin, loadNotesHidden, notesFor, onNotesHidden, setNotesHidden } from '@/lib/notes';
+import { ItemDialog, OpenText, SourceLink } from './ItemDialog';
 import { NoteCard } from './NoteList';
 import { StickyForm } from './StickyForm';
 import { WhenPicker } from './WhenPicker';
@@ -29,11 +29,13 @@ function useCurrentPage(): Browser.tabs.Tab | undefined {
   return tab;
 }
 
-/** `focusId`: a task or note to scroll to and mark, when Kanso was opened to show it. */
+/** `focusId`: a task or note to open and mark, when Kanso was opened to show it. */
 export function CapturePanel({ focusId }: { focusId?: string }) {
   const { tasks, notes, update } = useKanso();
   const [kind, setKind] = useState<Kind>('task');
   const [text, setText] = useState('');
+  /** The task or note in the larger view. */
+  const [opened, setOpened] = useState(focusId ?? null);
   const page = useCurrentPage();
   const pageUrl = !page?.incognito && canPin(page?.url) ? page.url : null;
   const here = pageUrl ? notesFor(notes, pageUrl) : [];
@@ -150,7 +152,7 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
           <ul className="flex flex-col gap-2">
             {here.map((n) => (
               <li key={n.id} id={`item-${n.id}`}>
-                <NoteCard note={n} />
+                <NoteCard note={n} onOpen={() => setOpened(n.id)} />
               </li>
             ))}
           </ul>
@@ -171,15 +173,13 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
                 className="mt-0.5 accent-[var(--k-accent)]"
                 aria-label={`Mark "${t.text}" ${t.completed ? 'not done' : 'done'}`}
               />
-              <span className={`min-w-0 flex-1 break-words text-sm ${t.completed ? 'text-muted line-through' : ''}`}>
-                {t.text}
-                {t.sourceUrl && (
-                  <a href={t.sourceUrl} target="_blank" rel="noreferrer" className="ml-1 text-xs text-accent hover:underline">
-                    {hostOf(t.sourceUrl)}
-                  </a>
-                )}
-                {t.remindAt && <span className="block text-xs text-muted">Reminder: {formatWhen(t.remindAt)}</span>}
-              </span>
+              <OpenText label={`Task: ${t.text.slice(0, 80)}`} onOpen={() => setOpened(t.id)} className="min-w-0 flex-1 text-sm">
+                <p className={`line-clamp-3 break-words ${t.completed ? 'text-muted line-through' : ''}`}>
+                  {t.text}
+                  {t.sourceUrl && <SourceLink url={t.sourceUrl} text={t.text} />}
+                </p>
+                {t.remindAt && <p className="text-xs text-muted">Reminder: {formatWhen(t.remindAt)}</p>}
+              </OpenText>
               {!t.completed && (
                 <button
                   type="button"
@@ -214,11 +214,13 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
         <ul className="flex flex-col gap-2">
           {others.map((n) => (
             <li key={n.id} id={`item-${n.id}`} className={`rounded-lg ${marked(n.id)}`}>
-              <NoteCard note={n} />
+              <NoteCard note={n} onOpen={() => setOpened(n.id)} />
             </li>
           ))}
         </ul>
       )}
+
+      {opened && <ItemDialog key={opened} id={opened} onClose={() => setOpened(null)} />}
     </div>
   );
 }

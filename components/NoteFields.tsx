@@ -117,12 +117,18 @@ export function ChecklistButton({ text, onChange }: { text: string; onChange: (t
   );
 }
 
+/** Lines of a note shown in a list. The larger view has the rest. */
+const PREVIEW_LINES = 6;
+
 /** A note's text, with boxes to tick for its checklist items. */
-export function NoteText({ content, onChange }: { content: string; onChange: (content: string) => void }) {
-  if (!content.split('\n').some(checklistItem)) return <p className="whitespace-pre-wrap break-words text-sm">{content}</p>;
+export function NoteText({ content, onChange, large = false }: { content: string; onChange: (content: string) => void; large?: boolean }) {
+  const size = large ? 'text-base leading-relaxed' : 'text-sm';
+  const lines = content.split('\n');
+  if (!lines.some(checklistItem)) return <p className={`whitespace-pre-wrap break-words ${size} ${large ? '' : 'line-clamp-6'}`}>{content}</p>;
+  const shown = large ? lines : lines.slice(0, PREVIEW_LINES);
   return (
-    <div className="text-sm">
-      {content.split('\n').map((line, i) => {
+    <div className={size}>
+      {shown.map((line, i) => {
         const item = checklistItem(line);
         return item ? (
           <label key={i} className="flex items-start gap-1.5">
@@ -140,6 +146,7 @@ export function NoteText({ content, onChange }: { content: string; onChange: (co
           </p>
         );
       })}
+      {shown.length < lines.length && <p className="text-xs text-muted">{lines.length - shown.length} more</p>}
     </div>
   );
 }

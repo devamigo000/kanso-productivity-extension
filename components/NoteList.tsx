@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react';
 import { releaseNoteAccess } from '@/lib/access';
 import { deleteNote, updateNote } from '@/lib/data';
-import { hostOf } from '@/lib/domains';
 import { canPin, hasNoteAccess, requestNoteAccess } from '@/lib/notes';
 import { useKanso } from '@/lib/store';
 import type { Note } from '@/lib/types';
 import { formatWhen } from '@/lib/when';
+import { OpenText, SourceLink } from './ItemDialog';
 import { ChecklistButton, ColorField, NoteText, WhereField, type Where } from './NoteFields';
 import { WhenPicker } from './WhenPicker';
 import { Button, Card, inputClass } from './ui';
 
 const linkButton = 'rounded px-1 text-xs text-muted hover:text-fg';
 
-export function NoteCard({ note: n, className = '' }: { note: Note; className?: string }) {
+/** A note with its controls. `large` is for the larger view, and `onOpen` opens that from a list. */
+export function NoteCard({ note: n, large = false, onOpen }: { note: Note; large?: boolean; onOpen?: () => void }) {
   const update = useKanso((s) => s.update);
   const [draft, setDraft] = useState<string | null>(null);
   const [reminding, setReminding] = useState(false);
@@ -47,13 +48,32 @@ export function NoteCard({ note: n, className = '' }: { note: Note; className?: 
     await releaseNoteAccess(n);
   };
 
+  const quote = n.highlightText && (
+    <blockquote className={`mb-1 break-words border-l-2 border-accent pl-2 italic ${large ? 'whitespace-pre-wrap text-base leading-relaxed' : 'line-clamp-6 text-sm'}`}>
+      {n.highlightText}
+    </blockquote>
+  );
+  const text = draft === null && n.content && <NoteText content={n.content} onChange={(content) => change({ content })} large={large} />;
+
+  const Frame = large ? 'div' : Card;
+
   return (
-    <Card className={`group ${className}`}>
-      {n.highlightText && <blockquote className="mb-1 break-words border-l-2 border-accent pl-2 text-sm italic">{n.highlightText}</blockquote>}
-      {draft !== null ? (
+    <Frame>
+      {onOpen && (quote || text) ? (
+        <OpenText label={`Note: ${(n.highlightText || n.content).slice(0, 80)}`} onOpen={onOpen}>
+          {quote}
+          {text}
+        </OpenText>
+      ) : (
+        <>
+          {quote}
+          {text}
+        </>
+      )}
+      {draft !== null && (
         <div className="flex flex-col gap-1.5">
           <textarea
-            className={`${inputClass} min-h-20 resize-y`}
+            className={`${inputClass} resize-y ${large ? 'min-h-60 text-base' : 'min-h-20'}`}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && (e.ctrlKey || e.metaKey) && saveText()}
@@ -70,17 +90,16 @@ export function NoteCard({ note: n, className = '' }: { note: Note; className?: 
             <ChecklistButton text={draft} onChange={setDraft} />
           </div>
         </div>
-      ) : (
-        n.content && <NoteText content={n.content} onChange={(content) => change({ content })} />
+      )}
+      {n.sourceUrl && large && (
+        <div className="mt-3">
+          <SourceLink url={n.sourceUrl} text={n.highlightText || n.content} full />
+        </div>
       )}
       {n.remindAt && <p className="mt-1 text-xs text-muted">Reminder: {formatWhen(n.remindAt)}</p>}
       <div className="mt-1 flex items-center gap-1 text-xs text-muted">
         <span className="shrink-0">{new Date(n.createdAt).toLocaleDateString()}</span>
-        {n.sourceUrl && (
-          <a href={n.sourceUrl} target="_blank" rel="noreferrer" className="min-w-0 truncate px-1 text-accent hover:underline">
-            {hostOf(n.sourceUrl) || n.sourceUrl}
-          </a>
-        )}
+        {n.sourceUrl && !large && <SourceLink url={n.sourceUrl} text={n.highlightText || n.content} />}
         <span className="ml-auto flex shrink-0">
           {draft === null && (
             <button type="button" className={linkButton} onClick={() => setDraft(n.content)}>
@@ -133,6 +152,6 @@ export function NoteCard({ note: n, className = '' }: { note: Note; className?: 
           </div>
         )}
       </div>
-    </Card>
+    </Frame>
   );
 }

@@ -46,7 +46,8 @@ UNIVERSAL SEARCH
 
 CAPTURE IN TWO CLICKS
 • Right-click selected text to save it as a highlight with its source link
-• Add tasks and notes from the popup, or save the current page
+• Click a highlight's link to go back to the page, right at the saved text
+• Add tasks and notes from the popup, save the current page, and click any of them for a larger view
 • Sticky notes: put a note on a page, a section, several sites or every website, with checklists, colors, reminders and links to moments in a video
 • Set a reminder on any task or note
 • Text snippets: type /sig or /standup in any text box to expand templates with {{date}}, {{time}} and {{clipboard}}
