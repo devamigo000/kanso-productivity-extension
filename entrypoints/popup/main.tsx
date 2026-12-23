@@ -9,7 +9,7 @@ initStore();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <SignInGate className="h-[520px] w-[380px]">
+    <SignInGate className="h-[600px] w-[520px]">
       <App />
     </SignInGate>
   </React.StrictMode>,
