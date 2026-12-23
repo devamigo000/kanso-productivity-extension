@@ -32,6 +32,7 @@ export function withDefaults(raw: Partial<KansoData> | undefined): KansoData {
     },
     focusState: { ...DEFAULT_DATA.focusState, ...raw.focusState },
     settings: { ...DEFAULT_DATA.settings, ...raw.settings },
+    shutdown: { ...DEFAULT_DATA.shutdown, ...raw.shutdown },
     version: 1,
   };
 }

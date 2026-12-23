@@ -11,6 +11,7 @@ import { FocusControls } from '@/components/FocusControls';
 import { RoutineButtons } from '@/components/Routines';
 import { ScheduleStatus } from '@/components/ScheduleStatus';
 import { SearchButton } from '@/components/SearchButton';
+import { ShutdownCard } from '@/components/Shutdown';
 import { SignInGate } from '@/components/SignInGate';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { TopThree } from '@/components/TopThree';
@@ -115,6 +116,7 @@ function Dashboard() {
             <FocusCard />
           </div>
           <DayPlan />
+          <ShutdownCard />
           <section>
             <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Work routines</h2>
             <RoutineButtons />

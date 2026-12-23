@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useKanso } from '@/lib/store';
-import { addNote, addTask, deleteTask, setReminder, toggleTask } from '@/lib/data';
+import { addNote, addTask, byImportance, deleteTask, setReminder, toggleTask } from '@/lib/data';
 import { formatWhen } from '@/lib/when';
 import { canPin, loadNotesHidden, notesFor, onNotesHidden, setNotesHidden } from '@/lib/notes';
 import { ItemDialog, OpenText, SourceLink } from './ItemDialog';
 import { NoteCard } from './NoteList';
 import { StickyForm } from './StickyForm';
+import { ImportantButton, TaskInfo } from './TaskMarks';
 import { WhenPicker } from './WhenPicker';
 import { Button, Card, Empty, SectionTitle, inputClass } from './ui';
 
@@ -72,7 +73,7 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
     setTimeout(() => setSaved(''), 1500);
   };
 
-  const openTasks = tasks.filter((t) => !t.completed);
+  const openTasks = byImportance(tasks.filter((t) => !t.completed));
   const doneTasks = tasks.filter((t) => t.completed);
 
   return (
@@ -178,6 +179,7 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
                   {t.text}
                   {t.sourceUrl && <SourceLink url={t.sourceUrl} text={t.text} />}
                 </p>
+                <TaskInfo task={t} />
                 {t.remindAt && <p className="text-xs text-muted">Reminder: {formatWhen(t.remindAt)}</p>}
               </OpenText>
               {!t.completed && (
@@ -190,6 +192,7 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
                   {t.remindAt ? 'Cancel reminder' : 'Remind me'}
                 </button>
               )}
+              {!t.completed && <ImportantButton task={t} />}
               <DeleteButton label="Delete task" onClick={() => update((d) => deleteTask(d, t.id))} />
               {reminding === t.id && (
                 <div className="basis-full pl-6">

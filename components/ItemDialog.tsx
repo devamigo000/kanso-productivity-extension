@@ -1,13 +1,16 @@
 /** A larger view of one task or note, over the page it was opened from. */
-import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
-import { toggleTask } from '@/lib/data';
+import { useEffect, type MouseEvent, type ReactNode } from 'react';
+import { setReminder, toggleTask, updateTask, type TaskDetails } from '@/lib/data';
 import { hostOf } from '@/lib/domains';
+import { startFocus } from '@/lib/focus';
 import { useKanso } from '@/lib/store';
 import { linkToText } from '@/lib/textLink';
 import type { Task } from '@/lib/types';
 import { formatWhen } from '@/lib/when';
+import { Dialog } from './Dialog';
 import { NoteCard } from './NoteList';
-import { Button } from './ui';
+import { WhenPicker } from './WhenPicker';
+import { Button, inputClass } from './ui';
 
 /** Text that opens the larger view. Its links and boxes keep working, and so does selecting part of it. */
 export function OpenText({ label, onOpen, className = '', children }: { label: string; onOpen: () => void; className?: string; children: ReactNode }) {
@@ -51,48 +54,24 @@ export function SourceLink({ url, text, full = false }: { url: string; text?: st
 
 /** Shows the task or note with this id, and closes when it is deleted. */
 export function ItemDialog({ id, onClose }: { id: string; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
   const task = useKanso((s) => s.tasks.find((t) => t.id === id));
   const note = useKanso((s) => s.notes.find((n) => n.id === id));
   const gone = !task && !note;
   useEffect(() => {
     if (gone) onClose();
-    else if (!ref.current?.open) ref.current?.showModal();
   }, [gone]);
   if (gone) return null;
   const kind = task ? 'Task' : note!.highlightText ? 'Highlight' : note!.pin ? 'Sticky note' : 'Note';
-
   return (
-    <dialog
-      ref={ref}
-      aria-label={kind}
-      onClose={onClose}
-      // A click on the dialog itself, not on what is in it, is a click beside it.
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-      onKeyDown={(e) => {
-        if (e.key !== 'Escape') return;
-        // Otherwise the browser closes Kanso's whole popup.
-        e.preventDefault();
-        e.stopPropagation();
-        onClose();
-      }}
-      className="m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-xl border border-border bg-surface p-0 text-fg shadow-xl backdrop:bg-black/50"
-    >
-      <div className="flex flex-col gap-3 p-5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">{kind}</h2>
-          <Button size="sm" variant="ghost" onClick={onClose} autoFocus>
-            Close
-          </Button>
-        </div>
-        {task ? <TaskView task={task} /> : <NoteCard note={note!} large />}
-      </div>
-    </dialog>
+    <Dialog title={kind} onClose={onClose}>
+      {task ? <TaskView task={task} /> : <NoteCard note={note!} large />}
+    </Dialog>
   );
 }
 
 function TaskView({ task: t }: { task: Task }) {
-  const update = useKanso((s) => s.update);
+  const { focusState, update } = useKanso();
+  const change = (patch: TaskDetails) => void update((d) => updateTask(d, t.id, patch));
   return (
     <>
       <label className="flex items-start gap-3">
@@ -100,10 +79,53 @@ function TaskView({ task: t }: { task: Task }) {
         <span className={`min-w-0 whitespace-pre-wrap break-words text-lg leading-relaxed ${t.completed ? 'text-muted line-through' : ''}`}>{t.text}</span>
       </label>
       {t.sourceUrl && <SourceLink url={t.sourceUrl} text={t.text} full />}
+      {!t.completed && (
+        <>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={!!t.important} onChange={() => change({ important: !t.important || undefined })} className="accent-[var(--k-accent)]" />
+              Important
+            </label>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={!!t.urgent} onChange={() => change({ urgent: !t.urgent || undefined })} className="accent-[var(--k-accent)]" />
+              Urgent
+            </label>
+          </div>
+          <Detail label="Why does it matter?" placeholder="Such as: it wins us the client" value={t.why} onChange={(why) => change({ why })} />
+          <Detail label="What is a small first step?" placeholder="Such as: open the report and write the title" value={t.firstStep} onChange={(firstStep) => change({ firstStep })} />
+          <div className="flex flex-col gap-1.5 text-sm">
+            <span className="text-muted">When will you {t.firstStep ? 'take that step' : 'start'}?</span>
+            {t.remindAt ? (
+              <p className="flex items-center gap-2">
+                {formatWhen(t.remindAt)}
+                <Button size="sm" variant="ghost" onClick={() => update((d) => setReminder(d, t.id, undefined))}>
+                  Cancel reminder
+                </Button>
+              </p>
+            ) : (
+              <WhenPicker label="Remind me…" onPick={(time) => void update((d) => setReminder(d, t.id, time))} />
+            )}
+          </div>
+          {!focusState.isActive && (
+            <Button variant="primary" className="self-start" onClick={() => update((d) => startFocus(d, 'work', { text: t.text, taskId: t.id }))}>
+              Start focus now
+            </Button>
+          )}
+        </>
+      )}
       <p className="text-xs text-muted">
         Added {new Date(t.createdAt).toLocaleDateString()}
-        {t.remindAt && ` · Reminder: ${formatWhen(t.remindAt)}`}
+        {(t.spent ?? 0) >= 1 && ` · ${Math.round(t.spent!)} min of focus${t.planned ? `, planned ${t.planned} min` : ''}`}
       </p>
     </>
+  );
+}
+
+function Detail({ label, placeholder, value, onChange }: { label: string; placeholder: string; value?: string; onChange: (value?: string) => void }) {
+  return (
+    <label className="flex flex-col gap-1.5 text-sm">
+      <span className="text-muted">{label}</span>
+      <input className={inputClass} placeholder={placeholder} defaultValue={value} maxLength={200} onChange={(e) => onChange(e.target.value.trim() || undefined)} />
+    </label>
   );
 }

@@ -67,6 +67,10 @@ export default defineConfig({
           suggested_key: { default: 'Alt+Shift+S' },
           description: 'Write a sticky note',
         },
+        'write-distraction': {
+          suggested_key: { default: 'Alt+Shift+D' },
+          description: 'Write down a distraction and keep it for your break',
+        },
       },
       web_accessible_resources: [{ resources: ['blocked.html', 'pause.html'], matches: ['<all_urls>'] }],
       ...(firefox && {

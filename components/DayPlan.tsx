@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type DragEvent, type FormEvent } from 'react';
-import { addTask, toggleTask } from '@/lib/data';
+import { addTask, byImportance, toggleTask } from '@/lib/data';
 import {
   boxEnd,
   boxesOn,
@@ -30,9 +30,11 @@ import {
   type PlanDay,
 } from '@/lib/plan';
 import { useKanso } from '@/lib/store';
+import { lengthHint } from '@/lib/timing';
 import type { PlanStart, TimeBox } from '@/lib/types';
 import { useNow } from '@/lib/useNow';
 import { ItemDialog, OpenText } from './ItemDialog';
+import { ImportantButton, TaskInfo } from './TaskMarks';
 import { Button, Card, Empty, inputClass } from './ui';
 
 /** Height of one minute on the timeline. */
@@ -258,6 +260,9 @@ function DayThemes() {
   );
 }
 
+/** A task open for this long may need an easier start. */
+const STUCK_MS = 3 * 24 * 60 * 60_000;
+
 /** Every open task, with ways to make it a priority or give it a time. */
 function BrainDump({ day, onPlan }: { day: PlanDay; onPlan: (item: Dragged) => void }) {
   const data = useKanso();
@@ -268,7 +273,9 @@ function BrainDump({ day, onPlan }: { day: PlanDay; onPlan: (item: Dragged) => v
   const topThree = todaysTopThree(data);
   const planned = { today: todaysBoxes(data), tomorrow: boxesOn(data, 'tomorrow') };
   const free = topThree.findIndex((i) => !i.text);
-  const open = data.tasks.filter((t) => !t.completed);
+  const open = byImportance(data.tasks.filter((t) => !t.completed));
+  // One nudge at a time, for a task that has been waiting for days.
+  const stuck = open.find((t) => !t.firstStep && Date.now() - t.createdAt > STUCK_MS);
 
   const add = (e: FormEvent) => {
     e.preventDefault();
@@ -309,9 +316,16 @@ function BrainDump({ day, onPlan }: { day: PlanDay; onPlan: (item: Dragged) => v
                 />
                 <OpenText label={`Task: ${t.text.slice(0, 80)}`} onOpen={() => setOpened(t.id)} className="min-w-0 flex-1 break-words">
                   {t.text}
+                  <TaskInfo task={t} />
                   {today && <span className="block text-xs text-muted">Planned at {formatMinute(today.start)}</span>}
                   {tomorrow && <span className="block text-xs text-muted">Planned tomorrow at {formatMinute(tomorrow.start)}</span>}
+                  {t === stuck && (
+                    <button type="button" onClick={() => setOpened(t.id)} className="block text-left text-xs font-medium text-accent hover:underline">
+                      Hard to start? Add a small first step
+                    </button>
+                  )}
                 </OpenText>
+                <ImportantButton task={t} />
                 {!inTopThree && free >= 0 && (
                   <Button
                     size="sm"
@@ -338,16 +352,18 @@ function BrainDump({ day, onPlan }: { day: PlanDay; onPlan: (item: Dragged) => v
 }
 
 function BoxForm({ day, draft, boxes, onClose }: { day: PlanDay; draft: Draft; boxes: TimeBox[]; onClose: () => void }) {
-  const { tasks, topThree, update } = useKanso();
+  const { tasks, topThree, nextTopThree, timings, update } = useKanso();
   const [text, setText] = useState(draft.text);
   const [start, setStart] = useState(draft.start);
   const [minutes, setMinutes] = useState(draft.minutes);
+  const [hinted, setHinted] = useState(false);
   const listId = useId();
   const form = useRef<HTMLFormElement>(null);
   const suggestions = new Set([
-    ...todaysTopThree({ topThree }).filter((i) => i.text && !i.done).map((i) => i.text),
+    ...todaysTopThree({ topThree, nextTopThree }).filter((i) => i.text && !i.done).map((i) => i.text),
     ...tasks.filter((t) => !t.completed).map((t) => t.text),
   ]);
+  const hint = hinted ? null : lengthHint({ timings }, text, minutes);
   const taken = conflict(boxes, start, minutes, draft.id);
   const problem = taken
     ? `"${taken.text}" is planned from ${formatMinute(taken.start)} to ${formatMinute(boxEnd(taken))}.`
@@ -399,7 +415,7 @@ function BoxForm({ day, draft, boxes, onClose }: { day: PlanDay; draft: Draft; b
         <label className="flex flex-1 flex-col gap-1 text-xs text-muted">
           Length
           <select className={inputClass} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
-            {[...new Set([...LENGTHS, draft.minutes])]
+            {[...new Set([...LENGTHS, draft.minutes, minutes])]
               .sort((a, b) => a - b)
               .map((m) => (
                 <option key={m} value={m}>
@@ -409,6 +425,20 @@ function BoxForm({ day, draft, boxes, onClose }: { day: PlanDay; draft: Draft; b
           </select>
         </label>
       </div>
+      {hint && hint.minutes !== minutes && (
+        <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
+          {hint.took ? `Similar work took you about ${lengthLabel(hint.took)}.` : `Your blocks usually take ${hint.factor} times as long as planned.`}
+          <Button
+            size="sm"
+            onClick={() => {
+              setMinutes(hint.minutes);
+              setHinted(true);
+            }}
+          >
+            Use {lengthLabel(hint.minutes)}
+          </Button>
+        </p>
+      )}
       {problem && (
         <p role="alert" className="text-xs text-red-600 dark:text-red-400">
           {problem}
@@ -536,6 +566,7 @@ function Timeline({
                   {!short && (
                     <span className="block text-xs text-muted">
                       {formatMinute(b.start)} to {formatMinute(boxEnd(b))}
+                      {(b.spent ?? 0) >= 1 && ` · ${lengthLabel(Math.round(b.spent!))} of focus`}
                     </span>
                   )}
                 </button>

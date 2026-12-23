@@ -2,6 +2,7 @@
 import { toggleTask } from './data';
 import { isBlocking, startFocus, todayKey } from './focus';
 import { newId } from './id';
+import { countFocus, logTiming } from './timing';
 import type { KansoData, Task, TimeBox, TopThree } from './types';
 
 /** The smallest step a block can start or end on. */
@@ -109,7 +110,9 @@ export function saveBox(
   const boxes = boxesOn(data, day);
   const old = boxes.find((b) => b.id === fields.id);
   const [linked, taskId] = linkTask(data, text, fields.taskId);
-  const box: TimeBox = { id: old?.id ?? newId(), text, taskId, start, minutes, done: old?.done ?? false };
+  // Time already spent stays with the block unless it is now about something else.
+  const spent = old?.text === text ? old.spent : undefined;
+  const box: TimeBox = { id: old?.id ?? newId(), text, taskId, start, minutes, done: old?.done ?? false, spent };
   const timing = old?.start === start ? { announced: old.announced, remindAt: old.remindAt, started: old.started } : { announced: announcedAt(start, day) };
   return withBoxes(linked, [...boxes.filter((b) => b !== old), { ...box, ...timing }], day);
 }
@@ -146,7 +149,10 @@ export function toggleBox(data: KansoData, id: string): KansoData {
   const box = todaysBoxes(data).find((b) => b.id === id);
   if (!box) return data;
   if (data.tasks.some((t) => t.id === box.taskId && t.completed === box.done)) return toggleTask(data, box.taskId!);
-  return changeBox(data, id, { done: !box.done });
+  const { goal } = data.focusState;
+  if (!box.done && (goal?.boxId === id || goal?.text === box.text)) data = countFocus(data);
+  const { text, minutes, spent } = todaysBoxes(data).find((b) => b.id === id)!;
+  return changeBox(logTiming(data, { id, text, planned: minutes, spent }, !box.done), id, { done: !box.done });
 }
 
 export function markAnnounced(data: KansoData, id: string): KansoData {
@@ -170,11 +176,16 @@ export function moveMissed(data: KansoData, minute = minuteOfDay()): KansoData {
   return withBoxes(data, boxes);
 }
 
-/** Move missed blocks to tomorrow, at the same time where it is free. Ones that don't fit stay where they are. */
+/** Move missed blocks to tomorrow. */
 export function moveMissedToTomorrow(data: KansoData, minute = minuteOfDay()): KansoData {
+  return moveToTomorrow(data, missedBoxes(todaysBoxes(data), minute).map((b) => b.id));
+}
+
+/** Move blocks to tomorrow, at the same time where it is free. Ones that don't fit stay where they are. */
+export function moveToTomorrow(data: KansoData, ids: string[]): KansoData {
   let today = todaysBoxes(data);
   let tomorrow = boxesOn(data, 'tomorrow');
-  for (const box of missedBoxes(today, minute)) {
+  for (const box of today.filter((b) => ids.includes(b.id))) {
     const start = firstFree(tomorrow, box.start, box.minutes) ?? firstFree(tomorrow, FIRST_HOUR * 60, box.minutes);
     if (start === null) continue;
     today = today.filter((b) => b !== box);
@@ -210,17 +221,31 @@ export function startBox(data: KansoData, id: string, minute = minuteOfDay()): K
   // A break gives way, but not other focused work.
   if (!box || isBlocking(data.focusState)) return data;
   const left = box.start <= minute ? boxEnd(box) - minute : 0;
-  return startFocus(changeBox(data, id, { announced: true, started: true }), 'work', { text: box.text, taskId: box.taskId }, left >= 5 ? left : box.minutes);
+  return startFocus(changeBox(data, id, { announced: true, started: true }), 'work', { text: box.text, taskId: box.taskId, boxId: box.id }, left >= 5 ? left : box.minutes);
 }
 
-/** Today's three priorities; yesterday's unfinished ones are carried over. */
-export function todaysTopThree({ topThree }: Pick<KansoData, 'topThree'>): TopThree['items'] {
-  const base = topThree.date === todayKey() ? topThree.items : topThree.items.filter((i) => !i.done && i.text);
-  return [0, 1, 2].map((i) => base[i] ?? { text: '', done: false });
+type Priorities = Pick<KansoData, 'topThree' | 'nextTopThree'>;
+
+/** The stored priorities for today, or the last ones before it. Ones picked the evening before take over when their day comes. */
+function latestTopThree({ topThree, nextTopThree }: Priorities): TopThree {
+  return nextTopThree.date && nextTopThree.date <= todayKey() && nextTopThree.date > topThree.date ? nextTopThree : topThree;
+}
+
+const three = (items: TopThree['items']) => [0, 1, 2].map((i) => items[i] ?? { text: '', done: false });
+
+/** Today's three priorities; earlier unfinished ones are carried over. */
+export function todaysTopThree(data: Priorities): TopThree['items'] {
+  const { date, items } = latestTopThree(data);
+  return three(date === todayKey() ? items : items.filter((i) => !i.done && i.text));
 }
 
 export function setPriority(data: KansoData, index: number, item: TopThree['items'][number]): KansoData {
   return { ...data, topThree: { date: todayKey(), items: todaysTopThree(data).map((it, i) => (i === index ? item : it)) } };
+}
+
+/** The priorities already picked for tomorrow. */
+export function tomorrowsTopThree({ nextTopThree }: Pick<KansoData, 'nextTopThree'>): TopThree['items'] {
+  return three(nextTopThree.date === todayKey(dateOf('tomorrow')) ? nextTopThree.items : []);
 }
 
 /** Tick a priority, along with its task if it has one. */

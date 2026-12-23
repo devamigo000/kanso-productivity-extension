@@ -1,8 +1,9 @@
-/** A small window with one form, opened from the right-click menu or the palette: #snooze/<tab ids> or #note/<tab id>. */
+/** A small window with one form, opened from the right-click menu or the palette: #snooze/<tab ids>, #note/<tab id> or #thought. */
 import { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { SignInGate } from '@/components/SignInGate';
 import { StickyForm } from '@/components/StickyForm';
+import { ThoughtForm } from '@/components/Thoughts';
 import { WhenPicker } from '@/components/WhenPicker';
 import { send } from '@/lib/messages';
 import { canPin } from '@/lib/notes';
@@ -68,6 +69,15 @@ function App() {
   }, []);
   if (!ready || !tabs) return null;
   const [first] = tabs;
+  if (form === 'thought') {
+    return (
+      <main className="flex min-h-screen flex-col gap-3 bg-bg p-4">
+        <h1 className="text-base font-semibold">Keep it for your break</h1>
+        <ThoughtForm autoFocus onSaved={() => window.close()} />
+        <p className="text-xs text-muted">Press Enter to save and go back to work.</p>
+      </main>
+    );
+  }
   return (
     <main className="flex min-h-screen flex-col gap-3 bg-bg p-4">
       {!first ? <p className="text-sm text-muted">That tab is already closed.</p> : form === 'note' ? <Sticky tab={first} /> : <Snooze tabs={tabs} />}

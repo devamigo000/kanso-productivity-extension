@@ -41,6 +41,20 @@ export interface Task {
   /** When to show a reminder (ms). Cleared once it has been shown. */
   remindAt?: number;
   createdAt: number;
+  /** Set while the task is done. */
+  completedAt?: number;
+  /** It matters in the long run, whatever its deadline. */
+  important?: boolean;
+  /** It can't wait. */
+  urgent?: boolean;
+  /** Why it matters, shown where the user picks what to work on. */
+  why?: string;
+  /** A small first step, to make starting easy. */
+  firstStep?: string;
+  /** Minutes the day plan set aside for it when the work began. */
+  planned?: number;
+  /** Minutes of focus sessions spent on it. */
+  spent?: number;
 }
 
 export interface Note {
@@ -154,6 +168,8 @@ export interface TimeBox {
   remindAt?: number;
   /** The focus timer was started for it. */
   started?: boolean;
+  /** Minutes of focus sessions spent on it. */
+  spent?: number;
 }
 
 /** What Kanso does when a block of the day plan starts. */
@@ -171,6 +187,39 @@ export interface Goal {
   text: string;
   /** Set when the goal is one of the user's tasks. */
   taskId?: string;
+  /** Set when the session was started from a block of the day plan. */
+  boxId?: string;
+}
+
+/** What pulled the user away from their work. */
+export type Distraction = 'idea' | 'message' | 'person' | 'mood';
+
+/** Something the user wrote down during a focus session, to look at in the break. */
+export interface Thought {
+  id: string;
+  text: string;
+  createdAt: number;
+}
+
+/** How long a finished task or block really took. */
+export interface Timing {
+  /** The task's or block's id. */
+  id: string;
+  text: string;
+  /** Minutes. Missing when it was never in the day plan. */
+  planned?: number;
+  actual: number;
+  finishedAt: number;
+}
+
+/** The routine that closes the workday. */
+export interface Shutdown {
+  /** Local date (YYYY-MM-DD) the user last closed. */
+  date: string;
+  /** Local time (HH:MM) for a reminder. null = off. */
+  remindAt: string | null;
+  /** Local date the reminder was last shown. */
+  reminded: string;
 }
 
 /** Where the user left off, shown before their next focus session. */
@@ -184,6 +233,8 @@ export interface FocusState {
   mode: FocusMode;
   startedAt: number | null;
   endTime: number | null;
+  /** Focus time up to here is already added to the task or block. null = none yet. */
+  countedTo: number | null;
   /** What the running focus session is for. */
   goal: Goal | null;
   /** A focus session just ended: its goal, until the user saves or skips a note on where they left off. */
@@ -226,7 +277,13 @@ export interface KansoData {
   snippets: Snippet[];
   routines: Routine[];
   sounds: Sound[];
+  thoughts: Thought[];
+  /** Newest first. */
+  timings: Timing[];
+  shutdown: Shutdown;
   topThree: TopThree;
+  /** Tomorrow's priorities, picked when closing the day. Read both through todaysTopThree in lib/plan.ts. */
+  nextTopThree: TopThree;
   dayPlan: DayPlan;
   /** Tomorrow's plan, made ahead. Read both through lib/plan.ts, which makes it today's when its day comes. */
   nextPlan: DayPlan;
@@ -263,6 +320,7 @@ export const DEFAULT_DATA: KansoData = {
     mode: 'work',
     startedAt: null,
     endTime: null,
+    countedTo: null,
     goal: null,
     wrapUp: null,
     resume: null,
@@ -289,7 +347,11 @@ export const DEFAULT_DATA: KansoData = {
   ],
   routines: [],
   sounds: [],
+  thoughts: [],
+  timings: [],
+  shutdown: { date: '', remindAt: null, reminded: '' },
   topThree: { date: '', items: [] },
+  nextTopThree: { date: '', items: [] },
   dayPlan: { date: '', boxes: [] },
   nextPlan: { date: '', boxes: [] },
 };

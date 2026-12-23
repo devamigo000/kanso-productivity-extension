@@ -1,5 +1,6 @@
 /** Daily totals for the weekly report. Kept on this device under its own key, and never exported or synced. */
 import { todayKey } from './focus';
+import type { Distraction } from './types';
 
 export interface DayStats {
   sessions: number;
@@ -9,6 +10,8 @@ export interface DayStats {
   opened: number;
   /** Site -> seconds. Only filled in while site tracking is on. */
   sites: Record<string, number>;
+  /** How often each thing pulled the user away. Missing on days from before Kanso kept it. */
+  distractions?: Partial<Record<Distraction, number>>;
 }
 
 export type History = Record<string, DayStats>;
@@ -17,7 +20,7 @@ export const HISTORY_KEY = 'kanso_history';
 const KEEP_DAYS = 14;
 const MAX_SITES_PER_DAY = 200;
 
-const emptyDay = (): DayStats => ({ sessions: 0, focusSeconds: 0, turnedBack: 0, opened: 0, sites: {} });
+const emptyDay = (): DayStats => ({ sessions: 0, focusSeconds: 0, turnedBack: 0, opened: 0, sites: {}, distractions: {} });
 
 /** Date keys for the last `count` days, oldest first, ending `endOffset` days ago. */
 export function lastDays(count: number, endOffset = 0, now = new Date()): string[] {
@@ -65,6 +68,7 @@ export function sumDays(history: History, keys: string[]): DayStats {
     total.turnedBack += day.turnedBack;
     total.opened += day.opened;
     for (const [site, s] of Object.entries(day.sites)) total.sites[site] = (total.sites[site] ?? 0) + s;
+    for (const [d, n] of Object.entries(day.distractions ?? {}) as [Distraction, number][]) total.distractions![d] = (total.distractions![d] ?? 0) + n;
   }
   return total;
 }

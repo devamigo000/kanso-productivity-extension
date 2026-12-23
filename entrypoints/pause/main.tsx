@@ -5,6 +5,7 @@ import { Button } from '@/components/ui';
 import { initStore, useKanso } from '@/lib/store';
 import { PASS_MINUTES, pausedDomain } from '@/lib/pause';
 import { send } from '@/lib/messages';
+import { todaysTopThree } from '@/lib/plan';
 import { useApplyTheme } from '@/lib/theme';
 import { useNow } from '@/lib/useNow';
 import '@/assets/tailwind.css';
@@ -24,12 +25,12 @@ function Pause() {
   const now = useNow(250);
   const [openedAt] = useState(Date.now);
   const [error, setError] = useState('');
-  const { ready, focusConfig, topThree, focusState } = useKanso();
+  const { ready, focusConfig, topThree, nextTopThree, focusState } = useKanso();
   if (!ready) return null;
 
   const domain = pausedDomain(target, focusConfig.pauseSites);
   const wait = Math.max(0, Math.ceil((openedAt + focusConfig.pauseSeconds * 1000 - now) / 1000));
-  const priority = focusState.goal?.text || topThree.items.find((i) => i.text && !i.done)?.text;
+  const priority = focusState.goal?.text || todaysTopThree({ topThree, nextTopThree }).find((i) => i.text && !i.done)?.text;
 
   const open = async () => {
     const result = await send({ type: 'pause-open', url: target });

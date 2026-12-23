@@ -27,6 +27,7 @@ FOCUS WITHOUT THE NOISE
 • Notifies you when it's time for a break
 • Daily time limits per site, with a warning 5 minutes before
 • Hide feeds on YouTube, TikTok, Instagram, Facebook, X, LinkedIn and Reddit, and choose what to hide on each: home feed, Shorts, Reels, Explore, stories and more
+• Distraction pad: write down a stray thought with one shortcut and see it in your break
 • Optional focus sounds: your own audio files, a link such as a YouTube video, or white, pink or brown noise
 
 CLOSE TABS, KEEP THEM
@@ -54,13 +55,17 @@ CAPTURE IN TWO CLICKS
 
 PLAN YOUR DAY
 • Write down everything on your mind, pick your top 3 and give each task a time on a timeline
+• Star what's important and note why it matters, so it comes before what's only urgent
+• Give a task you keep putting off one small first step, with a reminder
+• See planned against actual time, and get a better length for similar work
 • Start the focus timer right from the notification when a block starts, or let it start by itself
 • Plan tomorrow the evening before, and give each weekday a theme
+• Finish your day in two minutes: see what you got done, sort out the rest and set tomorrow's top 3
 • Move unfinished blocks to later or to tomorrow when the day slips
 
 DASHBOARD
 • Today's Top 3 priorities, your day plan, your focus timer and pinned workspaces on one calm page
-• Weekly report of your focus time, with optional time per site that stops while you're away
+• Weekly report of your focus time and what pulled you away, with optional time per site that stops while you're away
 
 PRIVATE BY DESIGN
 • Your tabs, tasks and notes stay on your device. No analytics, no ads
@@ -83,12 +88,12 @@ Kanso helps users stay focused and organized while browsing: a focus timer with 
 - **tabs:** Read titles and URLs of open tabs to save them as sessions and to list them in the command palette; close, snooze and reopen tabs and find duplicates on the user's request; open the pages of a work routine without opening one twice; tell whether the current page has one of the user's sticky notes; count time on sites with a daily limit and, only if the user turns it on, time per site for the weekly report.
 - **storage:** Save the user's sessions, tasks, notes and settings locally.
 - **unlimitedStorage:** Users may save many sessions and notes over time; avoids losing data at the default quota.
-- **alarms:** Run the focus timer, scheduled blocking, daily time limit tracking, snoozed tabs, task and note reminders and idle-tab auto-archive while the service worker is asleep.
+- **alarms:** Run the focus timer, scheduled blocking, daily time limit tracking, snoozed tabs, task, note and end-of-day reminders and idle-tab auto-archive while the service worker is asleep.
 - **idle:** Pause time-limit and weekly report counting while the user is away from the computer.
 - **identity:** Open the Google sign-in window (launchWebAuthFlow). An account is required to use Kanso.
 - **offscreen:** Play focus sounds (generated noise, or an audio file or audio link the user added) during focus sessions and read the clipboard for the {{clipboard}} snippet placeholder (MV3 service workers can't do either).
 - **declarativeNetRequest:** Block the sites the user lists during a focus session or at times the user set, show the pause page before sites on the user's pause list, block sites that reached the user's daily time limit, and let the focus sound's own window open if the user blocks its website.
-- **notifications:** Tell the user when a focus session or break ends, a schedule starts or ends, a time limit is close, a block in the day plan starts, a snoozed tab is back or a task or note reminder is due.
+- **notifications:** Tell the user when a focus session or break ends, a schedule starts or ends, a time limit is close, a block in the day plan starts, a snoozed tab is back, a task or note reminder is due, or it is the time the user chose to finish their day.
 - **contextMenus:** Add "Save highlight / link / page to Kanso", "Add as Kanso task", "Add sticky note to this page" and "Snooze tab" to the right-click menu.
 - **scripting:** Inject the command palette into the current tab when the user presses the shortcut; show the user's own sticky notes on pages of sites they granted access to; read the current time of the page's video when the user writes a sticky note, to offer it as a link; register the optional feed-hiding and snippet scripts after the user turns them on and grants site access.
 - **activeTab:** Get temporary access to the current tab only when the user invokes the command palette.

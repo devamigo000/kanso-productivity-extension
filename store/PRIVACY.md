@@ -15,19 +15,21 @@ This information is used only to create your account, sign you in and show you w
 Kanso stores the following on your device only, using your browser's local extension storage:
 
 - Saved tab sessions (page titles, URLs and site icons) and the workspaces you group them into
-- Tasks, notes and highlights you save, including reminder times, the address of the page they came from and whether to show them there
+- Tasks, notes and highlights you save, including reminder times, what you note about a task (whether it's important or urgent, why, and a first step), the address of the page they came from and whether to show them there
 - Your focus timer settings, focus session counts, session goals and next-step notes, and your lists of blocked and paused sites with their schedules
 - Your preferences, such as the theme
 - The focus sounds you add: names, links and audio files
 - Your text snippets, your work routines (the websites, workspace and focus goal you give each one), your Top 3 priorities, your day plans and day themes (what you planned and when), tabs auto-archived to the Corral and tabs you snoozed
 - How many minutes you spent today on sites you gave a daily time limit (only those sites, reset every day)
-- Daily totals for the weekly report, kept for 14 days: focus time, finished sessions and how often you opened or turned back from a paused site
+- Thoughts you write down during a focus session, until you remove them, and when you last finished your day
+- How much focus time your tasks and planned blocks took, for the last 200 you finished, to compare with your plan. You can delete it in Settings under Weekly report
+- Daily totals for the weekly report, kept for 14 days: focus time, finished sessions and how often you opened or turned back from a paused site, and how often each kind of distraction you chose pulled you away
 - If you turn on time per site for the weekly report: the name of each site you visit (like example.com, never the full page address) and how long you spent there, kept for 14 days. This is off by default, skips private windows, and can be deleted in Settings
 
 ## What Kanso does not do
 
 - Kanso does not send your tabs, tasks, notes, snippets, settings or browsing activity to the developer or to any server. Only the account details above leave your device.
-- If you turn on "Sync across browsers", your settings, blocked sites, schedules, pause list, time limits and snippets are stored in your browser's own sync storage (for Chrome, your Google account). Kanso never sees it. Sessions, tasks, notes, routines and your day plan are never synced.
+- If you turn on "Sync across browsers", your settings, blocked sites, schedules, pause list, time limits and snippets are stored in your browser's own sync storage (for Chrome, your Google account). Kanso never sees it. Sessions, tasks, notes, routines, your day plan and the thoughts you write down are never synced.
 - Focus sounds made on your device and your own audio files are never uploaded. If you choose a suggested video or add a link, your browser opens or plays it from that website, such as YouTube, when a focus session starts, and the website's own privacy policy applies. Kanso tells the website nothing about you.
 - Kanso does not use analytics, tracking, advertising or third-party scripts.
 - Kanso does not sell your data, and shares your account details only with Supabase to run sign-in.
@@ -47,7 +49,7 @@ Kanso stores the following on your device only, using your browser's local exten
 - **Optional site access:** when you add a site to your blocklist or pause list, Kanso asks for access to that one site so it can show its "Stay focused" or pause page instead of Chrome's error page. You can decline.
 - **Optional site access for sticky notes:** when you put a sticky note on a site, Kanso asks for access to that site so it can show the note on the page. If you choose several sites, it asks for those. It asks for access to all sites only if you choose "Show on every website". The note is drawn by Kanso where the website can't read it. You can decline; the note is still saved, and Kanso's icon shows a count there instead. Kanso gives the access back when no note or other feature needs it.
 - **Context menus:** to add "Save to Kanso", "Add sticky note" and "Snooze tab" items to the right-click menu.
-- **Notifications:** to tell you when a focus session or break ends, a schedule starts or ends, a time limit is close, a block in the day plan starts, a snoozed tab is back or a reminder is due.
+- **Notifications:** to tell you when a focus session or break ends, a schedule starts or ends, a time limit is close, a block in the day plan starts, a snoozed tab is back, a reminder is due or it's time to finish your day.
 - **Scripting and active tab:** to open the command palette on the current page when you press the keyboard shortcut, to show your sticky notes on sites you allowed, and to run the optional feed hiding and snippet features.
 - **Optional access to YouTube, TikTok, Instagram, Facebook, X, LinkedIn and Reddit:** asked for only when you turn on feed hiding for that site.
 - **Optional access to all sites:** asked for only when you turn on text snippets.

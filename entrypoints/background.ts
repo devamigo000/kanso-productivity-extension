@@ -1,9 +1,9 @@
 import { loadUser, lockedData, onUserChanged, refreshSession, signIn, signOut } from '@/lib/auth';
 import { loadData, onDataChanged, saveData, updateData } from '@/lib/storage';
-import { finishFocus, isBlocking, MODE_LABEL, modeMinutes, startFocus, stopFocus } from '@/lib/focus';
+import { finishFocus, isBlocking, MODE_LABEL, modeMinutes, startFocus, stopFocus, todayKey } from '@/lib/focus';
 import { activeBlocks, domainsToBlock, redirectOpenTabs, syncBlockRules } from '@/lib/blocking';
 import { collapseWindow, restoreSession } from '@/lib/sessions';
-import { addNote, addTask, defaultWorkspace, deleteNote, setReminder, updateNote } from '@/lib/data';
+import { addNote, addTask, addThought, defaultWorkspace, deleteNote, setReminder, updateNote } from '@/lib/data';
 import { hostOf } from '@/lib/domains';
 import { recordToday } from '@/lib/history';
 import { grantPass, loadPasses, pausedDomain } from '@/lib/pause';
@@ -13,6 +13,7 @@ import { releaseNoteAccess } from '@/lib/access';
 import { tickItem } from '@/lib/checklist';
 import { runRoutine } from '@/lib/routines';
 import { boxEnd, formatMinute, markAnnounced, minuteOfDay, nowAndNext, remindAgain, startBox, todaysBoxes } from '@/lib/plan';
+import { reminderDue } from '@/lib/shutdown';
 import { runningSchedules, scheduleName } from '@/lib/schedule';
 import { formatWhen, WHEN_KEYS, WHEN_LABEL, whenTime, type WhenKey } from '@/lib/when';
 import { archiveIdleTabs } from '@/lib/corral';
@@ -286,11 +287,12 @@ async function doComplete() {
       day.focusSeconds += seconds;
     });
   }
+  const kept = finished === 'work' ? after.thoughts.length : 0;
   await browser.notifications.create({
     type: 'basic',
     iconUrl: browser.runtime.getURL('/icon/128.png'),
     title: finished === 'work' ? 'Focus session complete' : 'Break is over',
-    message: `Next up: ${MODE_LABEL[after.focusState.mode]}. Open Kanso to start it.`,
+    message: `Next up: ${MODE_LABEL[after.focusState.mode]}. Open Kanso to start it.${kept ? ` You kept ${kept} ${kept === 1 ? 'thought' : 'thoughts'} for your break.` : ''}`,
   });
   // The storage change listener runs syncAll with the new state.
 }
@@ -318,8 +320,9 @@ async function doWakeDue() {
     await browser.notifications.create(`task:${task.id}`, {
       type: 'basic',
       iconUrl: browser.runtime.getURL('/icon/128.png'),
-      title: 'Task reminder',
+      title: task.firstStep ? `First step: ${task.firstStep}` : 'Task reminder',
       message: task.text,
+      ...(import.meta.env.FIREFOX || !task.firstStep ? {} : { buttons: [{ title: 'Start focus' }], requireInteraction: true }),
     });
     await updateData((d) => setReminder(d, task.id, undefined));
   }
@@ -334,6 +337,20 @@ async function doWakeDue() {
     await updateData((d) => updateNote(d, note.id, { remindAt: undefined, minimized: undefined }));
   }
   await announceBox();
+  await remindShutdown();
+}
+
+/** At the time the user picked, offer to close the day. A running focus session finishes first. */
+async function remindShutdown() {
+  const data = await loadData();
+  if (!reminderDue(data) || isBlocking(data.focusState)) return;
+  await updateData((d) => ({ ...d, shutdown: { ...d.shutdown, reminded: todayKey() } }));
+  await browser.notifications.create('shutdown:', {
+    type: 'basic',
+    iconUrl: browser.runtime.getURL('/icon/128.png'),
+    title: 'Time to finish your day',
+    message: 'Click to see what you finished and pick what tomorrow starts with.',
+  });
 }
 
 /** Wait this long for a session that is about to end, so back-to-back blocks follow on from each other. */
@@ -406,7 +423,12 @@ async function onNotificationButton(id: string, button: number) {
   const [kind, value = ''] = id.split(':');
   if (!(await loadUser())) return;
   if (kind === 'plan') await updateData((d) => (button === 0 ? startBox(d, value) : remindAgain(d, value, REMIND_MINUTES)));
-  else if (kind === 'plan-started') {
+  else if (kind === 'task') {
+    await updateData((d) => {
+      const task = d.tasks.find((t) => t.id === value && !t.completed);
+      return task && !isBlocking(d.focusState) ? startFocus(d, 'work', { text: task.text, taskId: task.id }) : d;
+    });
+  } else if (kind === 'plan-started') {
     // Turned down right away, so don't ask where the user left off.
     await updateData((d) => {
       const stopped = isBlocking(d.focusState) && d.focusConfig.strictMode ? d : stopFocus(d);
@@ -422,6 +444,7 @@ async function onNotificationClicked(id: string) {
   else if (kind === 'note') await openNote(value);
   // Firefox has no buttons on notifications, so there a click starts the timer.
   else if (kind === 'plan' && import.meta.env.FIREFOX) await updateData((d) => startBox(d, value));
+  else if (kind === 'shutdown') await openDashboard(undefined, '#shutdown');
   else if (kind.startsWith('plan')) await openDashboard(undefined, '#plan');
   else if (kind === 'snooze' && value) {
     // The tab may have been closed since.
@@ -556,6 +579,7 @@ export default defineBackground(() => {
 
   browser.commands.onCommand.addListener(async (command, tab) => {
     if (command === 'open-palette') await openPalette(tab);
+    if (command === 'write-distraction') await openQuick('thought');
     if (command === 'sticky-note') {
       const page = tab ?? (await browser.tabs.query({ active: true, lastFocusedWindow: true }))[0];
       if (page) await openStickyForm(page, '');
@@ -568,7 +592,7 @@ export default defineBackground(() => {
 });
 
 /** While signed out, the dashboard shows the sign-in screen. */
-async function openDashboard(windowId?: number, section: '' | '#plan' = '') {
+async function openDashboard(windowId?: number, section: '' | '#plan' | '#shutdown' = '') {
   await browser.tabs.create({ url: browser.runtime.getURL(`/dashboard.html${section}`), windowId });
 }
 
@@ -583,13 +607,13 @@ async function openCapture(itemId: string) {
   });
 }
 
-/** A small window with one form: a time for snoozed tabs, or a new sticky note. */
-async function openQuick(form: `snooze/${string}` | `note/${number}`) {
+/** A small window with one form: a time for snoozed tabs, a new sticky note, or a thought to keep for the break. */
+async function openQuick(form: `snooze/${string}` | `note/${number}` | 'thought') {
   await browser.windows.create({
     url: browser.runtime.getURL(`/quick.html#${form}`),
     type: 'popup',
     width: 420,
-    height: 560,
+    height: form === 'thought' ? 260 : 560,
     focused: true,
   });
 }
@@ -745,6 +769,16 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, p
     case 'plan':
       await openDashboard(windowId, '#plan');
       return { ok: true };
+    case 'shutdown':
+      await openDashboard(windowId, '#shutdown');
+      return { ok: true };
+    case 'add-thought':
+      if (!action.text) await openQuick('thought');
+      else {
+        await updateData((d) => addThought(d, action.text));
+        await flashBadge();
+      }
+      return { ok: true };
     case 'add-task':
       await updateData((d) => addTask(d, action.text, sourceUrl));
       await flashBadge();
@@ -811,6 +845,12 @@ async function handle(msg: Message, sender: Browser.runtime.MessageSender): Prom
       // Give the card time to go before access to its page does.
       await syncAll();
       if (note) await releaseNoteAccess(note);
+      return { ok: true };
+    }
+    if (msg.type === 'add-thought') {
+      const { text, reason } = msg;
+      if (text) await updateData((d) => addThought(d, text));
+      if (reason) await recordToday((day) => (day.distractions = { ...day.distractions, [reason]: (day.distractions?.[reason] ?? 0) + 1 }));
       return { ok: true };
     }
     if (msg.type === 'run-routine') return { ok: true, count: await runRoutine(msg.id, msg.windowId) };

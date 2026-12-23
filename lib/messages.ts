@@ -1,5 +1,5 @@
 import type { NoteColor } from './noteColors';
-import type { Note, Theme } from './types';
+import type { Distraction, Note, Theme } from './types';
 import type { WhenKey } from './when';
 
 export type PaletteAction =
@@ -22,6 +22,9 @@ export type PaletteAction =
   /** Open the sticky note form for the current page. */
   | { kind: 'sticky-note'; text: string }
   | { kind: 'hide-notes'; hidden: boolean }
+  /** Keep a thought for the break. Without text, open a small window to write it. */
+  | { kind: 'add-thought'; text: string }
+  | { kind: 'shutdown' }
   | { kind: 'add-task'; text: string }
   | { kind: 'add-note'; text: string };
 
@@ -51,6 +54,8 @@ export type Message =
   | { type: 'restore-session'; sessionId: string; target: 'current' | 'new'; windowId?: number }
   | { type: 'close-duplicates' }
   | { type: 'snooze-tabs'; tabIds: number[]; wakeAt: number }
+  /** Keep a thought for the break, count what pulled the user away, or both. */
+  | { type: 'add-thought'; text: string; reason?: Distraction }
   | { type: 'run-routine'; id: string; windowId?: number }
   | { type: 'wake-tab'; id: string }
   /** From the pause page: the user chose to open the site, or to turn back. */

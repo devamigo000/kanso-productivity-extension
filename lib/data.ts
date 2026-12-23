@@ -1,4 +1,5 @@
 import { newId } from './id';
+import { countFocus, logTiming } from './timing';
 import type { KansoData, Note, Routine, Session, Task, Workspace } from './types';
 
 export function findSession(data: KansoData, sessionId: string): { ws: Workspace; session: Session } | null {
@@ -84,11 +85,15 @@ export function toggleTask(data: KansoData, id: string): KansoData {
   const task = data.tasks.find((t) => t.id === id);
   if (!task) return data;
   const done = !task.completed;
+  // Finished while its session is still running: that time counts too.
+  if (done && data.focusState.goal?.taskId === id) data = countFocus(data);
+  data = logTiming(data, data.tasks.find((t) => t.id === id)!, done);
   const tick = <T extends { taskId?: string }>(items: T[]) => items.map((i) => (i.taskId === id ? { ...i, done } : i));
   return {
     ...data,
-    tasks: data.tasks.map((t) => (t.id === id ? { ...t, completed: done, remindAt: undefined } : t)),
+    tasks: data.tasks.map((t) => (t.id === id ? { ...t, completed: done, completedAt: done ? Date.now() : undefined, remindAt: undefined } : t)),
     topThree: { ...data.topThree, items: tick(data.topThree.items) },
+    nextTopThree: { ...data.nextTopThree, items: tick(data.nextTopThree.items) },
     dayPlan: { ...data.dayPlan, boxes: tick(data.dayPlan.boxes) },
     nextPlan: { ...data.nextPlan, boxes: tick(data.nextPlan.boxes) },
   };
@@ -96,6 +101,25 @@ export function toggleTask(data: KansoData, id: string): KansoData {
 
 export function setReminder(data: KansoData, id: string, remindAt: number | undefined): KansoData {
   return { ...data, tasks: data.tasks.map((t) => (t.id === id ? { ...t, remindAt } : t)) };
+}
+
+export type TaskDetails = Pick<Task, 'important' | 'urgent' | 'why' | 'firstStep'>;
+
+export function updateTask(data: KansoData, id: string, patch: TaskDetails): KansoData {
+  return { ...data, tasks: data.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)) };
+}
+
+/** Important work first, then what is only urgent. Within each, the order stays as it was. */
+const rank = (t: Task) => (t.important ? 0 : 2) + (t.urgent ? 0 : 1);
+
+export const byImportance = (tasks: Task[]): Task[] => [...tasks].sort((a, b) => rank(a) - rank(b));
+
+export function addThought(data: KansoData, text: string): KansoData {
+  return { ...data, thoughts: [...data.thoughts, { id: newId(), text, createdAt: Date.now() }] };
+}
+
+export function removeThought(data: KansoData, id: string): KansoData {
+  return { ...data, thoughts: data.thoughts.filter((t) => t.id !== id) };
 }
 
 export function deleteTask(data: KansoData, id: string): KansoData {

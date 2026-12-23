@@ -75,7 +75,9 @@ function buildItems(data: PaletteData, query: string, filter: Filter): Item[] {
             ? action('show-notes', 'Show sticky notes', { kind: 'hide-notes', hidden: false })
             : action('hide-notes', 'Hide all sticky notes', { kind: 'hide-notes', hidden: true }),
         ]),
+    action('thought', 'Write down a distraction', { kind: 'add-thought', text: '' }),
     action('plan', 'Plan my day', { kind: 'plan' }),
+    action('shutdown', 'Finish my day', { kind: 'shutdown' }),
     action('dashboard', 'Open Kanso dashboard', { kind: 'dashboard' }),
     action('settings', 'Open Kanso settings', { kind: 'settings' }),
   ];
@@ -149,6 +151,7 @@ function buildItems(data: PaletteData, query: string, filter: Filter): Item[] {
   return [
     ...rank([...all, ...snooze], q).slice(0, LIMIT.all),
     // Typing anything also offers to capture it.
+    ...(data.focusActive ? [action('keep', `Keep for my break: ${q}`, { kind: 'add-thought', text: q })] : []),
     action('task', `Add task: ${q}`, { kind: 'add-task', text: q }),
     action('note', `Save note: ${q}`, { kind: 'add-note', text: q }),
     action('stick', `Add sticky note to this page: ${q}`, { kind: 'sticky-note', text: q }),

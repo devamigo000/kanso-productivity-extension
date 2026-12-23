@@ -35,6 +35,7 @@
         <ol>
           <li><a href="#start">Get started</a></li>
           <li><a href="#timer">Focus timer</a></li>
+          <li><a href="#distractions">Distraction pad</a></li>
           <li><a href="#blocking">Blocking sites</a></li>
           <li><a href="#schedules">Scheduled blocking</a></li>
           <li><a href="#strict">Strict mode</a></li>
@@ -43,6 +44,7 @@
           <li><a href="#feeds">Hiding feeds</a></li>
           <li><a href="#sounds">Focus sounds</a></li>
           <li><a href="#plan">Plan your day</a></li>
+          <li><a href="#finish">Finish your day</a></li>
           <li><a href="#sessions">Sessions and workspaces</a></li>
           <li><a href="#corral">Auto-archive and snooze</a></li>
           <li><a href="#routines">Work routines</a></li>
@@ -85,6 +87,17 @@
             <li>If you've <a href="#plan">planned your day</a>, the popup also shows what to do now and next.</li>
           </ol>
           <p>Sessions are 25 minutes with 5-minute short breaks, and every fourth session earns a 15-minute long break. Change the lengths under <strong>Settings › Focus timer</strong>. A notification tells you when a session or break is over, even with the popup closed.</p>
+        </section>
+
+        <section id="distractions">
+          <h2>Distraction pad</h2>
+          <p>Kanso blocks distracting sites, but thoughts get in too: something to buy, a message to answer, a thing to look up. Write it down and go back to work.</p>
+          <ol class="guide-steps">
+            <li>During a focus session, press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd>. You can also type under <strong>Something on your mind?</strong> on the Focus tab, or type it in the command palette and choose <strong>Keep for my break</strong>.</li>
+            <li>Optionally choose what pulled you away: a thought, a message or alert, another person, or being bored or stuck. You can choose this without writing anything.</li>
+            <li>Press Enter.</li>
+          </ol>
+          <p>The list stays out of sight until the session is over. In your break, turn each thought into a <strong>Task</strong> or a <strong>Note</strong>, or remove it. The weekly report on the dashboard counts what pulled you away, so you can see what to change.</p>
         </section>
 
         <section id="blocking">
@@ -168,14 +181,32 @@
           <figure class="guide-shot"><img src="assets/screens/day-plan.png" alt="The day plan, with a list of tasks on the left and a timeline with four blocks on the right" width="1280" height="960" loading="lazy"></figure>
           <ol class="guide-steps">
             <li>Under <strong>Brain dump</strong>, write down everything on your mind. Each line becomes a task.</li>
+            <li>Press ☆ on the tasks that are important. They move to the top of the list.</li>
             <li>Press <strong>Top 3</strong> on the tasks that matter most today, or type them in yourself.</li>
             <li>Drag a task onto the timeline, or press <strong>Plan</strong> to pick its time and length. For things like lunch, click a free time and type.</li>
           </ol>
           <p>When a block starts, Kanso shows a notification that stays until you answer it. Press <strong>Start focus</strong> to run the focus timer until the block ends, or <strong>In 5 minutes</strong> to be asked again. In Firefox, click the notification to start. If you miss it, Kanso's icon says <strong>Go</strong> and the block is at the top of the popup.</p>
           <p>To skip that step, set <strong>When a block starts</strong> under the timeline to <strong>Start the focus timer</strong>. It works for blocks that are tasks. Others, such as lunch, only notify you, and a timer that is already running is never cut short.</p>
           <p> Ticking a block also ticks its task and its place in the top 3.</p>
+          <h3 id="actual-time">Planned and actual time</h3>
+          <p>Most people plan too little time. Kanso adds up the focus sessions you spend on each task and compares them with the plan when you tick it off. When you plan similar work, such as another chapter, it tells you how long the last ones took and offers that length. For new kinds of work, once you've finished three planned tasks or blocks, it tells you if your work usually takes longer than planned.</p>
+          <p>Only focus sessions count, so start the timer from the block or the task. Work with less than 5 minutes of focus isn't compared. The dashboard's weekly report shows the results.</p>
+          <h3 id="change-plan">Changing the plan</h3>
           <p>Drag a block to move it, or click it to change or remove it. If the day slips, <strong>Move to later today</strong> puts unfinished blocks in the next free times, and <strong>Move to tomorrow</strong> adds them to tomorrow's plan.</p>
           <p>Switch to <strong>Tomorrow</strong> above the timeline to plan the next day ahead. A day without a plan starts empty, and <strong>Use it again</strong> copies your last one. Press <strong>Day themes</strong> to give weekdays one kind of work each, such as Management on Mondays. The theme shows above that day's plan and at the top of the dashboard.</p>
+        </section>
+
+        <section id="finish">
+          <h2>Finish your day</h2>
+          <p>A short routine to close the workday, so you can stop thinking about it. Press <strong>Finish my day</strong> on the dashboard or in the command palette. From 4 PM, the popup's Focus tab shows a button for it too.</p>
+          <figure class="guide-shot"><img src="assets/screens/finish-day.png" alt="The last step of the end-of-day routine, with three priorities picked for tomorrow" width="1280" height="800" loading="lazy"></figure>
+          <ol class="guide-steps">
+            <li><strong>What you finished:</strong> everything you ticked off today, with the focus time it took.</li>
+            <li><strong>What's left:</strong> tick what is done after all, press <strong>Tomorrow</strong> to move a block to tomorrow's plan, or <strong>Later</strong> to take it off the plan. The task itself stays in your list. Thoughts you kept are here too.</li>
+            <li><strong>Tomorrow's top 3:</strong> pick from your open tasks or type your own, then press <strong>Close the day</strong>. They're your top 3 in the morning.</li>
+          </ol>
+          <p>If you leave tomorrow's top 3 empty, today's unfinished priorities carry over as usual.</p>
+          <p>Tick <strong>Remind me every day</strong> on the dashboard and pick a time to get a notification. It waits until a running focus session is over, and doesn't show once you've closed the day.</p>
         </section>
 
         <section id="sessions">
@@ -218,10 +249,13 @@
             <li><strong>Add a task or note:</strong> open the <strong>Capture</strong> tab, choose Task or Note, type and press Enter.</li>
             <li><strong>Save the page you're on:</strong> press <strong>Save this page</strong>.</li>
             <li><strong>Reminders:</strong> press <strong>Remind me</strong> next to a task or note and pick a time. You get a notification when it's due.</li>
+            <li><strong>Important and urgent:</strong> press ☆ to mark a task as important, or open the task to mark it urgent and write why it matters. Important tasks come first, then urgent ones, and the dashboard suggests important ones for your top 3.</li>
+            <li><strong>First small step:</strong> for a task that's hard to start, open it, write one small step such as "open the report and write the title", and choose when you'll take it. The reminder shows that step. In Chrome and Edge, press <strong>Start focus</strong> on it to begin; in Firefox, click it and press <strong>Start focus now</strong>.</li>
             <li><strong>From any page:</strong> select text and right-click to <strong>Save highlight to Kanso</strong> (kept with a link to its source) or <strong>Add as Kanso task</strong>. Right-click a link or the page to save it.</li>
             <li><strong>Read it in a larger view:</strong> click the text of a task or note, or press Enter on it. Press <kbd>Esc</kbd>, <strong>Close</strong> or beside it to go back. Tasks in the dashboard's Brain dump open the same way.</li>
             <li><strong>Go back to the text:</strong> click the website's name on a highlight, or on a task you saved from a page. The page opens in a new tab at that text and marks it. If you typed the text yourself or the page has changed, the page opens as usual.</li>
           </ul>
+          <figure class="guide-shot"><img src="assets/screens/task-view.png" alt="A task open in the larger view, marked as important, with why it matters and a small first step" width="640" height="680" loading="lazy"></figure>
           <figure class="guide-shot"><img src="assets/screens/note-view.png" alt="A saved highlight open in a larger view, with a link to the page it came from" width="640" height="680" loading="lazy"></figure>
         </section>
 
@@ -286,6 +320,7 @@
               <tr><td>Firefox</td><td><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>K</kbd></td></tr>
             </tbody>
           </table>
+          <p>Two more shortcuts work in every browser: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> writes a sticky note, and <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> writes down a distraction.</p>
           <p>To change it in Chrome, open <code>chrome://extensions/shortcuts</code>. In Edge it's <code>edge://extensions/shortcuts</code>.</p>
         </section>
 
@@ -296,10 +331,11 @@
           <ul class="guide-list">
             <li><strong>Today's top 3:</strong> write your three priorities for the day and tick them off. Unfinished ones carry over to the next day.</li>
             <li><strong>Plan your day:</strong> give each task a time. See <a href="#plan">Plan your day</a>.</li>
+            <li><strong>Finish your day:</strong> close the workday. See <a href="#finish">Finish your day</a>.</li>
             <li><strong>Focus:</strong> start and stop sessions, with today's count.</li>
             <li><strong>Work routines:</strong> start a routine in one click.</li>
             <li><strong>Pinned workspaces:</strong> open a saved session's tabs in one click.</li>
-            <li><strong>Last 7 days:</strong> focus time, finished sessions and how often you turned back at a paused site, compared with the week before.</li>
+            <li><strong>Last 7 days:</strong> focus time, finished sessions and how often you turned back at a paused site, compared with the week before. Below them, planned and actual time for finished work, and what pulled you away.</li>
           </ul>
           <p>Time per site is off by default. Turn it on under <strong>Settings › Weekly report</strong> to see which sites took most of your time. It's kept on your device only.</p>
           <p>How time per site is counted:</p>
@@ -322,7 +358,7 @@
           <ul class="guide-list">
             <li><strong>Export:</strong> under <strong>Settings › Your data</strong>, download everything as JSON, or your sessions, tasks, notes, routines and day plans as Markdown.</li>
             <li><strong>Import:</strong> load a JSON export, for example to move to another browser or computer.</li>
-            <li><strong>Sync:</strong> under <strong>Settings › Sync across browsers</strong>, sync your settings, blocked sites, schedules, limits and snippets through your browser's own account. Sessions, tasks, notes, routines and your day plan are never synced.</li>
+            <li><strong>Sync:</strong> under <strong>Settings › Sync across browsers</strong>, sync your settings, blocked sites, schedules, limits and snippets through your browser's own account. Sessions, tasks, notes, routines, your day plan and the thoughts you write down are never synced.</li>
           </ul>
           <p>Your data lives in your browser on this device. Removing Kanso deletes it, so export a backup first.</p>
         </section>
@@ -345,6 +381,8 @@
             <dd>Reload the site's tab after turning it on, and check you allowed access to that site.</dd>
             <dt>No notification when a planned block starts</dt>
             <dd>Check that your computer allows notifications from your browser and that Do Not Disturb is off. Under the timeline, <strong>When a block starts</strong> must not be set to <strong>Do nothing</strong>. For planned tasks, Kanso's icon also says <strong>Go</strong>.</dd>
+            <dt>Kanso doesn't show how long a task took</dt>
+            <dd>It counts focus sessions, so start one from the task or its block, or type the task's exact name as your goal. It needs at least 5 minutes.</dd>
             <dt>The focus sound's window opens but nothing plays</dt>
             <dd>Browsers may stop a page from playing sound until you've used it. Press play once in the window. If a suggested video was removed, choose another one or add your own link.</dd>
             <dt>A link opens the page but not at the saved text</dt>

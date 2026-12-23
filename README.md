@@ -41,16 +41,20 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 - **Daily time limits:** set the minutes per day for a site. Kanso warns you 5 minutes before the limit, then blocks the site until midnight.
 - **Feed hiding:** hide the distracting parts of YouTube, TikTok, Instagram, Facebook, X, LinkedIn and Reddit. You choose what to hide on each site, such as the home feed, Shorts, Reels, Explore, stories or comments. Search and messages stay.
 - **Focus sounds:** play what helps you focus during each session: noise made on your device, your own audio files, a link such as a YouTube video, playlist or radio station, or one of the suggested videos (lofi, ambient, classical, rain, ocean, coffee shop, birds, fireplace).
-- **Weekly report:** focus time, finished sessions and pauses for the last 7 days on the dashboard. Time per site is optional and off by default, and counts only the tab in front while you're using the browser.
+- **Distraction pad:** press `Alt+Shift+D` during a focus session to write down a stray thought and go back to work. Kanso keeps it for your break, and you can note what pulled you away.
+- **Weekly report:** focus time, finished sessions, pauses, distractions, and planned against actual time for the last 7 days on the dashboard. Time per site is optional and off by default, and counts only the tab in front while you're using the browser.
 
 ### Day plan
 
 - **Brain dump:** write down everything on your mind. Each line becomes a task.
+- **Important first:** star the tasks that matter and note why. They go to the top of the list and are suggested for your top 3.
 - **Top 3:** pick the three that matter most today.
 - **Timeboxing:** drag a task onto the timeline, or press **Plan**, to give it a start time and a length. Blocks never overlap.
+- **Planned and actual time:** Kanso adds up the focus time each task really took, and suggests a better length when you plan similar work.
 - **Start on time:** when a block starts, press **Start focus** on the notification to run the focus timer until the block ends, or let Kanso start it by itself. If you miss it, Kanso's icon says **Go**. Firefox has no buttons on notifications, so there you click the notification.
 - **Plan tomorrow:** switch to **Tomorrow** and the plan is ready in the morning.
 - **Day themes:** give a weekday one kind of work, such as "Monday: Management".
+- **Finish your day:** a two-minute routine shows what you finished, sorts out what is left and sets tomorrow's top 3, with an optional daily reminder.
 - **When the day slips:** move unfinished blocks to later today or to tomorrow in one click, or copy your last plan.
 
 ### Tabs
@@ -65,6 +69,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 ### Capture
 
 - **Tasks and notes:** add them from the popup, or save the current page. Click one to read it in a larger view.
+- **First small step:** for a task that's hard to start, write one small step and when you'll take it. The reminder shows that step and starts the timer.
 - **Back to the text:** the link on a highlight or a task saved from a page opens that page at the saved text. If the text isn't there, the page opens as usual.
 - **Sticky notes:** put a note or checklist on a page, a site, several sites or every website, and take notes on videos with the exact time. See [Sticky notes](#sticky-notes).
 - **Reminders:** set a time on a task or note and get a notification.
@@ -87,6 +92,12 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
   </tr>
   <tr>
     <td colspan="3"><img src="docs/assets/screens/day-plan.png" alt="The day plan, with a list of tasks beside a timeline of blocks"></td>
+  </tr>
+  <tr>
+    <td colspan="3"><img src="docs/assets/screens/finish-day.png" alt="The end-of-day routine, picking tomorrow's top 3"></td>
+  </tr>
+  <tr>
+    <td colspan="3" align="center"><img src="docs/assets/screens/task-view.png" width="50%" alt="A task open in the larger view, marked as important, with why it matters and a small first step"></td>
   </tr>
   <tr>
     <td colspan="3"><img src="docs/assets/screens/palette.png" alt="Universal search showing saved tabs, a task, a note, a highlight, a snippet and a session"></td>
@@ -194,13 +205,13 @@ A note shows on its page only if you allow access to that site. If you don't, th
 | Chrome and Edge (Mac) | `Cmd+Shift+K` |
 | Firefox | `Alt+Shift+K` |
 
-`Alt+Shift+S` writes a sticky note in every browser.
+`Alt+Shift+S` writes a sticky note and `Alt+Shift+D` writes down a distraction, in every browser.
 
 In Chrome you can change them at `chrome://extensions/shortcuts`.
 
 ## Privacy and permissions
 
-Your tabs, tasks, notes and settings are stored in the browser on your device. Your Google name, email and profile details go to Supabase, which runs the sign-in, and are used only for your account. If you turn on sync, your theme, timer settings, blocked sites, schedules, pause list, time limits, feed settings and snippets go through your browser's own sync storage. Sessions, tasks, notes, routines and your day plan are never synced.
+Your tabs, tasks, notes and settings are stored in the browser on your device. Your Google name, email and profile details go to Supabase, which runs the sign-in, and are used only for your account. If you turn on sync, your theme, timer settings, blocked sites, schedules, pause list, time limits, feed settings and snippets go through your browser's own sync storage. Sessions, tasks, notes, routines, your day plan and the thoughts you write down are never synced.
 
 Kanso asks for no website access when you install it. These are requested only when you use the feature:
 

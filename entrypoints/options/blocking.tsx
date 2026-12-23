@@ -254,12 +254,13 @@ export function ReportSettings() {
   const remove = async () => {
     if (!confirming) return setConfirming(true);
     await clearHistory();
+    await update((d) => ({ ...d, timings: [] }));
     setConfirming(false);
     setDeleted(true);
   };
 
   return (
-    <Section id="report" title="Weekly report" description="The dashboard shows your focus time and finished sessions for the last 7 days.">
+    <Section id="report" title="Weekly report" description="The dashboard shows your focus time, finished sessions, what pulled you away, and how long planned work really took, for the last 7 days.">
       <div className="flex items-center justify-between gap-3 text-sm">
         <span>Also record time per site</span>
         <Toggle

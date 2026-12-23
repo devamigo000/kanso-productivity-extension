@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { HISTORY_KEY, lastDays, loadHistory, sumDays, type History } from '@/lib/history';
 import { useKanso } from '@/lib/store';
+import { DISTRACTION_LABEL } from '@/lib/thoughts';
+import type { Distraction } from '@/lib/types';
 import { formatMinutes } from '@/lib/usage';
 import { Card } from './ui';
 
-function useHistory(): History | null {
+export function useHistory(): History | null {
   const [history, setHistory] = useState<History | null>(null);
   useEffect(() => {
     const read = () => void loadHistory().then(setHistory);
@@ -24,6 +26,7 @@ const dayDate = (key: string) => new Date(`${key}T12:00`);
 export function WeeklyReport() {
   const history = useHistory();
   const trackSites = useKanso((s) => s.settings.trackSites);
+  const timings = useKanso((s) => s.timings);
   const pausesSites = useKanso((s) => s.focusConfig.pauseSites.length > 0);
   if (!history) return null;
 
@@ -32,6 +35,10 @@ export function WeeklyReport() {
   const before = sumDays(history, lastDays(7, 7));
   const pauses = week.turnedBack + week.opened;
   const siteSeconds = Object.values(week.sites).reduce((sum, s) => sum + s, 0);
+  const from = new Date(`${days[0]}T00:00`).getTime();
+  const timed = timings.filter((t) => t.planned && t.finishedAt >= from);
+  const total = (key: 'planned' | 'actual') => formatMinutes(timed.reduce((sum, t) => sum + t[key]! * 60, 0));
+  const distractions = (Object.entries(week.distractions ?? {}) as [Distraction, number][]).sort((a, b) => b[1] - a[1]);
   const sites = Object.entries(week.sites)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5);
@@ -84,6 +91,39 @@ export function WeeklyReport() {
           </p>
         )}
       </Card>
+      {timed.length > 0 && (
+        <Card className="p-5">
+          <h3 className="mb-1 text-sm font-medium">Planned and actual time</h3>
+          <p className="mb-3 text-xs text-muted">
+            Planned {total('planned')}, took {total('actual')} of focus.
+          </p>
+          <ul className="flex flex-col gap-2 text-sm">
+            {timed.slice(0, 5).map((t) => (
+              <li key={t.id} className="flex justify-between gap-3">
+                <span className="truncate">{t.text}</span>
+                <span className="shrink-0 tabular-nums text-muted">
+                  planned {t.planned} min, took {t.actual}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+      {distractions.length > 0 && (
+        <Card className="p-5">
+          <h3 className="mb-3 text-sm font-medium">What pulled you away</h3>
+          <ul className="flex flex-col gap-2 text-sm">
+            {distractions.map(([d, n]) => (
+              <li key={d} className="flex justify-between gap-3">
+                <span>{DISTRACTION_LABEL[d]}</span>
+                <span className="tabular-nums text-muted">
+                  {n} {n === 1 ? 'time' : 'times'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
     </div>
   );
 }

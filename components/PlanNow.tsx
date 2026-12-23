@@ -1,4 +1,5 @@
 import { boxEnd, formatMinute, minuteOfDay, nowAndNext, startBox, todaysBoxes } from '@/lib/plan';
+import { isClosed, isEvening } from '@/lib/shutdown';
 import { useKanso } from '@/lib/store';
 import { useNow } from '@/lib/useNow';
 import { Button, Card } from './ui';
@@ -10,7 +11,7 @@ export function PlanNow() {
   const { focusState, update } = data;
   const boxes = todaysBoxes(data, now);
   const { current, next } = nowAndNext(boxes, minuteOfDay(now));
-  const openPlan = () => browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html#plan') });
+  const open = (part: '#plan' | '#shutdown') => browser.tabs.create({ url: browser.runtime.getURL(`/dashboard.html${part}`) });
 
   return (
     // A block waiting to be started comes first in the popup.
@@ -36,10 +37,15 @@ export function PlanNow() {
       )}
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="text-muted">{boxes.length ? `${boxes.filter((b) => b.done).length} of ${boxes.length} blocks done` : 'Give each task a time.'}</span>
-        <button type="button" className="font-medium text-accent hover:underline" onClick={openPlan}>
+        <button type="button" className="font-medium text-accent hover:underline" onClick={() => open('#plan')}>
           {boxes.length ? 'Open day plan' : 'Plan your day'}
         </button>
       </div>
+      {isEvening(data, minuteOfDay(now)) && !isClosed(data) && (
+        <Button size="sm" onClick={() => open('#shutdown')}>
+          Finish your day
+        </Button>
+      )}
     </Card>
   );
 }

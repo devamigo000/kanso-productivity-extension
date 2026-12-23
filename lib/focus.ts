@@ -1,3 +1,5 @@
+import { countFocus, notePlanned } from './timing';
+import { todayKey } from './day';
 import type { FocusConfig, FocusMode, FocusState, Goal, KansoData } from './types';
 
 export const MODE_LABEL: Record<FocusMode, string> = {
@@ -12,12 +14,7 @@ export function modeMinutes(config: FocusConfig, mode: FocusMode): number {
   return config.longBreakMinutes;
 }
 
-export function todayKey(now = new Date()): string {
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
+export { todayKey };
 
 export function completedToday(state: FocusState): number {
   return state.completedDate === todayKey() ? state.completedToday : 0;
@@ -31,8 +28,10 @@ export function nextMode(state: FocusState, justFinished: FocusMode): FocusMode 
 
 export function startFocus(data: KansoData, mode: FocusMode, goal: Goal | null = null, minutes = modeMinutes(data.focusConfig, mode)): KansoData {
   const now = Date.now();
+  // Focus may give way to other focus, so keep the time it had.
+  data = countFocus(data, now);
   const { focusState } = data;
-  const next: FocusState = { ...focusState, isActive: true, mode, startedAt: now, endTime: now + minutes * 60_000 };
+  const next: FocusState = { ...focusState, isActive: true, mode, startedAt: now, countedTo: null, endTime: now + minutes * 60_000 };
   // A break keeps the note prompt and the last note; a new focus session replaces them.
   if (mode === 'work') {
     const text = goal?.text.trim() ?? '';
@@ -41,12 +40,12 @@ export function startFocus(data: KansoData, mode: FocusMode, goal: Goal | null =
     // Continuing the same work keeps the note in view.
     if (focusState.resume?.goal.text !== text) next.resume = null;
   }
-  return { ...data, focusState: next };
+  return notePlanned({ ...data, focusState: next });
 }
 
 /** What changes when a session ends, early or not. Ending focus asks for a note on where the user left off. */
 function ended(state: FocusState): Partial<FocusState> {
-  const base = { isActive: false, startedAt: null, endTime: null, goal: null };
+  const base = { isActive: false, startedAt: null, endTime: null, countedTo: null, goal: null };
   return state.isActive && state.mode === 'work' ? { ...base, wrapUp: state.goal ?? { text: '' } } : base;
 }
 
@@ -58,11 +57,13 @@ export function saveResumeNote(data: KansoData, note: string): KansoData {
 }
 
 export function stopFocus(data: KansoData): KansoData {
+  data = countFocus(data);
   return { ...data, focusState: { ...data.focusState, ...ended(data.focusState) } };
 }
 
 /** Mark the running session as finished and suggest the next mode. */
 export function finishFocus(data: KansoData): KansoData {
+  data = countFocus(data);
   const { focusState } = data;
   const finished = focusState.mode;
   let count = completedToday(focusState);

@@ -15,8 +15,13 @@ export function exportMarkdown(data: KansoData): string {
   out.push('## Tasks', '');
   if (!data.tasks.length) out.push('_None_');
   for (const t of data.tasks) {
-    out.push(`- [${t.completed ? 'x' : ' '}] ${t.text}${t.sourceUrl ? ` (${t.sourceUrl})` : ''}`);
+    const marks = [t.important && 'important', t.urgent && 'urgent'].filter(Boolean).join(', ');
+    out.push(`- [${t.completed ? 'x' : ' '}] ${t.text}${marks ? ` [${marks}]` : ''}${t.sourceUrl ? ` (${t.sourceUrl})` : ''}`);
+    if (t.why) out.push(`  - Why: ${t.why}`);
+    if (t.firstStep) out.push(`  - First step: ${t.firstStep}`);
   }
+
+  if (data.thoughts.length) out.push('', '## Kept for your break', '', ...data.thoughts.map((t) => `- ${t.text}`));
 
   for (const plan of [data.dayPlan, data.nextPlan].filter((p) => p.boxes.length)) {
     out.push('', `## Day plan for ${plan.date}`, '');
@@ -68,7 +73,7 @@ export function parseImport(text: string): KansoData {
   const data = withDefaults(raw);
   if (!data.workspaces.length) data.workspaces = withDefaults(undefined).workspaces;
   // Never import a running timer.
-  data.focusState = { ...data.focusState, isActive: false, startedAt: null, endTime: null, goal: null };
+  data.focusState = { ...data.focusState, isActive: false, startedAt: null, endTime: null, countedTo: null, goal: null };
   return data;
 }
 
