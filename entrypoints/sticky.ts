@@ -6,7 +6,7 @@
 import { checklistItem, checklistProgress, toggleChecklist } from '@/lib/checklist';
 import { NOTES_CHANGED, send, type Message, type NotesHere } from '@/lib/messages';
 import { NOTE_COLOR_KEYS, NOTE_COLORS, noteColor, type NoteColor } from '@/lib/noteColors';
-import { formatVideoTime, mainVideo, parseVideoTime, VIDEO_TIME } from '@/lib/video';
+import { addVideoLine, formatVideoTime, mainVideo, parseVideoTime, VIDEO_TICK_MS, VIDEO_TIME } from '@/lib/video';
 
 const HOST_ID = 'kanso-sticky-host';
 /** The note being written, before it is saved. */
@@ -30,7 +30,8 @@ const CSS = `
 .note.moved { width: 280px; }
 .bar { display: flex; align-items: center; gap: 2px; font-size: 11px; color: var(--muted); cursor: grab; touch-action: none; user-select: none; }
 .bar span { flex: 1; }
-.tools { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
 button { font: inherit; font-size: 12px; color: var(--muted); background: none; border: 0; border-radius: 4px; padding: 2px 6px; cursor: pointer; }
 button:hover { color: var(--fg); }
 button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -247,17 +248,23 @@ export default defineUnlistedScript(() => {
       return swatch;
     });
     tools.append(...swatches, element('span', 'gap'));
-    if (mainVideo()) {
-      tools.append(
-        button('▶ Time', "Add the video's time", () => {
-          const video = mainVideo();
-          if (!video) return;
-          const before = area.value.slice(0, area.selectionStart);
-          area.setRangeText(`${before && !/\s$/.test(before) ? ' ' : ''}${formatVideoTime(video.currentTime)} `, area.selectionStart, area.selectionEnd, 'end');
-          area.focus();
-        }),
-      );
-    }
+    const addTime = button('', "Add a line with the video's time", () => {
+      const video = mainVideo();
+      if (!video) return;
+      area.value = addVideoLine(area.value, video.currentTime);
+      area.focus();
+      area.setSelectionRange(area.value.length, area.value.length);
+      area.scrollTop = area.scrollHeight;
+    }, 'time');
+    const showTime = () => {
+      const video = mainVideo();
+      addTime.hidden = !video;
+      if (video) addTime.textContent = `▶ Add ${formatVideoTime(video.currentTime)}`;
+    };
+    showTime();
+    tools.append(addTime);
+    // Runs until the editor is gone. It goes on the page right after this.
+    const timer = setInterval(() => (area.isConnected ? showTime() : clearInterval(timer)), VIDEO_TICK_MS);
     tools.append(
       button('☑ List', 'Turn each line into a box to tick', () => {
         area.value = toggleChecklist(area.value);

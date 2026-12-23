@@ -1,19 +1,44 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { addNote } from '@/lib/data';
 import { hostOf } from '@/lib/domains';
 import type { NoteColor } from '@/lib/noteColors';
 import { requestNoteAccess } from '@/lib/notes';
 import { useKanso } from '@/lib/store';
-import { formatVideoTime, videoSeconds } from '@/lib/video';
+import { addVideoLine, formatVideoTime, VIDEO_TICK_MS, videoSeconds } from '@/lib/video';
 import { formatWhen } from '@/lib/when';
 import { ChecklistButton, ColorField, WhereField, type Where } from './NoteFields';
 import { WhenPicker } from './WhenPicker';
 import { Button, inputClass } from './ui';
 
 /** The time of the video in a tab. Nothing if it has none, or if the browser doesn't let Kanso look at the page. */
-async function readVideoTime(tabId: number): Promise<string | undefined> {
+async function readVideo(tabId: number): Promise<number | undefined> {
   const [found] = await browser.scripting.executeScript({ target: { tabId }, func: videoSeconds }).catch(() => []);
-  return typeof found?.result === 'number' ? formatVideoTime(found.result) : undefined;
+  return typeof found?.result === 'number' ? found.result : undefined;
+}
+
+/** The time of the video in a tab, kept up to date while it plays. */
+function useVideoTime(tabId: number | undefined): string | undefined {
+  const [time, setTime] = useState<string>();
+  useEffect(() => {
+    if (tabId === undefined) return;
+    let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    const tick = async () => {
+      const seconds = await readVideo(tabId);
+      if (stopped) return;
+      setTime(seconds === undefined ? undefined : formatVideoTime(seconds));
+      // A video can still appear, but there's no hurry until it does.
+      timer = setTimeout(tick, seconds === undefined ? 1000 : VIDEO_TICK_MS);
+    };
+    void tick();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      setTime(undefined);
+    };
+  }, [tabId]);
+  return time;
 }
 
 interface StickyFormProps {
@@ -32,12 +57,8 @@ export function StickyForm({ url, tabId, draft = '', onSaved }: StickyFormProps)
   const [color, setColor] = useState<NoteColor>();
   const [focusOnly, setFocusOnly] = useState(false);
   const [remindAt, setRemindAt] = useState<number>();
-  const [videoTime, setVideoTime] = useState<string>();
+  const videoTime = useVideoTime(tabId);
   const area = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    if (tabId !== undefined) void readVideoTime(tabId).then(setVideoTime);
-  }, [tabId]);
 
   const ready = !!content.trim() && (where.pin !== 'places' || !!where.places?.length);
   const save = async () => {
@@ -48,9 +69,15 @@ export function StickyForm({ url, tabId, draft = '', onSaved }: StickyFormProps)
     await update((d) => addNote(d, note));
     onSaved(await access);
   };
-  const addVideoTime = () => {
-    setContent(`${content && !content.endsWith('\n') ? `${content}\n` : content}${videoTime} `);
-    area.current?.focus();
+  const addVideoTime = async () => {
+    // Read again, so the line gets the moment of the click.
+    const seconds = tabId === undefined ? undefined : await readVideo(tabId);
+    const box = area.current;
+    if (seconds === undefined || !box) return;
+    flushSync(() => setContent((text) => addVideoLine(text, seconds)));
+    box.focus();
+    box.setSelectionRange(box.value.length, box.value.length);
+    box.scrollTop = box.scrollHeight;
   };
 
   return (
@@ -69,7 +96,7 @@ export function StickyForm({ url, tabId, draft = '', onSaved }: StickyFormProps)
         <ColorField color={color} onChange={setColor} />
         <span className="ml-auto flex">
           {videoTime && (
-            <Button size="sm" variant="ghost" onClick={addVideoTime} title="Add the time the video is at">
+            <Button size="sm" variant="ghost" className="tabular-nums" onClick={addVideoTime} aria-label="Add a line with the video's time" title="Add a line with the video's time">
               ▶ Add {videoTime}
             </Button>
           )}

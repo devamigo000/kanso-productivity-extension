@@ -13,6 +13,14 @@ export function formatVideoTime(seconds: number): string {
   return hours ? `${hours}:${pad(minutes)}:${pad(s % 60)}` : `${minutes}:${pad(s % 60)}`;
 }
 
+/** Add a line for a moment in the video to a note, ready to write what happens there. */
+export function addVideoLine(text: string, seconds: number): string {
+  return `${text}${!text || text.endsWith('\n') ? '' : '\n'}${formatVideoTime(seconds)} `;
+}
+
+/** How often to look at a playing video, so the time shown keeps up with it. */
+export const VIDEO_TICK_MS = 250;
+
 /** The page's biggest video, which is the one the user is watching. */
 export function mainVideo(): HTMLVideoElement | undefined {
   return [...document.querySelectorAll('video')]
