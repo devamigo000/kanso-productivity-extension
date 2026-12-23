@@ -23,7 +23,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 - [Install from source](#install-from-source)
 - [Set up Google sign-in](#set-up-google-sign-in)
 - [Getting started](#getting-started)
-- [Keyboard shortcut](#keyboard-shortcut)
+- [Keyboard shortcuts](#keyboard-shortcuts)
 - [Privacy and permissions](#privacy-and-permissions)
 - [Development](#development)
 
@@ -54,7 +54,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 ### Capture
 
 - **Tasks and notes:** add them from the popup, or save the current page.
-- **Sticky notes:** leave a note on a page or a whole site and see it there when you come back.
+- **Sticky notes:** put a note on a page, a section of a site, several sites or every website. Notes can be checklists, have colors, move anywhere on the page, link to moments in a video, find a highlight again, or show only during focus sessions. Hide them all before you share your screen.
 - **Reminders:** set a time on a task or note and get a notification.
 - **Right-click menu:** save selected text as a highlight with a link to its source, turn it into a task, or save a link or page.
 - **Text snippets:** type a trigger such as `/sig` or `/standup` in a text box and it expands into your template. Templates can use `{{date}}`, `{{time}}` and `{{clipboard}}`.
@@ -143,7 +143,7 @@ Until you publish the app under **Audience** in the Google Auth Platform, only t
 
 Schedules, routines, strict mode, the pause page, time limits, feed hiding, focus sounds, auto-archive, snippets and sync are off until you set them up in Settings. The ⌂ button opens the dashboard and ◧ opens the side panel.
 
-## Keyboard shortcut
+## Keyboard shortcuts
 
 | Browser | Open the command palette |
 | --- | --- |
@@ -151,7 +151,9 @@ Schedules, routines, strict mode, the pause page, time limits, feed hiding, focu
 | Chrome and Edge (Mac) | `Cmd+Shift+K` |
 | Firefox | `Alt+Shift+K` |
 
-In Chrome you can change it at `chrome://extensions/shortcuts`.
+`Alt+Shift+S` writes a sticky note in every browser.
+
+In Chrome you can change them at `chrome://extensions/shortcuts`.
 
 ## Privacy and permissions
 
@@ -163,7 +165,7 @@ Kanso asks for no website access when you install it. These are requested only w
 | --- | --- |
 | "Stay focused" page | The site you're blocking |
 | Pause before opening | The site you're pausing |
-| Sticky notes | The site you put a note on |
+| Sticky notes | The sites you put a note on, or all sites if you choose "Show on every website" |
 | Feed hiding | YouTube, TikTok, Instagram, Facebook, X, LinkedIn or Reddit, one at a time |
 | Text snippets | All sites, to notice triggers as you type. What you type is never stored or sent. |
 | `{{clipboard}}` in snippets | Reading the clipboard |

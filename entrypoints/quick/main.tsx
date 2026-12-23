@@ -48,14 +48,13 @@ function Sticky({ tab }: { tab: Browser.tabs.Tab }) {
       await browser.storage.session.remove('stickyDraft');
     });
   }, []);
-  if (!canPin(tab.url) || tab.incognito) {
-    return <p className="text-sm text-muted">{tab.incognito ? "Sticky notes don't work in private windows." : "This page can't have a sticky note."}</p>;
-  }
+  // The browser's own pages and private windows can't have one, but the note can still go on other sites.
+  const url = canPin(tab.url) && !tab.incognito ? tab.url : undefined;
   return (
     <>
       <h1 className="text-base font-semibold">New sticky note</h1>
-      <p className="truncate text-sm text-muted">{tab.title}</p>
-      {draft !== null && <StickyForm url={tab.url} draft={draft} onSaved={() => window.close()} />}
+      {url && <p className="truncate text-sm text-muted">{tab.title}</p>}
+      {draft !== null && <StickyForm url={url} tabId={url ? tab.id : undefined} draft={draft} onSaved={() => window.close()} />}
     </>
   );
 }

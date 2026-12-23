@@ -47,7 +47,7 @@ UNIVERSAL SEARCH
 CAPTURE IN TWO CLICKS
 • Right-click selected text to save it as a highlight with its source link
 • Add tasks and notes from the popup, or save the current page
-• Sticky notes: leave a note on a page or a whole site and see it when you come back
+• Sticky notes: put a note on a page, a section, several sites or every website, with checklists, colors, reminders and links to moments in a video
 • Set a reminder on any task or note
 • Text snippets: type /sig or /standup in any text box to expand templates with {{date}}, {{time}} and {{clipboard}}
 
@@ -83,9 +83,9 @@ Kanso helps users stay focused and organized while browsing: a focus timer with 
 - **declarativeNetRequest:** Block the sites the user lists during a focus session or at times the user set, show the pause page before sites on the user's pause list, and block sites that reached the user's daily time limit.
 - **notifications:** Tell the user when a focus session or break ends, a schedule starts or ends, a time limit is close, a snoozed tab is back or a task or note reminder is due.
 - **contextMenus:** Add "Save highlight / link / page to Kanso", "Add as Kanso task", "Add sticky note to this page" and "Snooze tab" to the right-click menu.
-- **scripting:** Inject the command palette into the current tab when the user presses the shortcut; show the user's own sticky notes on pages of sites they granted access to; register the optional feed-hiding and snippet scripts after the user turns them on and grants site access.
+- **scripting:** Inject the command palette into the current tab when the user presses the shortcut; show the user's own sticky notes on pages of sites they granted access to; read the current time of the page's video when the user writes a sticky note, to offer it as a link; register the optional feed-hiding and snippet scripts after the user turns them on and grants site access.
 - **activeTab:** Get temporary access to the current tab only when the user invokes the command palette.
-- **Optional host permissions (`*://*/*`, `<all_urls>`):** Nothing is requested at install. Requested only when the user acts: one site at a time for blocked sites (to show Kanso's "Stay focused" page instead of an error), for sites on the pause list, for a site the user puts a sticky note on (to show the note there), and for feed hiding on YouTube/TikTok/Instagram/Facebook/X/LinkedIn/Reddit; all sites only when the user turns on text snippets, which must detect triggers in any text field.
+- **Optional host permissions (`*://*/*`, `<all_urls>`):** Nothing is requested at install. Requested only when the user acts: one site at a time for blocked sites (to show Kanso's "Stay focused" page instead of an error), for sites on the pause list, for the sites the user puts a sticky note on (to show the note there), and for feed hiding on YouTube/TikTok/Instagram/Facebook/X/LinkedIn/Reddit; all sites only when the user turns on text snippets, which must detect triggers in any text field, or sets a sticky note to show on every website.
 - **Optional clipboardRead:** Requested only if the user allows the {{clipboard}} snippet placeholder.
 - **Remote code:** No, Kanso does not use remote code. All code is in the package.
 

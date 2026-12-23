@@ -1,4 +1,5 @@
 import type { FeedParts, FeedSite } from './feedSites';
+import type { NoteColor } from './noteColors';
 
 export type Theme = 'light' | 'dark' | 'oled' | 'system';
 export type FocusMode = 'work' | 'shortBreak' | 'longBreak';
@@ -47,8 +48,16 @@ export interface Note {
   content: string;
   highlightText?: string;
   sourceUrl?: string;
-  /** Show the note as a card when the user visits sourceUrl's page, or any page of its site. */
-  pin?: 'page' | 'site';
+  /** Show the note as a card on sourceUrl's page, any page of its site, the addresses in `places`, or every website. */
+  pin?: 'page' | 'site' | 'places' | 'everywhere';
+  /** For pin 'places': sites or parts of sites, such as github.com/acme/app. */
+  places?: string[];
+  /** Show the card only while a focus session runs. */
+  focusOnly?: boolean;
+  /** Missing means yellow. */
+  color?: NoteColor;
+  /** Where the user moved the card, as fractions of the window. Missing means the corner. */
+  position?: { x: number; y: number };
   /** The card is folded up. */
   minimized?: boolean;
   /** When to show a reminder (ms). Cleared once it has been shown. */

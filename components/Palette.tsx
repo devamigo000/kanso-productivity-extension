@@ -68,6 +68,13 @@ function buildItems(data: PaletteData, query: string, filter: Filter): Item[] {
       ? [action('duplicates', `Close ${data.duplicates} duplicate ${data.duplicates === 1 ? 'tab' : 'tabs'}`, { kind: 'close-duplicates' })]
       : []),
     action('sticky', 'Add sticky note to this page', { kind: 'sticky-note', text: '' }),
+    ...(data.stickyNotes === 'none'
+      ? []
+      : [
+          data.stickyNotes === 'hidden'
+            ? action('show-notes', 'Show sticky notes', { kind: 'hide-notes', hidden: false })
+            : action('hide-notes', 'Hide all sticky notes', { kind: 'hide-notes', hidden: true }),
+        ]),
     action('dashboard', 'Open Kanso dashboard', { kind: 'dashboard' }),
     action('settings', 'Open Kanso settings', { kind: 'settings' }),
   ];

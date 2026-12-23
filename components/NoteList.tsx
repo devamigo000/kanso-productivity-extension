@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { releaseAccess } from '@/lib/access';
+import { releaseNoteAccess } from '@/lib/access';
 import { deleteNote, updateNote } from '@/lib/data';
 import { hostOf } from '@/lib/domains';
-import { canPin, canShowNotes, requestNoteAccess } from '@/lib/notes';
+import { canPin, hasNoteAccess, requestNoteAccess } from '@/lib/notes';
 import { useKanso } from '@/lib/store';
 import type { Note } from '@/lib/types';
 import { formatWhen } from '@/lib/when';
+import { ChecklistButton, ColorField, NoteText, WhereField, type Where } from './NoteFields';
 import { WhenPicker } from './WhenPicker';
 import { Button, Card, inputClass } from './ui';
 
@@ -19,20 +20,21 @@ export function NoteCard({ note: n, className = '' }: { note: Note; className?: 
   const change = (patch: Parameters<typeof updateNote>[2]) => update((d) => updateNote(d, n.id, patch));
 
   const url = canPin(n.sourceUrl) ? n.sourceUrl : null;
-  const checkUrl = n.pin && url;
+  // Notes are new objects after every change, so go by what decides the answer.
+  const whereKey = JSON.stringify([n.pin, n.places, n.sourceUrl]);
   useEffect(() => {
-    if (!checkUrl) return;
-    const check = () => void canShowNotes(checkUrl).then(setAllowed);
+    if (!n.pin) return;
+    const check = () => void hasNoteAccess(n).then(setAllowed);
     check();
     browser.permissions.onAdded.addListener(check);
     return () => browser.permissions.onAdded.removeListener(check);
-  }, [checkUrl]);
+  }, [whereKey]);
 
-  const setPin = async (pin: Note['pin']) => {
-    const access = pin && url ? requestNoteAccess(url) : null;
-    await change({ pin });
+  const setWhere = async ({ pin, places }: Where) => {
+    const access = pin ? requestNoteAccess({ pin, places, sourceUrl: n.sourceUrl }) : null;
+    await change({ pin, places });
     if (access) setAllowed(await access);
-    else await releaseAccess(hostOf(n.sourceUrl));
+    await releaseNoteAccess(n);
   };
   const saveText = () => {
     if (draft === null) return;
@@ -42,7 +44,7 @@ export function NoteCard({ note: n, className = '' }: { note: Note; className?: 
   };
   const remove = async () => {
     await update((d) => deleteNote(d, n.id));
-    await releaseAccess(hostOf(n.sourceUrl));
+    await releaseNoteAccess(n);
   };
 
   return (
@@ -65,10 +67,11 @@ export function NoteCard({ note: n, className = '' }: { note: Note; className?: 
             <Button size="sm" variant="ghost" onClick={() => setDraft(null)}>
               Cancel
             </Button>
+            <ChecklistButton text={draft} onChange={setDraft} />
           </div>
         </div>
       ) : (
-        n.content && <p className="whitespace-pre-wrap break-words text-sm">{n.content}</p>
+        n.content && <NoteText content={n.content} onChange={(content) => change({ content })} />
       )}
       {n.remindAt && <p className="mt-1 text-xs text-muted">Reminder: {formatWhen(n.remindAt)}</p>}
       <div className="mt-1 flex items-center gap-1 text-xs text-muted">
@@ -108,25 +111,28 @@ export function NoteCard({ note: n, className = '' }: { note: Note; className?: 
           />
         </div>
       )}
-      {url && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
-          <select
-            className="rounded border border-border bg-surface px-1 py-0.5 text-xs"
-            value={n.pin ?? ''}
-            onChange={(e) => setPin((e.target.value || undefined) as Note['pin'])}
-            aria-label="Show this note on its website"
-          >
-            <option value="">Not shown on the site</option>
-            <option value="page">Show on this page</option>
-            <option value="site">Show on the whole site</option>
-          </select>
-          {n.pin && !allowed && (
-            <button type="button" className="text-accent hover:underline" onClick={() => requestNoteAccess(url).then(setAllowed)}>
-              Allow access to show it
-            </button>
-          )}
-        </div>
-      )}
+      <div className="mt-1.5 flex flex-col gap-1.5">
+        <WhereField url={url ?? undefined} where={n} onChange={setWhere} saved />
+        {n.pin && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted">
+            <ColorField color={n.color} onChange={(color) => change({ color })} />
+            <label className="flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={!!n.focusOnly}
+                onChange={(e) => change({ focusOnly: e.target.checked || undefined })}
+                className="accent-[var(--k-accent)]"
+              />
+              Only during focus sessions
+            </label>
+            {!allowed && (
+              <button type="button" className="text-accent hover:underline" onClick={() => requestNoteAccess(n).then(setAllowed)}>
+                Allow access to show it
+              </button>
+            )}
+          </div>
+        )}
+      </div>
     </Card>
   );
 }
