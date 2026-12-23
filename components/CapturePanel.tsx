@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useKanso } from '@/lib/store';
 import { addNote, addTask, byImportance, deleteTask, setReminder, toggleTask } from '@/lib/data';
+import type { Note } from '@/lib/types';
 import { formatWhen } from '@/lib/when';
 import { canPin, loadNotesHidden, notesFor, onNotesHidden, setNotesHidden } from '@/lib/notes';
 import { ItemDialog, OpenText, SourceLink } from './ItemDialog';
@@ -33,7 +34,10 @@ function useCurrentPage(): Browser.tabs.Tab | undefined {
 /** `focusId`: a task or note to open and mark, when Kanso was opened to show it. */
 export function CapturePanel({ focusId }: { focusId?: string }) {
   const { tasks, notes, update } = useKanso();
-  const [kind, setKind] = useState<Kind>('task');
+  const [kind, setKind] = useState<Kind>(() => {
+    const note = notes.find((n) => n.id === focusId);
+    return !note ? 'task' : note.pin ? 'sticky' : 'note';
+  });
   const [text, setText] = useState('');
   const [marks, setMarks] = useState<Marks>({});
   /** The task or note in the larger view. */
@@ -41,13 +45,23 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
   const page = useCurrentPage();
   const pageUrl = !page?.incognito && canPin(page?.url) ? page.url : null;
   const here = pageUrl ? notesFor(notes, pageUrl) : [];
-  const others = notes.filter((n) => !here.includes(n));
+  const plainNotes = notes.filter((n) => !n.pin);
+  const otherStickies = notes.filter((n) => n.pin && !here.includes(n));
   const [saved, setSaved] = useState('');
+  /** Counts saved sticky notes, to start with an empty form after each. */
+  const [stickyCount, setStickyCount] = useState(0);
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
     void loadNotesHidden().then(setHidden);
     return onNotesHidden(setHidden);
   }, []);
+  // Choosing where a note shows moves it to the other list, so say where it went.
+  const pinned = useRef(new Map<string, boolean>());
+  useEffect(() => {
+    const moved = notes.find((n) => pinned.current.has(n.id) && pinned.current.get(n.id) !== !!n.pin);
+    if (moved) setSaved(`Moved to ${KIND_LABEL[moved.pin ? 'sticky' : 'note']}.`);
+    pinned.current = new Map(notes.map((n) => [n.id, !!n.pin]));
+  }, [notes]);
   /** The task whose reminder is being set. */
   const [reminding, setReminding] = useState<string | null>(null);
 
@@ -71,12 +85,22 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
       return;
     }
     await update((d) => addNote(d, { content: tab.title || tab.url!, sourceUrl: tab.url }));
-    setSaved('Page saved.');
+    setSaved(kind === 'note' ? 'Page saved.' : 'Page saved in Note.');
     setTimeout(() => setSaved(''), 1500);
   };
 
   const openTasks = byImportance(tasks.filter((t) => !t.completed));
   const doneTasks = tasks.filter((t) => t.completed);
+
+  const noteList = (list: Note[]) => (
+    <ul className="flex flex-col gap-2">
+      {list.map((n) => (
+        <li key={n.id} id={`item-${n.id}`} className={`rounded-lg ${marked(n.id)}`}>
+          <NoteCard note={n} onOpen={() => setOpened(n.id)} />
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <div>
@@ -100,11 +124,11 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
         </div>
         {kind === 'sticky' ? (
           <StickyForm
-            key={pageUrl}
+            key={`${pageUrl} ${stickyCount}`}
             url={pageUrl ?? undefined}
             tabId={pageUrl ? page?.id : undefined}
             onSaved={(shown) => {
-              setKind('note');
+              setStickyCount((c) => c + 1);
               setSaved(shown ? 'Sticky note saved.' : "Saved. Without site access, Kanso's icon shows a count on its pages instead.");
             }}
           />
@@ -136,94 +160,99 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
               Add {kind}
             </Button>
             <Button onClick={savePage}>Save this page</Button>
-            {saved && <span role="status" className="text-xs text-muted">{saved}</span>}
           </div>
         )}
+        {saved && <p role="status" className="text-xs text-muted">{saved}</p>}
       </Card>
 
-      {notes.some((n) => n.pin) && (
-        <p className="mt-2 flex items-center justify-between text-xs text-muted">
-          {hidden ? 'All sticky notes are hidden.' : 'About to share your screen?'}
-          <button type="button" className="text-accent hover:underline" onClick={() => setNotesHidden(!hidden)}>
-            {hidden ? 'Show sticky notes' : 'Hide all sticky notes'}
-          </button>
-        </p>
-      )}
-
-      {here.length > 0 && (
+      {kind === 'task' && (
         <>
-          <SectionTitle>Sticky notes here</SectionTitle>
-          <ul className="flex flex-col gap-2">
-            {here.map((n) => (
-              <li key={n.id} id={`item-${n.id}`}>
-                <NoteCard note={n} onOpen={() => setOpened(n.id)} />
-              </li>
-            ))}
-          </ul>
+          <SectionTitle>Tasks</SectionTitle>
+          {tasks.length === 0 ? (
+            <Empty>No tasks yet.</Empty>
+          ) : (
+            <ul className="flex flex-col gap-0.5">
+              {[...openTasks, ...doneTasks].map((t) => (
+                <li key={t.id} id={`item-${t.id}`} className={`group flex flex-wrap items-start gap-2 rounded px-1 py-1 hover:bg-surface-2 ${marked(t.id)}`}>
+                  <input
+                    type="checkbox"
+                    checked={t.completed}
+                    onChange={() => update((d) => toggleTask(d, t.id))}
+                    className="mt-0.5 accent-[var(--k-accent)]"
+                    aria-label={`Mark "${t.text}" ${t.completed ? 'not done' : 'done'}`}
+                  />
+                  <OpenText label={`Task: ${t.text.slice(0, 80)}`} onOpen={() => setOpened(t.id)} className="min-w-0 flex-1 text-sm">
+                    <p className={`line-clamp-3 break-words ${t.completed ? 'text-muted line-through' : ''}`}>
+                      {t.text}
+                      {t.sourceUrl && <SourceLink url={t.sourceUrl} text={t.text} />}
+                    </p>
+                    <TaskInfo task={t} />
+                    {t.remindAt && <p className="text-xs text-muted">Reminder: {formatWhen(t.remindAt)}</p>}
+                  </OpenText>
+                  {!t.completed && (
+                    <button
+                      type="button"
+                      onClick={() => (t.remindAt ? update((d) => setReminder(d, t.id, undefined)) : setReminding(reminding === t.id ? null : t.id))}
+                      aria-expanded={t.remindAt ? undefined : reminding === t.id}
+                      className="rounded px-1 text-xs text-muted hover:text-fg"
+                    >
+                      {t.remindAt ? 'Cancel reminder' : 'Remind me'}
+                    </button>
+                  )}
+                  {!t.completed && <ImportantButton task={t} />}
+                  <DeleteButton label="Delete task" onClick={() => update((d) => deleteTask(d, t.id))} />
+                  {reminding === t.id && (
+                    <div className="basis-full pl-6">
+                      <WhenPicker
+                        label="Remind me…"
+                        onPick={(time) => {
+                          setReminding(null);
+                          void update((d) => setReminder(d, t.id, time));
+                        }}
+                      />
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
 
-      <SectionTitle>Tasks</SectionTitle>
-      {tasks.length === 0 ? (
-        <Empty>No tasks yet.</Empty>
-      ) : (
-        <ul className="flex flex-col gap-0.5">
-          {[...openTasks, ...doneTasks].map((t) => (
-            <li key={t.id} id={`item-${t.id}`} className={`group flex flex-wrap items-start gap-2 rounded px-1 py-1 hover:bg-surface-2 ${marked(t.id)}`}>
-              <input
-                type="checkbox"
-                checked={t.completed}
-                onChange={() => update((d) => toggleTask(d, t.id))}
-                className="mt-0.5 accent-[var(--k-accent)]"
-                aria-label={`Mark "${t.text}" ${t.completed ? 'not done' : 'done'}`}
-              />
-              <OpenText label={`Task: ${t.text.slice(0, 80)}`} onOpen={() => setOpened(t.id)} className="min-w-0 flex-1 text-sm">
-                <p className={`line-clamp-3 break-words ${t.completed ? 'text-muted line-through' : ''}`}>
-                  {t.text}
-                  {t.sourceUrl && <SourceLink url={t.sourceUrl} text={t.text} />}
-                </p>
-                <TaskInfo task={t} />
-                {t.remindAt && <p className="text-xs text-muted">Reminder: {formatWhen(t.remindAt)}</p>}
-              </OpenText>
-              {!t.completed && (
-                <button
-                  type="button"
-                  onClick={() => (t.remindAt ? update((d) => setReminder(d, t.id, undefined)) : setReminding(reminding === t.id ? null : t.id))}
-                  aria-expanded={t.remindAt ? undefined : reminding === t.id}
-                  className="rounded px-1 text-xs text-muted hover:text-fg"
-                >
-                  {t.remindAt ? 'Cancel reminder' : 'Remind me'}
-                </button>
-              )}
-              {!t.completed && <ImportantButton task={t} />}
-              <DeleteButton label="Delete task" onClick={() => update((d) => deleteTask(d, t.id))} />
-              {reminding === t.id && (
-                <div className="basis-full pl-6">
-                  <WhenPicker
-                    label="Remind me…"
-                    onPick={(time) => {
-                      setReminding(null);
-                      void update((d) => setReminder(d, t.id, time));
-                    }}
-                  />
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
+      {kind === 'note' && (
+        <>
+          <SectionTitle>Notes and highlights</SectionTitle>
+          {plainNotes.length === 0 ? (
+            <Empty>No notes yet. To save a highlight, right-click selected text on any page and choose "Save highlight to Kanso".</Empty>
+          ) : (
+            noteList(plainNotes)
+          )}
+        </>
       )}
 
-      <SectionTitle>Notes and highlights</SectionTitle>
-      {notes.length === 0 ? (
-        <Empty>Right-click selected text on any page and choose "Save highlight to Kanso".</Empty>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {others.map((n) => (
-            <li key={n.id} id={`item-${n.id}`} className={`rounded-lg ${marked(n.id)}`}>
-              <NoteCard note={n} onOpen={() => setOpened(n.id)} />
-            </li>
-          ))}
-        </ul>
+      {kind === 'sticky' && (
+        <>
+          {notes.some((n) => n.pin) && (
+            <p className="mt-2 flex items-center justify-between text-xs text-muted">
+              {hidden ? 'All sticky notes are hidden.' : 'About to share your screen?'}
+              <button type="button" className="text-accent hover:underline" onClick={() => setNotesHidden(!hidden)}>
+                {hidden ? 'Show sticky notes' : 'Hide all sticky notes'}
+              </button>
+            </p>
+          )}
+          {here.length > 0 && (
+            <>
+              <SectionTitle>Sticky notes here</SectionTitle>
+              {noteList(here)}
+            </>
+          )}
+          {(otherStickies.length > 0 || here.length === 0) && (
+            <>
+              <SectionTitle>{here.length > 0 ? 'Other sticky notes' : 'Sticky notes'}</SectionTitle>
+              {otherStickies.length > 0 ? noteList(otherStickies) : <Empty>No sticky notes yet.</Empty>}
+            </>
+          )}
+        </>
       )}
 
       {opened && <ItemDialog key={opened} id={opened} onClose={() => setOpened(null)} />}

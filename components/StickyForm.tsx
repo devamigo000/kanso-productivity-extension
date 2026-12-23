@@ -67,6 +67,8 @@ export function StickyForm({ url, tabId, draft = '', onSaved }: StickyFormProps)
     // Asked first but not waited for: the note is safe even if the browser closes the popup to ask.
     const access = requestNoteAccess(note);
     await update((d) => addNote(d, note));
+    // Saved, so a second press while the browser asks can't add it again.
+    setContent('');
     onSaved(await access);
   };
   const addVideoTime = async () => {

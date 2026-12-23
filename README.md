@@ -68,7 +68,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 
 ### Capture
 
-- **Tasks and notes:** add them from the popup, or save the current page. Click one to read it in a larger view.
+- **Tasks and notes:** add them from the popup, or save the current page. Tasks, notes and sticky notes each have their own list. Click one to read it in a larger view.
 - **First small step:** for a task that's hard to start, write one small step and when you'll take it. The reminder shows that step and starts the timer.
 - **Back to the text:** the link on a highlight or a task saved from a page opens that page at the saved text. If the text isn't there, the page opens as usual.
 - **Sticky notes:** put a note or checklist on a page, a site, several sites or every website, and take notes on videos with the exact time. See [Sticky notes](#sticky-notes).
@@ -187,7 +187,7 @@ Press `Alt+Shift+S` on any page, right-click and choose **Add sticky note to thi
 - **Focus notes:** tick **Only during focus sessions** to see a note only while the timer runs.
 - **On the page:** click a note to read it in a larger view, drag it anywhere, edit, minimize or delete it, or press **+** to add another. Pick one of five colors while you write.
 - **Highlights:** a highlight shown as a sticky note has **Find on page**, which takes you back to the text.
-- **Hide all:** hide every sticky note from the Capture tab or the command palette before you share your screen.
+- **Hide all:** hide every sticky note from **Capture > Sticky note** or the command palette before you share your screen.
 
 **Notes on videos**
 
