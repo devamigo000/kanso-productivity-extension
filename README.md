@@ -47,7 +47,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 ### Day plan
 
 - **Brain dump:** write down everything on your mind. Each line becomes a task.
-- **Important first:** star the tasks that matter and note why. They go to the top of the list and are suggested for your top 3.
+- **Important first:** mark a task as important or urgent while you add it, or later, and note why it matters. Important tasks go to the top of the list and are suggested for your top 3.
 - **Top 3:** pick the three that matter most today.
 - **Timeboxing:** drag a task onto the timeline, or press **Plan**, to give it a start time and a length. Blocks never overlap.
 - **Planned and actual time:** Kanso adds up the focus time each task really took, and suggests a better length when you plan similar work.

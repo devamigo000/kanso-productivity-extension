@@ -6,7 +6,7 @@ import { canPin, loadNotesHidden, notesFor, onNotesHidden, setNotesHidden } from
 import { ItemDialog, OpenText, SourceLink } from './ItemDialog';
 import { NoteCard } from './NoteList';
 import { StickyForm } from './StickyForm';
-import { ImportantButton, TaskInfo } from './TaskMarks';
+import { ImportantButton, MarkFields, TaskInfo, type Marks } from './TaskMarks';
 import { WhenPicker } from './WhenPicker';
 import { Button, Card, Empty, SectionTitle, inputClass } from './ui';
 
@@ -35,6 +35,7 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
   const { tasks, notes, update } = useKanso();
   const [kind, setKind] = useState<Kind>('task');
   const [text, setText] = useState('');
+  const [marks, setMarks] = useState<Marks>({});
   /** The task or note in the larger view. */
   const [opened, setOpened] = useState(focusId ?? null);
   const page = useCurrentPage();
@@ -58,8 +59,9 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
   const save = async () => {
     const value = text.trim();
     if (!value) return;
-    await update((d) => (kind === 'task' ? addTask(d, value) : addNote(d, { content: value })));
+    await update((d) => (kind === 'task' ? addTask(d, value, undefined, marks) : addNote(d, { content: value })));
     setText('');
+    setMarks({});
   };
 
   const savePage = async () => {
@@ -127,6 +129,7 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
             autoFocus
           />
         )}
+        {kind === 'task' && <MarkFields value={marks} onChange={setMarks} />}
         {kind !== 'sticky' && (
           <div className="flex items-center gap-2">
             <Button variant="primary" onClick={save} disabled={!text.trim()}>

@@ -75,8 +75,8 @@ export function addNote(data: KansoData, fields: Partial<Note> & { content: stri
   return { ...data, notes: [note, ...data.notes] };
 }
 
-export function addTask(data: KansoData, text: string, sourceUrl?: string): KansoData {
-  const task: Task = { id: newId(), text, completed: false, createdAt: Date.now(), sourceUrl };
+export function addTask(data: KansoData, text: string, sourceUrl?: string, details?: TaskDetails): KansoData {
+  const task: Task = { id: newId(), text, completed: false, createdAt: Date.now(), sourceUrl, ...details };
   return { ...data, tasks: [task, ...data.tasks] };
 }
 

@@ -34,7 +34,7 @@ import { lengthHint } from '@/lib/timing';
 import type { PlanStart, TimeBox } from '@/lib/types';
 import { useNow } from '@/lib/useNow';
 import { ItemDialog, OpenText } from './ItemDialog';
-import { ImportantButton, TaskInfo } from './TaskMarks';
+import { ImportantButton, MarkFields, TaskInfo, type Marks } from './TaskMarks';
 import { Button, Card, Empty, inputClass } from './ui';
 
 /** Height of one minute on the timeline. */
@@ -268,6 +268,7 @@ function BrainDump({ day, onPlan }: { day: PlanDay; onPlan: (item: Dragged) => v
   const data = useKanso();
   const { update } = data;
   const [text, setText] = useState('');
+  const [marks, setMarks] = useState<Marks>({});
   /** The task in the larger view. */
   const [opened, setOpened] = useState<string | null>(null);
   const topThree = todaysTopThree(data);
@@ -282,20 +283,27 @@ function BrainDump({ day, onPlan }: { day: PlanDay; onPlan: (item: Dragged) => v
     const value = text.trim();
     if (!value) return;
     setText('');
-    void update((d) => addTask(d, value));
+    setMarks({});
+    void update((d) => addTask(d, value, undefined, marks));
   };
 
   return (
     <Card className="flex flex-col gap-3 p-5">
       <h3 className="text-sm font-medium">Brain dump</h3>
-      <form onSubmit={add}>
+      <form onSubmit={add} className="flex flex-col gap-2">
         <input
           className={inputClass}
-          placeholder="What's on your mind? Press Enter to add"
+          placeholder="What's on your mind?"
           value={text}
           onChange={(e) => setText(e.target.value)}
           aria-label="Add a task"
         />
+        <div className="flex items-center justify-between gap-2">
+          <MarkFields value={marks} onChange={setMarks} />
+          <Button type="submit" size="sm" variant="primary" disabled={!text.trim()}>
+            Add
+          </Button>
+        </div>
       </form>
       {open.length === 0 ? (
         <Empty>Your open tasks show here.</Empty>

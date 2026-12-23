@@ -9,6 +9,7 @@ import type { Task } from '@/lib/types';
 import { formatWhen } from '@/lib/when';
 import { Dialog } from './Dialog';
 import { NoteCard } from './NoteList';
+import { MarkFields } from './TaskMarks';
 import { WhenPicker } from './WhenPicker';
 import { Button, inputClass } from './ui';
 
@@ -81,16 +82,7 @@ function TaskView({ task: t }: { task: Task }) {
       {t.sourceUrl && <SourceLink url={t.sourceUrl} text={t.text} full />}
       {!t.completed && (
         <>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={!!t.important} onChange={() => change({ important: !t.important || undefined })} className="accent-[var(--k-accent)]" />
-              Important
-            </label>
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={!!t.urgent} onChange={() => change({ urgent: !t.urgent || undefined })} className="accent-[var(--k-accent)]" />
-              Urgent
-            </label>
-          </div>
+          <MarkFields value={t} onChange={change} />
           <Detail label="Why does it matter?" placeholder="Such as: it wins us the client" value={t.why} onChange={(why) => change({ why })} />
           <Detail label="What is a small first step?" placeholder="Such as: open the report and write the title" value={t.firstStep} onChange={(firstStep) => change({ firstStep })} />
           <div className="flex flex-col gap-1.5 text-sm">

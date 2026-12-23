@@ -2,6 +2,27 @@ import { updateTask } from '@/lib/data';
 import { useKanso } from '@/lib/store';
 import type { Task } from '@/lib/types';
 
+export type Marks = Pick<Task, 'important' | 'urgent'>;
+
+/** Two boxes, for a task being added or changed. */
+export function MarkFields({ value, onChange }: { value: Marks; onChange: (marks: Marks) => void }) {
+  return (
+    <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+      {(['important', 'urgent'] as const).map((mark) => (
+        <label key={mark} className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={!!value[mark]}
+            onChange={(e) => onChange({ important: value.important, urgent: value.urgent, [mark]: e.target.checked || undefined })}
+            className="accent-[var(--k-accent)]"
+          />
+          {mark === 'important' ? 'Important' : 'Urgent'}
+        </label>
+      ))}
+    </div>
+  );
+}
+
 /** A star that marks a task as important, which moves it up the list. */
 export function ImportantButton({ task }: { task: Task }) {
   const update = useKanso((s) => s.update);
