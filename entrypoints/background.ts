@@ -12,6 +12,7 @@ import { canPin, canShowNotes, loadNotesHidden, notesFor, notesState, onNotesHid
 import { releaseNoteAccess } from '@/lib/access';
 import { tickItem } from '@/lib/checklist';
 import { runRoutine } from '@/lib/routines';
+import { boxEnd, formatMinute, markAnnounced, minuteOfDay, nowAndNext, todaysBoxes } from '@/lib/plan';
 import { runningSchedules, scheduleName } from '@/lib/schedule';
 import { formatWhen, WHEN_KEYS, WHEN_LABEL, whenTime, type WhenKey } from '@/lib/when';
 import { archiveIdleTabs } from '@/lib/corral';
@@ -322,12 +323,31 @@ async function doWakeDue() {
     // Unfold the note, so it is in view when the user opens the page.
     await updateData((d) => updateNote(d, note.id, { remindAt: undefined, minimized: undefined }));
   }
+  await announceBox();
+}
+
+/** Tell the user when a block of the day plan starts. One missed while the browser was closed is left alone. */
+async function announceBox() {
+  const data = await loadData();
+  const { current } = nowAndNext(todaysBoxes(data), minuteOfDay());
+  if (!current || current.announced) return;
+  await updateData((d) => markAnnounced(d, current.id));
+  const { isActive, goal } = data.focusState;
+  // Already working on it.
+  if (!data.settings.planReminders || (isActive && goal?.text === current.text)) return;
+  await browser.notifications.create(`plan:${current.id}`, {
+    type: 'basic',
+    iconUrl: browser.runtime.getURL('/icon/128.png'),
+    title: `Time for: ${current.text}`,
+    message: `Planned until ${formatMinute(boxEnd(current))}. Click to open your plan.`,
+  });
 }
 
 async function onNotificationClicked(id: string) {
   const [kind, value] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)];
   if (kind === 'task') await openCapture(value);
   else if (kind === 'note') await openNote(value);
+  else if (kind === 'plan') await openDashboard(undefined, '#plan');
   else if (kind === 'snooze' && value) {
     // The tab may have been closed since.
     const tab = await browser.tabs.update(Number(value), { active: true }).catch(() => undefined);
@@ -469,8 +489,8 @@ export default defineBackground(() => {
 });
 
 /** While signed out, the dashboard shows the sign-in screen. */
-async function openDashboard(windowId?: number) {
-  await browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html'), windowId });
+async function openDashboard(windowId?: number, section: '' | '#plan' = '') {
+  await browser.tabs.create({ url: browser.runtime.getURL(`/dashboard.html${section}`), windowId });
 }
 
 /** Kanso's Capture tab in a small window, scrolled to one task or note. */
@@ -642,6 +662,9 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, p
       return { ok: true };
     case 'dashboard':
       await openDashboard(windowId);
+      return { ok: true };
+    case 'plan':
+      await openDashboard(windowId, '#plan');
       return { ok: true };
     case 'add-task':
       await updateData((d) => addTask(d, action.text, sourceUrl));

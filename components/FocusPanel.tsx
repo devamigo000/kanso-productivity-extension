@@ -3,6 +3,7 @@ import { useNow } from '@/lib/useNow';
 import { completedToday, formatClock, MODE_LABEL, modeMinutes } from '@/lib/focus';
 import type { FocusMode } from '@/lib/types';
 import { FocusControls } from './FocusControls';
+import { PlanNow } from './PlanNow';
 import { RoutineButtons } from './Routines';
 import { ScheduleStatus } from './ScheduleStatus';
 import { Card, SectionTitle } from './ui';
@@ -56,6 +57,8 @@ export function FocusPanel() {
       <ScheduleStatus />
 
       <FocusControls />
+
+      <PlanNow />
 
       <Card className="flex items-center justify-between text-xs">
         <span className="text-muted">

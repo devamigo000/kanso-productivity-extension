@@ -43,6 +43,14 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 - **Focus sounds:** white, pink or brown noise during focus sessions, generated on your device.
 - **Weekly report:** focus time, finished sessions and pauses for the last 7 days on the dashboard. Time per site is optional and off by default.
 
+### Day plan
+
+- **Brain dump:** write down everything on your mind. Each line becomes a task.
+- **Top 3:** pick the three that matter most today.
+- **Timeboxing:** drag a task onto the timeline, or press **Plan**, to give it a start time and a length. Blocks never overlap.
+- **Start on time:** Kanso notifies you when a block starts, and **Start** runs the focus timer until the block ends.
+- **When the day slips:** move unfinished blocks to the next free times in one click, or use your last plan again tomorrow.
+
 ### Tabs
 
 - **Sessions:** save a window's tabs under a name and close them in one click. Restore them in the same window, in a new one, or one link at a time. Pinned tabs are left alone.
@@ -63,7 +71,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 ### Everywhere
 
 - **Universal search:** the command palette searches open, saved, snoozed and archived tabs, sessions, tasks, notes, highlights, snippets and actions, with filters, or type to add a task or note.
-- **Dashboard:** your top 3 priorities for the day, the timer, work routines and pinned workspaces on one page. Your New Tab page is left alone.
+- **Dashboard:** your top 3 priorities for the day, the day plan, the timer, work routines and pinned workspaces on one page. Your New Tab page is left alone.
 - **Side panel:** keep Kanso open beside the page (a sidebar in Firefox).
 - **Themes:** Light, Dark, OLED, or match your system.
 - **Backup and sync:** export to JSON or Markdown, import from JSON, and optionally sync settings and snippets through your browser account.
@@ -183,7 +191,7 @@ In Chrome you can change them at `chrome://extensions/shortcuts`.
 
 ## Privacy and permissions
 
-Your tabs, tasks, notes and settings are stored in the browser on your device. Your Google name, email and profile details go to Supabase, which runs the sign-in, and are used only for your account. If you turn on sync, your theme, timer settings, blocked sites, schedules, pause list, time limits, feed settings and snippets go through your browser's own sync storage. Sessions, tasks, notes and routines are never synced.
+Your tabs, tasks, notes and settings are stored in the browser on your device. Your Google name, email and profile details go to Supabase, which runs the sign-in, and are used only for your account. If you turn on sync, your theme, timer settings, blocked sites, schedules, pause list, time limits, feed settings and snippets go through your browser's own sync storage. Sessions, tasks, notes, routines and your day plan are never synced.
 
 Kanso asks for no website access when you install it. These are requested only when you use the feature:
 
