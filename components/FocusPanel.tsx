@@ -6,6 +6,7 @@ import { FocusControls } from './FocusControls';
 import { PlanNow } from './PlanNow';
 import { RoutineButtons } from './Routines';
 import { ScheduleStatus } from './ScheduleStatus';
+import { SoundPicker } from './SoundPicker';
 import { Card, SectionTitle } from './ui';
 
 const MODES: FocusMode[] = ['work', 'shortBreak', 'longBreak'];
@@ -57,6 +58,18 @@ export function FocusPanel() {
       <ScheduleStatus />
 
       <FocusControls />
+
+      <div className="flex items-center justify-between gap-3 text-xs">
+        <span className="text-muted">Sound</span>
+        <SoundPicker className="min-w-0 flex-1 text-xs" />
+        <button
+          type="button"
+          className="font-medium text-accent hover:underline"
+          onClick={() => browser.tabs.create({ url: browser.runtime.getURL('/options.html#noise') })}
+        >
+          Add your own
+        </button>
+      </div>
 
       <PlanNow />
 

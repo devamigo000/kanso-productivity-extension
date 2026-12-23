@@ -1,15 +1,13 @@
 import { Account } from '@/components/Account';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useKanso } from '@/lib/store';
 import { Button, Card, inputClass } from '@/components/ui';
 import { normalizeDomain } from '@/lib/domains';
 import { ALL_SITES } from '@/lib/feeds';
 import { FEED_SITE_KEYS, FEED_SITES, partHidden, type FeedSite } from '@/lib/feedSites';
 import { formatMinutes, loadUsage, USAGE_KEY, type Usage } from '@/lib/usage';
-import { NoisePlayer } from '@/lib/noiseGen';
 import { validTrigger } from '@/lib/snippets';
 import { newId } from '@/lib/id';
-import type { Noise } from '@/lib/types';
 
 export function Section({ id, title, description, children }: { id: string; title: string; description?: string; children: ReactNode }) {
   return (
@@ -218,70 +216,6 @@ export function FeedSettings() {
           </li>
         ))}
       </ul>
-    </Section>
-  );
-}
-
-const NOISES: { value: Noise; label: string }[] = [
-  { value: 'off', label: 'Off' },
-  { value: 'white', label: 'White noise' },
-  { value: 'pink', label: 'Pink noise' },
-  { value: 'brown', label: 'Brown noise' },
-];
-
-export function NoiseSettings() {
-  const { settings, update } = useKanso();
-  const player = useRef<NoisePlayer | null>(null);
-  const [previewing, setPreviewing] = useState(false);
-
-  useEffect(() => () => player.current?.stop(), []);
-  useEffect(() => {
-    if (previewing) player.current?.play(settings.ambientNoise === 'off' ? 'pink' : settings.ambientNoise, settings.noiseVolume);
-  }, [settings.ambientNoise, settings.noiseVolume, previewing]);
-
-  const preview = () => {
-    player.current ??= new NoisePlayer();
-    if (previewing) {
-      player.current.stop();
-      setPreviewing(false);
-    } else {
-      player.current.play(settings.ambientNoise === 'off' ? 'pink' : settings.ambientNoise, settings.noiseVolume);
-      setPreviewing(true);
-    }
-  };
-
-  return (
-    <Section id="noise" title="Focus sounds" description="Background noise that plays during focus sessions. Generated on your device, nothing is streamed.">
-      <div className="flex flex-wrap items-center gap-3">
-        <select
-          className="rounded-md border border-border bg-surface px-2 py-1 text-sm"
-          value={settings.ambientNoise}
-          onChange={(e) => update((d) => ({ ...d, settings: { ...d.settings, ambientNoise: e.target.value as Noise } }))}
-          aria-label="Focus sound"
-        >
-          {NOISES.map((n) => (
-            <option key={n.value} value={n.value}>
-              {n.label}
-            </option>
-          ))}
-        </select>
-        <label className="flex flex-1 items-center gap-2 text-sm text-muted">
-          Volume
-          <input
-            type="range"
-            min={0.05}
-            max={1}
-            step={0.05}
-            value={settings.noiseVolume}
-            onChange={(e) => update((d) => ({ ...d, settings: { ...d.settings, noiseVolume: Number(e.target.value) } }))}
-            className="flex-1 accent-[var(--k-accent)]"
-            aria-label="Volume"
-          />
-        </label>
-        <Button size="sm" onClick={preview}>
-          {previewing ? 'Stop preview' : 'Preview'}
-        </Button>
-      </div>
     </Section>
   );
 }

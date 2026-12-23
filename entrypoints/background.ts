@@ -18,7 +18,7 @@ import { formatWhen, WHEN_KEYS, WHEN_LABEL, whenTime, type WhenKey } from '@/lib
 import { archiveIdleTabs } from '@/lib/corral';
 import { budgetDomainFor, exhaustedDomains, loadUsage, saveUsage, WARN_BEFORE_SECONDS } from '@/lib/usage';
 import { syncFeedScript, syncSnippetScript } from '@/lib/feeds';
-import { readClipboard, syncNoise } from '@/lib/noise';
+import { readClipboard, syncSound } from '@/lib/noise';
 import { pullSync, pushSync } from '@/lib/sync';
 import { NOTES_CHANGED, type Message, type MessageResult, type NotesHere, type PaletteAction, type PaletteData } from '@/lib/messages';
 import { linkToText } from '@/lib/textLink';
@@ -76,7 +76,7 @@ function forceResync() {
   return syncAll();
 }
 
-/** Bring alarms, badge, blocking rules, content scripts, noise and sync in line with stored data. */
+/** Bring alarms, badge, blocking rules, content scripts, sound and sync in line with stored data. */
 async function doSync(data: KansoData) {
   const { isActive, endTime } = data.focusState;
 
@@ -127,7 +127,7 @@ async function doSync(data: KansoData) {
     for (const tab of await browser.tabs.query({})) await showNotes(tab, data);
   }
 
-  await syncNoise(data);
+  await syncSound(data);
   if (data.settings.syncEnabled) await pushSync(data);
   await clearOldPlanNotices(data);
   await updateBadge(data);

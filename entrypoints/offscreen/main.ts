@@ -1,13 +1,14 @@
-/** Chrome offscreen document: plays focus noise and reads the clipboard for snippets. */
-import { NoisePlayer } from '@/lib/noiseGen';
+/** Chrome offscreen document: plays focus sounds and reads the clipboard for snippets. */
 import type { OffscreenMessage } from '@/lib/messages';
+import { SoundPlayer } from '@/lib/soundPlayer';
 
-const player = new NoisePlayer();
+const player = new SoundPlayer();
 
 browser.runtime.onMessage.addListener((msg: OffscreenMessage, _sender, sendResponse) => {
   if (msg?.target !== 'offscreen') return;
-  if (msg.type === 'noise') {
-    player.play(msg.color, msg.volume);
+  if (msg.type === 'sound') {
+    if (msg.sound) player.play(msg.sound, msg.volume).catch((e) => console.error('Kanso focus sound failed', e));
+    else player.stop();
     sendResponse(true);
   } else if (msg.type === 'clipboard') {
     const area = document.getElementById('clip') as HTMLTextAreaElement;

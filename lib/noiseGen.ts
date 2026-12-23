@@ -5,10 +5,9 @@ export class NoisePlayer {
   private ctx: AudioContext | null = null;
   private source: AudioBufferSourceNode | null = null;
   private gain: GainNode | null = null;
-  private color: Noise = 'off';
+  private color: Noise | null = null;
 
   play(color: Noise, volume: number) {
-    if (color === 'off') return this.stop();
     if (this.ctx && color === this.color) {
       this.gain!.gain.value = volume;
       return;
@@ -33,7 +32,7 @@ export class NoisePlayer {
     this.ctx = null;
     this.source = null;
     this.gain = null;
-    this.color = 'off';
+    this.color = null;
   }
 }
 

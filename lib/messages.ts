@@ -81,7 +81,7 @@ export interface NotesHere {
 export const NOTES_CHANGED = 'kanso-notes-changed';
 
 export type OffscreenMessage =
-  | { target: 'offscreen'; type: 'noise'; color: import('./types').Noise; volume: number }
+  | { target: 'offscreen'; type: 'sound'; sound: import('./sounds').Playable | null; volume: number }
   | { target: 'offscreen'; type: 'clipboard' };
 
 export type MessageResult = { ok: true; count?: number } | { ok: false; error: string };

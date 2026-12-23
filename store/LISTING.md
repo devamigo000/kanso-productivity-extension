@@ -27,7 +27,7 @@ FOCUS WITHOUT THE NOISE
 • Notifies you when it's time for a break
 • Daily time limits per site, with a warning 5 minutes before
 • Hide feeds on YouTube, TikTok, Instagram, Facebook, X, LinkedIn and Reddit, and choose what to hide on each: home feed, Shorts, Reels, Explore, stories and more
-• Optional white, pink or brown noise, generated on your device
+• Optional focus sounds: your own audio files, a link such as a YouTube video, or white, pink or brown noise
 
 CLOSE TABS, KEEP THEM
 • Save every tab in a window as a named session and close them to free up memory
@@ -86,8 +86,8 @@ Kanso helps users stay focused and organized while browsing: a focus timer with 
 - **alarms:** Run the focus timer, scheduled blocking, daily time limit tracking, snoozed tabs, task and note reminders and idle-tab auto-archive while the service worker is asleep.
 - **idle:** Pause time-limit and weekly report counting while the user is away from the computer.
 - **identity:** Open the Google sign-in window (launchWebAuthFlow). An account is required to use Kanso.
-- **offscreen:** Play locally generated focus noise during focus sessions and read the clipboard for the {{clipboard}} snippet placeholder (MV3 service workers can't do either).
-- **declarativeNetRequest:** Block the sites the user lists during a focus session or at times the user set, show the pause page before sites on the user's pause list, and block sites that reached the user's daily time limit.
+- **offscreen:** Play focus sounds (generated noise, or an audio file or audio link the user added) during focus sessions and read the clipboard for the {{clipboard}} snippet placeholder (MV3 service workers can't do either).
+- **declarativeNetRequest:** Block the sites the user lists during a focus session or at times the user set, show the pause page before sites on the user's pause list, block sites that reached the user's daily time limit, and let the focus sound's own window open if the user blocks its website.
 - **notifications:** Tell the user when a focus session or break ends, a schedule starts or ends, a time limit is close, a block in the day plan starts, a snoozed tab is back or a task or note reminder is due.
 - **contextMenus:** Add "Save highlight / link / page to Kanso", "Add as Kanso task", "Add sticky note to this page" and "Snooze tab" to the right-click menu.
 - **scripting:** Inject the command palette into the current tab when the user presses the shortcut; show the user's own sticky notes on pages of sites they granted access to; read the current time of the page's video when the user writes a sticky note, to offer it as a link; register the optional feed-hiding and snippet scripts after the user turns them on and grants site access.

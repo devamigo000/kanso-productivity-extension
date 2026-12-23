@@ -19,12 +19,12 @@ import {
   AutoArchiveSettings,
   BudgetSettings,
   FeedSettings,
-  NoiseSettings,
   Section,
   SnippetSettings,
   SyncSettings,
   Toggle,
 } from './sections';
+import { SoundSettings } from './sounds';
 
 export default function App() {
   useApplyTheme();
@@ -82,7 +82,7 @@ export default function App() {
           >
             <RoutineEditor />
           </Section>
-          <NoiseSettings />
+          <SoundSettings />
           <ReportSettings />
           <FeedSettings />
           <WorkspaceSettings />

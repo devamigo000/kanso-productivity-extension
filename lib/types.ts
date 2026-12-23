@@ -103,7 +103,15 @@ export interface FocusConfig {
 
 export type FeedEradicator = Record<FeedSite, boolean>;
 
-export type Noise = 'off' | 'white' | 'pink' | 'brown';
+export type Noise = 'white' | 'pink' | 'brown';
+
+/** A focus sound the user added. */
+export interface Sound {
+  id: string;
+  name: string;
+  /** Missing for an audio file, which lib/sounds.ts keeps under the same id. */
+  url?: string;
+}
 
 export interface Snippet {
   id: string;
@@ -190,7 +198,8 @@ export interface Settings {
   theme: Theme;
   /** Archive tabs unused for this many hours. null = off. */
   autoArchiveHours: number | null;
-  ambientNoise: Noise;
+  /** 'off', a noise, or the id of a suggested or added sound. See lib/sounds.ts. */
+  ambientNoise: string;
   noiseVolume: number;
   snippetsEnabled: boolean;
   syncEnabled: boolean;
@@ -216,6 +225,7 @@ export interface KansoData {
   snoozedTabs: SnoozedTab[];
   snippets: Snippet[];
   routines: Routine[];
+  sounds: Sound[];
   topThree: TopThree;
   dayPlan: DayPlan;
   /** Tomorrow's plan, made ahead. Read both through lib/plan.ts, which makes it today's when its day comes. */
@@ -278,6 +288,7 @@ export const DEFAULT_DATA: KansoData = {
     { id: 'example-standup', trigger: '/standup', content: 'Standup {{date}}\nYesterday:\nToday:\nBlockers:' },
   ],
   routines: [],
+  sounds: [],
   topThree: { date: '', items: [] },
   dayPlan: { date: '', boxes: [] },
   nextPlan: { date: '', boxes: [] },

@@ -1,6 +1,7 @@
 import { isBlocking } from './focus';
 import { originsFor } from './domains';
 import { runningSchedules } from './schedule';
+import { soundTabId } from './soundWindow';
 import type { KansoData } from './types';
 
 const blockedPage = (domain: string) => `/blocked.html?site=${domain}` as const;
@@ -58,8 +59,9 @@ export async function syncBlockRules(domains: string[], paused: string[]): Promi
 export async function redirectOpenTabs(domains: string[]): Promise<void> {
   if (!domains.length) return;
   const tabs = await browser.tabs.query({});
+  const soundTab = await soundTabId();
   for (const tab of tabs) {
-    if (!tab.id || !tab.url) continue;
+    if (!tab.id || !tab.url || tab.id === soundTab) continue;
     let host = '';
     try {
       host = new URL(tab.url).hostname;
