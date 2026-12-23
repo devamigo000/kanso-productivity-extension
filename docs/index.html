@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kanso: focus timer, tab sessions and quick capture for your browser</title>
-  <meta name="description" content="Kanso is one lightweight browser extension for a focus timer with site blocking, tab sessions and workspaces, quick capture, text snippets and a command palette. Your tabs and notes stay on your device.">
+  <meta name="description" content="Kanso is one lightweight browser extension for a focus timer with site blocking, tab sessions, work routines, sticky notes on websites, text snippets and universal search. Your tabs and notes stay on your device.">
   <meta name="theme-color" content="#0f766e">
   <link rel="icon" type="image/png" href="assets/favicon-32.png">
   <meta property="og:title" content="Kanso: one calm extension for a noisy browser">
-  <meta property="og:description" content="Focus timer, site blocking, tab sessions, quick capture and a command palette. Your tabs and notes stay on your device.">
+  <meta property="og:description" content="Focus timer, site blocking, tab sessions, work routines, sticky notes and universal search. Your tabs and notes stay on your device.">
   <meta property="og:image" content="https://devamigo000.github.io/kanso-productivity-extension/assets/og.png">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
@@ -26,7 +26,7 @@
       <a class="brand" href="./"><img src="assets/icon-128.png" alt="" width="30" height="30">Kanso</a>
       <nav class="nav" aria-label="Main">
         <a href="#features">Features</a>
-        <a href="#palette">Command palette</a>
+        <a href="#palette">Search</a>
         <a href="#download">Download</a>
         <a href="docs.html">Guide</a>
         <a href="https://github.com/devamigo000/kanso-productivity-extension">GitHub</a>
@@ -43,7 +43,7 @@
       <div class="wrap">
         <div>
           <h1>One calm extension for a noisy browser.</h1>
-          <p class="lede">Kanso puts a focus timer, site blocking, tab sessions, quick capture and a command palette into one small extension. Your tabs and notes stay on your device.</p>
+          <p class="lede">Kanso puts a focus timer, site blocking, tab sessions, sticky notes, work routines and one search box into one small extension. Your tabs and notes stay on your device.</p>
           <div class="cta-row">
             <a class="btn btn-primary" href="#download">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
@@ -116,7 +116,8 @@
             <ul class="ticks">
               <li>Pomodoro timer, 25 / 5 / 15 minutes by default and adjustable</li>
               <li>Name your goal before you start, and leave yourself a next step when you stop</li>
-              <li>Blocks the sites you choose during focus sessions or on a schedule, with an optional strict mode</li>
+              <li>Blocks the sites you choose during focus sessions, with an optional strict mode</li>
+              <li>Schedules for work and study hours, each with its own sites. Skip one for the day when plans change</li>
               <li>Asks if you really want to open a distracting site, after a short pause</li>
               <li>Daily time limits per site, with a warning 5 minutes before</li>
               <li>Hides feeds, Shorts and Reels on YouTube, TikTok, Instagram, Facebook, X, LinkedIn and Reddit. You choose what to hide on each site</li>
@@ -136,7 +137,7 @@
               <li>Group sessions into color-coded workspaces like Work, Research and Reading</li>
               <li>Restore in this window, a new window, or one link at a time</li>
               <li>Tabs you haven't used for hours move to the Corral, ready to restore</li>
-              <li>Snooze a tab until later, and close duplicates in one click</li>
+              <li>Snooze one tab or several until a time you pick, and close duplicates in one click</li>
               <li>Open Kanso in Chrome's side panel next to your work</li>
             </ul>
           </div>
@@ -152,7 +153,7 @@
             <ul class="ticks">
               <li>Save highlights, links and whole pages from the right-click menu</li>
               <li>Tasks and notes from the popup, with "Save this page" one click away</li>
-              <li>Put a time on a task and get a reminder when it's due</li>
+              <li>Put a time on a task or note and get a reminder when it's due</li>
               <li>Type <code>/sig</code> or <code>/standup</code> in any text box to expand a snippet</li>
               <li>Snippets fill in <code>{{date}}</code>, <code>{{time}}</code> and <code>{{clipboard}}</code> for you</li>
             </ul>
@@ -164,8 +165,40 @@
 
         <article class="feature">
           <div>
+            <h3>Notes that wait on the page</h3>
+            <p>Stick a note on a website and it's there when you come back, so you remember what you meant to do.</p>
+            <ul class="ticks">
+              <li>Show it on one page or on the whole site</li>
+              <li>Edit, minimize or delete it right on the page</li>
+              <li>Add a reminder, and the notification takes you back to the page</li>
+              <li>The website can't read your notes, and Kanso asks for access to that one site only</li>
+            </ul>
+          </div>
+          <figure class="feature-media wide" style="margin:0">
+            <img src="assets/screens/sticky.png" alt="A pricing page with a yellow Kanso sticky note in the corner: Ask Sam about the yearly discount before this goes live" loading="lazy" width="1040" height="600">
+          </figure>
+        </article>
+
+        <article class="feature">
+          <div>
+            <h3>Start work in one click</h3>
+            <p>A work routine opens the websites you need and starts your focus session, so you skip the setup and begin.</p>
+            <ul class="ticks">
+              <li>Opens your websites and a workspace's saved tabs, and skips the ones already open</li>
+              <li>Starts the timer with the goal and length you chose</li>
+              <li>Make one for each kind of work, such as Morning work or Study</li>
+              <li>Run it from the popup, the dashboard or the keyboard</li>
+            </ul>
+          </div>
+          <figure class="feature-media wide" style="margin:0">
+            <img src="assets/screens/routines.png" alt="Kanso settings with a routine called Morning work that opens three websites, the Work workspace and a 45-minute focus session" loading="lazy" width="1280" height="800">
+          </figure>
+        </article>
+
+        <article class="feature">
+          <div>
             <h3>Your day on one page</h3>
-            <p>The dashboard keeps today's three priorities, your focus timer and pinned workspaces together. Your New Tab page is left alone.</p>
+            <p>The dashboard keeps today's three priorities, your focus timer, work routines and pinned workspaces together. Your New Tab page is left alone.</p>
             <ul class="ticks">
               <li>Today's Top 3, checked off as you go</li>
               <li>Start, stop and count focus sessions, with a report of your last 7 days</li>
@@ -173,7 +206,7 @@
             </ul>
           </div>
           <figure class="feature-media wide" style="margin:0">
-            <img src="assets/screens/dashboard.png" alt="Kanso dashboard showing today's top 3 priorities, a running focus timer, pinned workspaces and the last 7 days" loading="lazy" width="1280" height="900">
+            <img src="assets/screens/dashboard.png" alt="Kanso dashboard showing today's top 3 priorities, a running focus timer, work routines, pinned workspaces and the last 7 days" loading="lazy" width="1280" height="1270">
           </figure>
         </article>
       </div>
@@ -182,11 +215,11 @@
     <section class="palette-band" id="palette">
       <div class="wrap">
         <div class="palette-copy">
-          <h2>Every action is a keystroke away.</h2>
+          <h2>One search box for all of it.</h2>
           <div class="big-keys" aria-label="Control Shift K">
             <kbd>Ctrl</kbd><span>+</span><kbd>Shift</kbd><span>+</span><kbd>K</kbd>
           </div>
-          <p>Press it on any page to jump to an open tab, restore a saved session, start a focus session or add a task without touching the mouse. It's <code>Cmd+Shift+K</code> on a Mac.</p>
+          <p>Press it on any page to search open, saved and snoozed tabs, sessions, notes, tasks, highlights and snippets, and filter by kind. You can also start a routine or a focus session, or add a task, without touching the mouse. It's <code>Cmd+Shift+K</code> on a Mac and <code>Alt+Shift+K</code> in Firefox.</p>
           <p>This page has one too. Try it here, or press the shortcut anywhere on the page.</p>
         </div>
         <div>
@@ -275,7 +308,7 @@
           <a class="btn btn-ghost btn-sm" href="privacy.html">Read the privacy policy</a>
         </div>
         <dl class="facts">
-          <div><dt>One Google sign-in</dt><dd>No forms or passwords. Your sessions, tasks and notes never leave your device.</dd></div>
+          <div><dt>One Google sign-in</dt><dd>No forms or passwords. Your sessions, tasks, notes and routines never leave your device.</dd></div>
           <div><dt>No tracking</dt><dd>No analytics, no ads, and no third-party scripts.</dd></div>
           <div><dt>Small permissions</dt><dd>Site access is asked for only when you turn on a feature that needs it, one site at a time.</dd></div>
           <div><dt>Yours to take</dt><dd>Export everything to JSON or Markdown and import it into another browser.</dd></div>
@@ -309,7 +342,7 @@
           </div>
           <div>
             <h3>Blocking on a schedule</h3>
-            <p>Block your list at set times, such as weekdays from 9 to 5, without starting a timer.</p>
+            <p>Name each schedule, pick its days, hours and sites, and Kanso blocks them without a timer.</p>
           </div>
           <div>
             <h3>Fair time limits</h3>

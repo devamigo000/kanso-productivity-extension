@@ -4,13 +4,13 @@
 
 # Kanso
 
-**A focus timer, site blocker, tab manager and quick-capture tool in one calm browser extension.**
+**A focus timer, site blocker, tab manager, sticky notes and one search box in one calm browser extension.**
 
 Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 
 [Website](https://devamigo000.github.io/kanso-productivity-extension/) · [User guide](https://devamigo000.github.io/kanso-productivity-extension/docs.html) · [Privacy policy](https://devamigo000.github.io/kanso-productivity-extension/privacy.html) · [Report an issue](https://github.com/devamigo000/kanso-productivity-extension/issues)
 
-<img src="docs/assets/screens/dashboard.png" alt="Kanso dashboard with today's top 3, a running focus timer, pinned workspaces and the last 7 days" width="800">
+<img src="docs/assets/screens/dashboard.png" alt="Kanso dashboard with today's top 3, a running focus timer, work routines, pinned workspaces and the last 7 days" width="800">
 
 </div>
 
@@ -62,7 +62,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 ### Everywhere
 
 - **Universal search:** the command palette searches open, saved, snoozed and archived tabs, sessions, tasks, notes, highlights, snippets and actions, with filters, or type to add a task or note.
-- **Dashboard:** your top 3 priorities for the day, the timer and pinned workspaces on one page. Your New Tab page is left alone.
+- **Dashboard:** your top 3 priorities for the day, the timer, work routines and pinned workspaces on one page. Your New Tab page is left alone.
 - **Side panel:** keep Kanso open beside the page (a sidebar in Firefox).
 - **Themes:** Light, Dark, OLED, or match your system.
 - **Backup and sync:** export to JSON or Markdown, import from JSON, and optionally sync settings and snippets through your browser account.
@@ -74,10 +74,16 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
     <td width="33%"><img src="docs/assets/screens/capture.png" alt="Capture tab with tasks and a reminder"></td>
   </tr>
   <tr>
-    <td colspan="3"><img src="docs/assets/screens/palette.png" alt="Command palette searching notes, sessions and actions"></td>
+    <td colspan="3"><img src="docs/assets/screens/palette.png" alt="Universal search showing saved tabs, a task, a note, a highlight, a snippet and a session"></td>
   </tr>
   <tr>
-    <td colspan="3"><img src="docs/assets/screens/settings.png" alt="Settings with blocked sites and a weekday schedule"></td>
+    <td colspan="3"><img src="docs/assets/screens/sticky.png" alt="A sticky note in the corner of a web page"></td>
+  </tr>
+  <tr>
+    <td colspan="3"><img src="docs/assets/screens/routines.png" alt="Editing a work routine in settings"></td>
+  </tr>
+  <tr>
+    <td colspan="3"><img src="docs/assets/screens/settings.png" alt="Settings with a Work schedule and a Study schedule"></td>
   </tr>
 </table>
 
@@ -135,7 +141,7 @@ Until you publish the app under **Audience** in the Google Auth Platform, only t
 3. Press **Start focus** in the **Focus** tab.
 4. When a window gets crowded, open the **Sessions** tab and press **Save & close tabs**.
 
-Schedules, strict mode, the pause page, time limits, feed hiding, focus sounds, auto-archive, snippets and sync are off until you set them up in Settings. The ⌂ button opens the dashboard and ◧ opens the side panel.
+Schedules, routines, strict mode, the pause page, time limits, feed hiding, focus sounds, auto-archive, snippets and sync are off until you set them up in Settings. The ⌂ button opens the dashboard and ◧ opens the side panel.
 
 ## Keyboard shortcut
 
