@@ -2,6 +2,8 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kanso: focus timer, tab sessions and quick capture for your browser</title>
   <meta name="description" content="Kanso is one lightweight browser extension for a focus timer with site blocking, a day planner, tab sessions, work routines, sticky notes on websites, text snippets and universal search. Your tabs and notes stay on your device.">
@@ -12,11 +14,8 @@
   <meta property="og:image" content="https://devamigo000.github.io/kanso-productivity-extension/assets/og.png">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script>try{var t=localStorage.getItem('kanso-site-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <script src="theme.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -125,7 +124,7 @@
               <li>Any focus sound you like: a YouTube video, your own audio files, or white, pink or brown noise</li>
             </ul>
           </div>
-          <figure class="feature-media crop" style="margin:0">
+          <figure class="feature-media crop">
             <img src="assets/screens/focus.png" alt="Kanso popup with a focus session running, working on Write the launch blog post, and the next block of the day plan" loading="lazy" width="640" height="680">
           </figure>
         </article>
@@ -142,7 +141,7 @@
               <li>Open Kanso in Chrome's side panel next to your work</li>
             </ul>
           </div>
-          <figure class="feature-media crop" style="margin:0">
+          <figure class="feature-media crop">
             <img src="assets/screens/sessions.png" alt="Kanso Sessions tab with a saved session called Q1 launch planning containing six tabs" loading="lazy" width="640" height="680">
           </figure>
         </article>
@@ -162,7 +161,7 @@
               <li>Snippets fill in <code>{{date}}</code>, <code>{{time}}</code> and <code>{{clipboard}}</code> for you</li>
             </ul>
           </div>
-          <figure class="feature-media crop" style="margin:0">
+          <figure class="feature-media crop">
             <img src="assets/screens/note-view.png" alt="A saved highlight open in a larger view over the Kanso Capture tab, with a link to the page it came from" loading="lazy" width="640" height="680">
           </figure>
         </article>
@@ -181,7 +180,7 @@
               <li>Websites can't read your notes, and Kanso asks for access only to the sites you choose</li>
             </ul>
           </div>
-          <figure class="feature-media wide" style="margin:0">
+          <figure class="feature-media wide">
             <img src="assets/screens/sticky.png" alt="A pricing page with two Kanso sticky notes in the corner: a yellow reminder to ask Sam about the yearly discount, and a green launch checklist with 2 of 4 items ticked" loading="lazy" width="1040" height="600">
           </figure>
         </article>
@@ -197,7 +196,7 @@
               <li>Press <code>Alt+Shift+S</code> to open a note that stays open while you pause or skip</li>
             </ul>
           </div>
-          <figure class="feature-media wide" style="margin:0">
+          <figure class="feature-media wide">
             <img src="assets/screens/sticky-video.png" alt="A lesson video with a blue Kanso note beside it. Its lines start with 3:12, 7:45 and 12:22, and a button offers to add 12:38" loading="lazy" width="1040" height="600">
           </figure>
         </article>
@@ -214,7 +213,7 @@
               <li>Move unfinished blocks to later or to tomorrow in one click</li>
             </ul>
           </div>
-          <figure class="feature-media wide" style="margin:0">
+          <figure class="feature-media wide">
             <img src="assets/screens/day-plan.png" alt="The Kanso day plan, with a list of tasks on the left and a timeline with four blocks and lunch on the right" loading="lazy" width="1280" height="960">
           </figure>
         </article>
@@ -230,7 +229,7 @@
               <li>Reminds you at a time you choose, after your focus session is over</li>
             </ul>
           </div>
-          <figure class="feature-media wide" style="margin:0">
+          <figure class="feature-media wide">
             <img src="assets/screens/finish-day.png" alt="Kanso's end-of-day routine at its last step, with three priorities picked for tomorrow" loading="lazy" width="1280" height="800">
           </figure>
         </article>
@@ -246,7 +245,7 @@
               <li>Run it from the popup, the dashboard or the keyboard</li>
             </ul>
           </div>
-          <figure class="feature-media wide" style="margin:0">
+          <figure class="feature-media wide">
             <img src="assets/screens/routines.png" alt="Kanso settings with a routine called Morning work that opens three websites, the Work workspace and a 45-minute focus session" loading="lazy" width="1280" height="800">
           </figure>
         </article>
@@ -261,7 +260,7 @@
               <li>Open a pinned workspace's tabs in one click</li>
             </ul>
           </div>
-          <figure class="feature-media wide" style="margin:0">
+          <figure class="feature-media wide">
             <img src="assets/screens/dashboard.png" alt="Kanso dashboard showing today's top 3 priorities, a running focus timer, and the day plan with a list of tasks beside a timeline" loading="lazy" width="1280" height="1270">
           </figure>
         </article>
@@ -289,27 +288,27 @@
       <div class="wrap">
         <div class="section-head">
           <h2>Download Kanso.</h2>
-          <p>Version 1.6.0 for Chrome, Edge and Firefox. Until Kanso is in the browser stores, you install it from a zip file in about a minute.</p>
+          <p>Version 1.6.1 for Chrome, Edge and Firefox. Until Kanso is in the browser stores, you install it from a zip file in about a minute.</p>
         </div>
 
         <div class="browsers">
           <div class="browser">
             <h3>Chrome</h3>
             <p>Also works in Brave, Opera and Vivaldi.</p>
-            <a class="btn btn-primary" href="downloads/kanso-1.6.0-chrome.zip" download data-dl="chrome">Download for Chrome</a>
-            <small>kanso-1.6.0-chrome.zip, 284 KB</small>
+            <a class="btn btn-primary" href="downloads/kanso-1.6.1-chrome.zip" download data-dl="chrome">Download for Chrome</a>
+            <small>kanso-1.6.1-chrome.zip, 286 KB</small>
           </div>
           <div class="browser">
             <h3>Edge</h3>
             <p>For Microsoft Edge on Windows and Mac.</p>
-            <a class="btn btn-primary" href="downloads/kanso-1.6.0-edge.zip" download data-dl="edge">Download for Edge</a>
-            <small>kanso-1.6.0-edge.zip, 284 KB</small>
+            <a class="btn btn-primary" href="downloads/kanso-1.6.1-edge.zip" download data-dl="edge">Download for Edge</a>
+            <small>kanso-1.6.1-edge.zip, 286 KB</small>
           </div>
           <div class="browser">
             <h3>Firefox</h3>
             <p>Firefox 140 or newer. Runs until you close Firefox.</p>
-            <a class="btn btn-primary" href="downloads/kanso-1.6.0-firefox.zip" download data-dl="firefox">Download for Firefox</a>
-            <small>kanso-1.6.0-firefox.zip, 283 KB</small>
+            <a class="btn btn-primary" href="downloads/kanso-1.6.1-firefox.zip" download data-dl="firefox">Download for Firefox</a>
+            <small>kanso-1.6.1-firefox.zip, 286 KB</small>
           </div>
         </div>
 

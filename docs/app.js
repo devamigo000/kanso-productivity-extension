@@ -117,7 +117,10 @@
       sel = Math.min(sel, Math.max(0, matches.length - 1));
       list.innerHTML = '';
       if (!matches.length) {
-        list.innerHTML = `<li class="palette-empty">No commands match "${q.replace(/[<>&"]/g, '')}". Try "focus" or "theme".</li>`;
+        const empty = document.createElement('li');
+        empty.className = 'palette-empty';
+        empty.textContent = `No commands match "${q}". Try "focus" or "theme".`;
+        list.appendChild(empty);
         input.removeAttribute('aria-activedescendant');
         return;
       }

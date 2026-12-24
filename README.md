@@ -155,8 +155,8 @@ Kanso is locked until the user signs in with Google, through [Supabase Auth](htt
 
 1. **Supabase:** create a project at [supabase.com/dashboard](https://supabase.com/dashboard). Open **Authentication > Sign In / Providers > Google** and copy the callback URL.
 2. **Google:** in the [Google Auth Platform](https://console.cloud.google.com/auth/clients), create a client of type **Web application** and paste the callback URL under **Authorized redirect URIs**. Copy the client ID and secret.
-3. **Supabase:** paste the ID and secret on the Google provider page and turn Google on. Turn the **Email** provider off, so Google is the only way in.
-4. **Supabase:** under **Authentication > URL Configuration > Redirect URLs**, add one URL per browser, including the final `/`:
+3. **Supabase:** paste the ID and secret on the Google provider page and turn Google on. Turn the **Email** provider off, so Google is the only way in. If you add tables to the project, turn on row level security for each one: the publishable key is public.
+4. **Supabase:** under **Authentication > URL Configuration > Redirect URLs**, add one URL per browser, including the final `/`. Use exact URLs without `*`, or someone else's extension could receive sign-ins:
    - **Chrome and Edge:** `https://<extension ID>.chromiumapp.org/`, with the ID shown on Kanso's card in `chrome://extensions`. An unpacked copy and the store version have different IDs, so add both.
    - **Website downloads:** `https://ijdjhcleabpjcolkbnohglhnbnommgfg.chromiumapp.org/`. The zips from `npm run zip:download` carry a fixed key, so every Chrome and Edge copy installed from them has this ID.
    - **Firefox:** `https://b16efcac1681b3178d2cce7f132745ad71dcfba7.extensions.allizom.org/`. It is the same for every install, and changes only if the add-on ID in `wxt.config.ts` does.
@@ -226,6 +226,14 @@ Kanso asks for no website access when you install it. These are requested only w
 | `{{clipboard}}` in snippets | Reading the clipboard |
 
 The [privacy policy](https://devamigo000.github.io/kanso-productivity-extension/privacy.html) explains every permission.
+
+### Security
+
+- Scripts that run inside web pages can't read Kanso's storage. They ask the background worker, which checks who is asking (`lib/trust.ts`) and sends only what that page needs. In Firefox versions without that storage lock, Kanso's scripts still never read it.
+- Kanso's own pages run under a strict Content Security Policy: only the code in the package, only Supabase as a server, and no framing by websites.
+- Imported files and synced settings are checked field by field (`lib/sanitize.ts`).
+- Every release build is checked by `scripts/check-package.mjs`, which stops it if it holds source maps, source files, secret keys, `eval` or paths from your computer. A secret Supabase key in `.env` stops the build too.
+- Released code is minified. The stores don't allow obfuscated code, and anyone who installs an extension can read its files, so never put a secret or private logic in Kanso.
 
 ## Development
 

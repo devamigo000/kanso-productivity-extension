@@ -6,6 +6,7 @@
 import { ICONS, type IconName } from '@/lib/icons';
 import { checklistItem, checklistProgress, toggleChecklist } from '@/lib/checklist';
 import { NOTES_CHANGED, send, type Message, type NotesHere } from '@/lib/messages';
+import { guardTyping } from '@/lib/shadowInput';
 import { NOTE_COLOR_KEYS, NOTE_COLORS, noteColor, type NoteColor } from '@/lib/noteColors';
 import { addVideoLine, formatVideoTime, mainVideo, parseVideoTime, VIDEO_TICK_MS, VIDEO_TIME } from '@/lib/video';
 
@@ -86,8 +87,8 @@ export default defineUnlistedScript(() => {
   root.setAttribute('role', 'complementary');
   root.setAttribute('aria-label', 'Kanso sticky notes');
   shadow.append(style, root);
-  // Typing in a note must not set off the page's shortcuts.
-  for (const type of ['keydown', 'keyup', 'keypress'] as const) root.addEventListener(type, (e) => e.stopPropagation());
+  // Typing in a note must not reach the page or set off its shortcuts.
+  guardTyping(host, shadow);
 
   type HereNote = NotesHere['notes'][number];
   /** The note being edited, or NEW. The cards aren't redrawn until the user is done with it. */

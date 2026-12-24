@@ -1,8 +1,7 @@
+import { isSavable } from './domains';
 import { newId } from './id';
 import { loadData, updateData } from './storage';
 import type { KansoData, SnoozedTab } from './types';
-
-const SAVABLE = /^(https?|file|ftp):/;
 
 /**
  * Extra copies of pages that are already open, in any window. The copy to keep is the one in view,
@@ -11,7 +10,7 @@ const SAVABLE = /^(https?|file|ftp):/;
 export function duplicateTabs(tabs: Browser.tabs.Tab[]): Browser.tabs.Tab[] {
   const groups = new Map<string, Browser.tabs.Tab[]>();
   for (const t of tabs) {
-    if (t.id === undefined || !t.url || !SAVABLE.test(t.url)) continue;
+    if (t.id === undefined || !isSavable(t.url)) continue;
     const key = `${t.incognito} ${t.url}`;
     groups.set(key, [...(groups.get(key) ?? []), t]);
   }
@@ -42,7 +41,7 @@ export async function selectedTabs(tab: Browser.tabs.Tab): Promise<Browser.tabs.
 export async function snoozeTabs(tabs: Browser.tabs.Tab[], wakeAt: number): Promise<number> {
   if (!(wakeAt > Date.now())) throw new Error('Choose a time in the future.');
   // A private tab would be written to disk and come back in a normal window.
-  const allowed = tabs.filter((t) => t.id !== undefined && t.url && SAVABLE.test(t.url) && !t.incognito);
+  const allowed = tabs.filter((t) => t.id !== undefined && isSavable(t.url) && !t.incognito);
   const windowId = allowed[0]?.windowId;
   if (windowId === undefined) {
     throw new Error(tabs.some((t) => t.incognito) ? "Private tabs can't be snoozed." : "This page can't be snoozed.");

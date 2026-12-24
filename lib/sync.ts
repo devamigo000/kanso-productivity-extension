@@ -3,14 +3,8 @@
  * through browser.storage.sync. Last write wins, by timestamp.
  */
 import { loadData, updateData } from './storage';
+import { cleanFocusConfig, cleanSnippets, cleanTheme } from './sanitize';
 import type { FocusConfig, KansoData, Snippet, Theme } from './types';
-
-interface SyncPayload {
-  ts: number;
-  theme: Theme;
-  focusConfig: FocusConfig;
-  snippets: Snippet[];
-}
 
 const META_KEY = 'kanso_sync_meta';
 const SETTINGS_KEY = 'kanso_sync_settings';
@@ -18,18 +12,26 @@ const SNIPPET_PREFIX = 'kanso_sync_snip_';
 const CHUNK = 7000; // storage.sync allows ~8 KB per item
 const LAST_KEY = 'kanso_sync_last'; // in storage.local: JSON we last pushed or pulled
 
-function payloadOf(d: KansoData): Omit<SyncPayload, 'ts'> {
-  return { theme: d.settings.theme, focusConfig: d.focusConfig, snippets: d.snippets };
+/** What gets synced, as text to compare. Keys are sorted, because browsers don't keep their order. */
+function bodyOf(d: Pick<KansoData, 'settings' | 'focusConfig' | 'snippets'>): string {
+  return inOrder({ theme: d.settings.theme, focusConfig: d.focusConfig, snippets: d.snippets });
+}
+
+function inOrder(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v,
+  );
 }
 
 async function lastSynced(): Promise<string> {
-  return ((await browser.storage.local.get(LAST_KEY))[LAST_KEY] as string) ?? '';
+  const last = (await browser.storage.local.get(LAST_KEY))[LAST_KEY] as string | undefined;
+  return last ? inOrder(JSON.parse(last)) : '';
 }
 
 /** Push local changes to sync storage if they differ from what was last synced. */
 export async function pushSync(d: KansoData): Promise<string | null> {
   if (!d.settings.syncEnabled) return null;
-  const body = JSON.stringify(payloadOf(d));
+  const body = bodyOf(d);
   if (body === (await lastSynced())) return null;
   const snippetsJson = JSON.stringify(d.snippets);
   const chunks: string[] = [];
@@ -57,7 +59,7 @@ export async function pullSync(): Promise<boolean> {
   if (!local.settings.syncEnabled) return false;
   const all = await browser.storage.sync.get(null);
   const meta = all[META_KEY] as { ts: number; chunks: number } | undefined;
-  const settings = all[SETTINGS_KEY] as Pick<SyncPayload, 'theme' | 'focusConfig'> | undefined;
+  const settings = all[SETTINGS_KEY] as { theme: Theme; focusConfig: FocusConfig } | undefined;
   if (!meta || !settings) return false;
   let snippets: Snippet[] = local.snippets;
   try {
@@ -67,19 +69,20 @@ export async function pullSync(): Promise<boolean> {
   } catch {
     return false;
   }
-  const incoming = { theme: settings.theme, focusConfig: settings.focusConfig, snippets };
-  const body = JSON.stringify(incoming);
-  if (body === (await lastSynced()) || body === JSON.stringify(payloadOf(local))) {
+  // Another browser wrote this, maybe with another version of Kanso, so it is checked like an imported file.
+  const apply = (d: KansoData): KansoData => ({
+    ...d,
+    settings: { ...d.settings, theme: cleanTheme(settings.theme) },
+    focusConfig: cleanFocusConfig({ ...d.focusConfig, ...settings.focusConfig }),
+    snippets: cleanSnippets(snippets),
+  });
+  const body = bodyOf(apply(local));
+  if (body === (await lastSynced()) || body === bodyOf(local)) {
     await browser.storage.local.set({ [LAST_KEY]: body });
     return false;
   }
   await browser.storage.local.set({ [LAST_KEY]: body });
-  await updateData((d) => ({
-    ...d,
-    settings: { ...d.settings, theme: incoming.theme },
-    focusConfig: { ...d.focusConfig, ...incoming.focusConfig },
-    snippets: incoming.snippets,
-  }));
+  await updateData(apply);
   return true;
 }
 

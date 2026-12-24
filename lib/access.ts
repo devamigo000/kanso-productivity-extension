@@ -1,7 +1,7 @@
 import { originsFor } from './domains';
 import { ALL_SITES } from './feeds';
-import { FEED_SITE_KEYS, FEED_SITES } from './feedSites';
-import { inSite, noteSites } from './notes';
+import { FEED_SITE_KEYS, FEED_SITES, type FeedSite } from './feedSites';
+import { inSite, noteSites, siteOrigins } from './notes';
 import { loadData } from './storage';
 import type { KansoData, Note } from './types';
 
@@ -21,11 +21,30 @@ export async function releaseAccess(site: string): Promise<void> {
   await browser.permissions.remove({ origins }).catch(() => {});
 }
 
+/** Give up the access a site's feed hiding had, once it is turned off. */
+export async function releaseFeedAccess(key: FeedSite): Promise<void> {
+  const sites = FEED_SITES[key].origins.map((o) => o.replace(/^\*:\/\/(\*\.)?/, '').replace(/\/\*$/, ''));
+  for (const site of new Set(sites)) await releaseAccess(site);
+}
+
+/**
+ * Give up access to all sites, once snippets are off and no note shows everywhere. Sites added meanwhile may have been
+ * covered by it without a permission of their own, and asking again needs a click, so then it stays.
+ */
+export async function releaseAllSites(): Promise<void> {
+  const data = await loadData();
+  if (needsAllSites(data)) return;
+  const { blocklist, pauseSites, feedEradicator } = data.focusConfig;
+  const needed = [
+    ...[...blocklist, ...pauseSites, ...data.notes.flatMap(noteSites)].flatMap(siteOrigins),
+    ...FEED_SITE_KEYS.filter((k) => feedEradicator[k]).flatMap((k) => FEED_SITES[k].origins),
+  ];
+  const { origins = [] } = await browser.permissions.getAll();
+  if (needed.every((o) => origins.includes(o))) await browser.permissions.remove({ origins: ALL_SITES }).catch(() => {});
+}
+
 /** Give up the access a note had, once it is deleted or shows somewhere else. */
 export async function releaseNoteAccess(before: Note): Promise<void> {
-  if (before.pin === 'everywhere') {
-    if (!needsAllSites(await loadData())) await browser.permissions.remove({ origins: ALL_SITES }).catch(() => {});
-    return;
-  }
+  if (before.pin === 'everywhere') return releaseAllSites();
   for (const site of noteSites(before)) await releaseAccess(site);
 }

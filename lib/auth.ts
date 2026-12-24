@@ -21,7 +21,6 @@ export interface AuthUser {
 }
 
 interface AuthSession {
-  accessToken: string;
   refreshToken: string;
   user: AuthUser;
 }
@@ -104,21 +103,24 @@ async function post(path: string, body: unknown, accessToken?: string): Promise<
   throw new AuthError(error.message ?? error.msg ?? `Sign-in server error (${res.status})`, error.code ?? error.error_code);
 }
 
-async function requestSession(grant: 'pkce' | 'refresh_token', body: unknown): Promise<AuthSession> {
+async function requestSession(grant: 'pkce' | 'refresh_token', body: unknown): Promise<{ session: AuthSession; accessToken: string }> {
   const res = await post(`token?grant_type=${grant}`, body);
   const { access_token, refresh_token, user } = (await res.json()) as TokenResponse;
   const email = user.email ?? '';
   const { full_name, name, avatar_url } = user.user_metadata ?? {};
   return {
+    // Lasts an hour and is only needed to sign out, so it is never stored.
     accessToken: access_token,
-    refreshToken: refresh_token,
-    user: {
-      id: user.id,
-      email,
-      name: full_name || name || email,
-      picture: avatar_url?.startsWith('https://') ? avatar_url : undefined,
+    session: {
+      refreshToken: refresh_token,
+      user: { id: user.id, email, name: full_name || name || email, picture: isGooglePicture(avatar_url) ? avatar_url : undefined },
     },
   };
+}
+
+/** Only Google's own picture server, so an account can't make Kanso load something from elsewhere. */
+function isGooglePicture(url: string | undefined): boolean {
+  return !!url && URL.canParse(url) && new URL(url).protocol === 'https:' && new URL(url).hostname.endsWith('.googleusercontent.com');
 }
 
 function base64Url(bytes: Uint8Array): string {
@@ -158,15 +160,18 @@ async function doSignIn() {
   const params = new URL(redirect ?? '').searchParams;
   const code = params.get('code');
   if (!code) throw new Error(params.get('error_description') ?? 'Google sign-in did not finish. Try again.');
-  const session = await requestSession('pkce', { auth_code: code, code_verifier: verifier });
+  const { session } = await requestSession('pkce', { auth_code: code, code_verifier: verifier });
   await browser.storage.local.set({ [AUTH_KEY]: session });
 }
 
 export async function signOut(): Promise<void> {
   const session = await loadSession();
   await browser.storage.local.remove(AUTH_KEY);
-  // Best effort: the user is signed out here even if they are offline.
-  if (session) await post('logout?scope=local', {}, session.accessToken).catch(() => {});
+  if (!session) return;
+  // Best effort: the user is signed out here even if they are offline. The server needs a fresh token to end the session.
+  await requestSession('refresh_token', { refresh_token: session.refreshToken })
+    .then(({ accessToken }) => post('logout?scope=local', {}, accessToken))
+    .catch(() => {});
 }
 
 /** Renew the session, and sign out if the account or session no longer exists. Stays signed in when offline. */
@@ -174,7 +179,7 @@ export async function refreshSession(): Promise<void> {
   const session = await loadSession();
   if (!session || !authConfigured) return;
   try {
-    const next = await requestSession('refresh_token', { refresh_token: session.refreshToken });
+    const { session: next } = await requestSession('refresh_token', { refresh_token: session.refreshToken });
     // Skip if the user signed out or switched accounts while this was running.
     if ((await loadSession())?.refreshToken === session.refreshToken) await browser.storage.local.set({ [AUTH_KEY]: next });
   } catch (e) {

@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useKanso } from '@/lib/store';
 import { Button, Card, inputClass } from '@/components/ui';
 import { normalizeDomain } from '@/lib/domains';
+import { releaseAllSites, releaseFeedAccess } from '@/lib/access';
 import { ALL_SITES } from '@/lib/feeds';
 import { FEED_SITE_KEYS, FEED_SITES, partHidden, type FeedSite } from '@/lib/feedSites';
 import { formatMinutes, loadUsage, USAGE_KEY, type Usage } from '@/lib/usage';
@@ -171,6 +172,7 @@ export function FeedSettings() {
       ...d,
       focusConfig: { ...d.focusConfig, feedEradicator: { ...d.focusConfig.feedEradicator, [key]: on } },
     }));
+    if (!on) await releaseFeedAccess(key);
   };
 
   const setPart = (site: FeedSite, part: string, hide: boolean) =>
@@ -241,6 +243,10 @@ export function SnippetSettings() {
       if (!ok) return;
     }
     await update((d) => ({ ...d, settings: { ...d.settings, snippetsEnabled: on } }));
+    if (!on) {
+      await releaseAllSites();
+      check();
+    }
   };
 
   const allowClipboard = async () => {

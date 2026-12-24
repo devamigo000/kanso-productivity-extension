@@ -1,5 +1,7 @@
 import { defineConfig } from 'wxt';
 import tailwindcss from '@tailwindcss/vite';
+// @ts-expect-error A plain script, so Node can also run it by itself.
+import { checkPackage, isSecretKey } from './scripts/check-package.mjs';
 
 // Public half of Kanso's signing key. Chrome and Edge derive the extension ID from it, so every
 // copy installed from the website's download zip gets the same ID (ijdjhcleabpjcolkbnohglhnbnommgfg)
@@ -14,14 +16,38 @@ declare const process: { env: Record<string, string | undefined> };
 // Set by scripts/zip-download.mjs for the website's download packages.
 const download = process.env.KANSO_DOWNLOAD === '1';
 
+/** What Kanso's own pages may load. Anything not listed is refused, even if a bug let a page's text in as HTML. */
+const contentSecurityPolicy = () =>
+  [
+    "default-src 'none'",
+    "script-src 'self'",
+    "style-src 'self'",
+    // The icons of saved tabs come from their websites.
+    "img-src 'self' https: http: data:",
+    // Focus sounds: the user's own files and links.
+    "media-src blob: https:",
+    `connect-src 'self' ${new URL(import.meta.env.WXT_SUPABASE_URL as string).origin}`,
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    // No website can put a Kanso page in a frame and trick the user into clicking it.
+    "frame-ancestors 'none'",
+  ].join('; ');
+
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   ...(download && {
     outDirTemplate: '{{browser}}-mv{{manifestVersion}}-download',
-    zip: { artifactTemplate: 'kanso-{{version}}-{{browser}}-download.zip' },
   }),
+  zip: {
+    ...(download && { artifactTemplate: 'kanso-{{version}}-{{browser}}-download.zip' }),
+    // Mozilla's reviewers get only what the build needs.
+    excludeSources: ['docs/**', 'store/**', '*.md', 'scripts/zip-download.mjs'],
+  },
   vite: () => ({
     plugins: [tailwindcss()],
+    // The stores allow minified code but refuse obfuscated code.
+    build: { sourcemap: false },
   }),
   hooks: {
     'build:before': (wxt) => {
@@ -29,14 +55,24 @@ export default defineConfig({
       if (wxt.config.command === 'build' && !(import.meta.env.WXT_SUPABASE_URL && import.meta.env.WXT_SUPABASE_KEY)) {
         throw new Error('Set WXT_SUPABASE_URL and WXT_SUPABASE_KEY in .env before building. See "Set up Google sign-in" in README.md.');
       }
+      if (isSecretKey((import.meta.env.WXT_SUPABASE_KEY as string | undefined) ?? '')) {
+        throw new Error('WXT_SUPABASE_KEY is a secret key. Everyone who installs Kanso could read it. Use the publishable key.');
+      }
+    },
+    'build:done': (wxt) => {
+      if (wxt.config.command === 'build') checkPackage(wxt.config.outDir);
     },
   },
-  manifest: ({ browser }) => {
+  manifest: ({ browser, command }) => {
     const firefox = browser === 'firefox';
     return {
       name: 'Kanso',
       ...(download && !firefox && { key: DOWNLOAD_KEY }),
       description: 'Focus timer, site blocking, tab sessions, quick capture, snippets and a command palette. Your data stays on your device.',
+      // The dev server loads scripts from localhost, so only builds are locked down.
+      ...(command === 'build' && { content_security_policy: { extension_pages: contentSecurityPolicy() } }),
+      // The first version with everything Kanso uses, including 30-second alarms.
+      ...(!firefox && { minimum_chrome_version: '120' }),
       permissions: [
         'storage',
         'unlimitedStorage',

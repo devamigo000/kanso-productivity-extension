@@ -5,7 +5,7 @@ export function fillPlaceholders(content: string, clipboard: string, now = new D
   return content
     .replace(/\{\{\s*date\s*\}\}/gi, now.toLocaleDateString())
     .replace(/\{\{\s*time\s*\}\}/gi, now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))
-    .replace(/\{\{\s*clipboard\s*\}\}/gi, clipboard);
+    .replace(/\{\{\s*clipboard\s*\}\}/gi, () => clipboard);
 }
 
 /** The snippet whose trigger the text ends with, if the trigger starts a word. Longest trigger wins. */

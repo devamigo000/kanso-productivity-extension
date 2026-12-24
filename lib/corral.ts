@@ -1,7 +1,7 @@
+import { isSavable } from './domains';
 import { updateData } from './storage';
 import type { KansoData, SavedTab } from './types';
 
-const SAVABLE = /^(https?|file|ftp):/;
 const MAX_CORRAL = 500;
 
 /**
@@ -12,12 +12,13 @@ export async function archiveIdleTabs(data: KansoData, now = Date.now()): Promis
   const hours = data.settings.autoArchiveHours;
   if (!hours) return 0;
   const cutoff = now - hours * 3_600_000;
-  const tabs = await browser.tabs.query({});
+  // A private tab would be written to disk, so those stay open.
+  const tabs = (await browser.tabs.query({})).filter((t) => !t.incognito);
   const perWindow = new Map<number, number>();
   for (const t of tabs) perWindow.set(t.windowId, (perWindow.get(t.windowId) ?? 0) + 1);
 
   const idle = tabs.filter(
-    (t) => !t.active && !t.pinned && !t.audible && t.url && SAVABLE.test(t.url) && (t.lastAccessed ?? now) < cutoff,
+    (t) => !t.active && !t.pinned && !t.audible && isSavable(t.url) && (t.lastAccessed ?? now) < cutoff,
   );
   const closing: number[] = [];
   const archived: SavedTab[] = [];

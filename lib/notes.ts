@@ -86,7 +86,7 @@ export function noteSites({ pin, places = [], sourceUrl }: Where): string[] {
 }
 
 /** Match patterns for a site. Addresses like localhost and 127.0.0.1 have no subdomains. */
-function siteOrigins(host: string): string[] {
+export function siteOrigins(host: string): string[] {
   return /^[\d.]+$/.test(host) || !host.includes('.') ? [`*://${host}/*`] : originsFor(host);
 }
 

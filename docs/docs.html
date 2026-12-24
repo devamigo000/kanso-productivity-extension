@@ -2,16 +2,15 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How to use Kanso: user guide</title>
   <meta name="description" content="Step-by-step guide to every Kanso feature: focus timer, day plan, site blocking, schedules, strict mode, time limits, feed hiding, tab sessions, work routines, capture, sticky notes, snippets, search and the dashboard.">
   <meta name="theme-color" content="#0f766e">
   <link rel="icon" type="image/png" href="assets/favicon-32.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script>try{var t=localStorage.getItem('kanso-site-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <script src="theme.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -364,12 +363,12 @@
             <li><strong>Import:</strong> load a JSON export, for example to move to another browser or computer.</li>
             <li><strong>Sync:</strong> under <strong>Settings › Sync across browsers</strong>, sync your settings, blocked sites, schedules, limits and snippets through your browser's own account. Sessions, tasks, notes, routines, your day plan and the thoughts you write down are never synced.</li>
           </ul>
-          <p>Your data lives in your browser on this device. Removing Kanso deletes it, so export a backup first.</p>
+          <p>Your data lives in your browser on this device. Removing Kanso deletes it, so export a backup first. Kanso checks a file when you import it and leaves out anything it doesn't recognize, but import only backups you trust: importing replaces everything in Kanso.</p>
         </section>
 
         <section id="account">
           <h2>Your account</h2>
-          <p>Kanso uses your Google account to sign you in. Your name and picture appear at the bottom of the popup and under <strong>Settings › Account</strong>. Press <strong>Log out</strong> to lock Kanso; your data stays on the device for when you sign back in. To delete your account, <a href="https://github.com/devamigo000/kanso-productivity-extension/issues">contact us</a>. The <a href="privacy.html">privacy policy</a> explains what's stored and where.</p>
+          <p>Kanso uses your Google account to sign you in. Your name and picture appear at the bottom of the popup and under <strong>Settings › Account</strong>. Press <strong>Log out</strong> to lock Kanso; your data stays on the device for when you sign back in. If you're online, that also ends the sign-in on the server. To delete your account, <a href="https://github.com/devamigo000/kanso-productivity-extension/issues">contact us</a>. The <a href="privacy.html">privacy policy</a> explains what's stored and where.</p>
         </section>
 
         <section id="help">

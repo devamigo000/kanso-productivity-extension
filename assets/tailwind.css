@@ -1,4 +1,8 @@
-@import 'tailwindcss';
+/* Only these folders, so words in the website and notes don't end up as styles in the extension. */
+@import 'tailwindcss' source(none);
+@source '../components';
+@source '../entrypoints';
+@source '../lib';
 
 /* Theme tokens. Components use bg-surface, text-fg, etc. */
 @theme inline {

@@ -3,6 +3,7 @@ import { excerpt, fuzzyScore, wordScore } from '@/lib/fuzzy';
 import { getPaletteData, runPaletteAction, type PaletteAction, type PaletteData } from '@/lib/messages';
 import { hostOf } from '@/lib/domains';
 import { fillPlaceholders, needsClipboard } from '@/lib/snippets';
+import type { Theme } from '@/lib/types';
 import { WHEN_LABEL, whenOptions } from '@/lib/when';
 
 type Filter = 'all' | 'tabs' | 'sessions' | 'notes' | 'highlights' | 'tasks' | 'snippets';
@@ -29,6 +30,8 @@ interface Item {
   title: string;
   subtitle?: string;
   icon?: string;
+  /** Stands in for the icon of a tab that has none. */
+  letter?: string;
   color?: string;
   action: PaletteAction | { kind: 'copy-snippet'; content: string };
   /** How well it fits the query; below 0 is no match. */
@@ -88,6 +91,7 @@ function buildItems(data: PaletteData, query: string, filter: Filter): Item[] {
     title: t.title || t.url,
     subtitle: hostOf(t.url) || t.url,
     icon: t.favIconUrl,
+    letter: (hostOf(t.url) || t.title)[0],
     action: { kind: 'switch-tab', tabId: t.id, windowId: t.windowId },
     score: nameScore(t.title || t.url, hostOf(t.url)),
   }));
@@ -186,7 +190,7 @@ async function copySnippet(content: string): Promise<boolean> {
   }
 }
 
-export function Palette({ onClose, windowId }: { onClose: () => void; windowId?: number }) {
+export function Palette({ onClose, windowId, onTheme }: { onClose: () => void; windowId?: number; onTheme?: (theme: Theme) => void }) {
   const [data, setData] = useState<PaletteData | null>(null);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -196,7 +200,10 @@ export function Palette({ onClose, windowId }: { onClose: () => void; windowId?:
   const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
-    getPaletteData(windowId).then(setData);
+    getPaletteData(windowId).then((d) => {
+      onTheme?.(d.theme);
+      setData(d);
+    });
     inputRef.current?.focus();
   }, []);
 
@@ -298,6 +305,13 @@ export function Palette({ onClose, windowId }: { onClose: () => void; windowId?:
                   <img src={item.icon} alt="" className="h-4 w-4 shrink-0" />
                 ) : item.color ? (
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: item.color }} />
+                ) : item.letter ? (
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-sm text-[10px] font-semibold uppercase leading-none ${i === active ? 'bg-black/20' : 'bg-surface-2'}`}
+                  >
+                    {item.letter}
+                  </span>
                 ) : (
                   <span className="w-4 shrink-0 text-center text-xs opacity-70">›</span>
                 )}

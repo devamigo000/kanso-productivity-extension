@@ -1,5 +1,5 @@
 import type { NoteColor } from './noteColors';
-import type { Distraction, Note, Theme } from './types';
+import type { Distraction, FocusConfig, Note, Snippet, Theme } from './types';
 import type { WhenKey } from './when';
 
 export type PaletteAction =
@@ -45,6 +45,7 @@ export interface PaletteData {
   focusActive: boolean;
   /** Strict mode is protecting the running session. */
   locked: boolean;
+  theme: Theme;
 }
 
 export type Message =
@@ -61,6 +62,9 @@ export type Message =
   /** From the pause page: the user chose to open the site, or to turn back. */
   | { type: 'pause-open'; url: string }
   | { type: 'pause-back' }
+  /** From the scripts on a page: only the settings that script needs. */
+  | { type: 'snippets-here' }
+  | { type: 'feeds-here' }
   /** From the card on a page: the notes to show there, and what the user did with one. */
   | { type: 'notes-here' }
   | { type: 'edit-note'; id: string; content: string; color: NoteColor }
@@ -81,6 +85,16 @@ export interface NotesHere {
   notes: Pick<Note, 'id' | 'content' | 'highlightText' | 'minimized' | 'color' | 'position'>[];
   theme: Theme;
 }
+
+export interface SnippetsHere {
+  /** Empty while snippets are off. */
+  snippets: Snippet[];
+}
+
+export type FeedsHere = Pick<FocusConfig, 'feedEradicator' | 'feedParts'>;
+
+/** Sent to the scripts on a page when the settings they asked for may have changed. */
+export const SETTINGS_CHANGED = 'kanso-settings-changed';
 
 /** Sent to a page's sticky note card when its notes may have changed. */
 export const NOTES_CHANGED = 'kanso-notes-changed';

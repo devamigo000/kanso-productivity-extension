@@ -1,9 +1,8 @@
 import { addSession, findSession } from './data';
+import { isSavable } from './domains';
 import { newId } from './id';
 import { updateData, loadData } from './storage';
 import type { SavedTab } from './types';
-
-const SAVABLE = /^(https?|file|ftp):/;
 
 function defaultTitle(): string {
   return new Date().toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -12,7 +11,7 @@ function defaultTitle(): string {
 /** Save every normal tab in a window as a session, then close those tabs. Pinned tabs are left alone. */
 export async function collapseWindow(windowId: number, workspaceId: string, title?: string): Promise<number> {
   const all = await browser.tabs.query({ windowId });
-  const toSave = all.filter((t) => !t.pinned && t.url && SAVABLE.test(t.url));
+  const toSave = all.filter((t) => !t.pinned && isSavable(t.url));
   if (!toSave.length) throw new Error('No tabs to save in this window.');
 
   const tabs: SavedTab[] = toSave.map((t) => ({

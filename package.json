@@ -2,7 +2,7 @@
   "name": "kanso",
   "description": "Lightweight workspaces, focus timer and command palette",
   "private": true,
-  "version": "1.6.0",
+  "version": "1.6.1",
   "type": "module",
   "scripts": {
     "dev": "wxt",
@@ -29,5 +29,8 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "wxt": "^0.21.5"
+  },
+  "overrides": {
+    "domutils": "^4.1.2"
   }
 }

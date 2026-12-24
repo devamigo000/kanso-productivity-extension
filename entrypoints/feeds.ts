@@ -2,10 +2,8 @@
  * Hides the distracting parts of social sites that the user picked in Settings, while search, watching and messaging keep working.
  * Registered at runtime only for sites the user turned on. What gets hidden is listed in lib/feedSites.ts.
  */
-import { loadUser, onUserChanged } from '@/lib/auth';
 import { rulesFor, siteForHost } from '@/lib/feedSites';
-import { loadData, onDataChanged } from '@/lib/storage';
-import type { KansoData } from '@/lib/types';
+import { SETTINGS_CHANGED, type FeedsHere, type Message } from '@/lib/messages';
 
 /** Shown on a page that would otherwise look broken because its feed is gone. */
 const NOTICE = `html > body::after {
@@ -18,8 +16,7 @@ export default defineUnlistedScript(() => {
 
   const style = document.createElement('style');
   style.id = 'kanso-feed-style';
-  let config: KansoData['focusConfig'] | null = null;
-  let signedIn = false;
+  let config: Partial<FeedsHere> | null = null;
   let lastPath = '';
   let hidden: string[] = [];
 
@@ -29,12 +26,12 @@ export default defineUnlistedScript(() => {
 
   const apply = () => {
     lastPath = location.pathname;
-    if (!config?.feedEradicator[site] || !signedIn) {
+    if (!config?.feedEradicator?.[site]) {
       hidden = [];
       style.remove();
       return;
     }
-    const rules = rulesFor(site, config.feedParts, location.pathname);
+    const rules = rulesFor(site, config.feedParts ?? {}, location.pathname);
     if (rules.redirect) {
       location.replace(rules.redirect);
       return;
@@ -50,19 +47,15 @@ export default defineUnlistedScript(() => {
   // A hidden video would still play its sound.
   document.addEventListener('play', (e) => pauseIfHidden(e.target), true);
 
-  const setData = (d: KansoData) => {
-    config = d.focusConfig;
+  // Asks for the feed settings alone. An error answer, as when signed out, has none and hides nothing.
+  const load = async () => {
+    config = (await browser.runtime.sendMessage({ type: 'feeds-here' } satisfies Message).catch(() => null)) as Partial<FeedsHere> | null;
     apply();
   };
-  loadData().then(setData);
-  onDataChanged(setData);
-
-  const setUser = (user: unknown) => {
-    signedIn = !!user;
-    apply();
-  };
-  loadUser().then(setUser);
-  onUserChanged(setUser);
+  void load();
+  browser.runtime.onMessage.addListener((msg: { type?: string }) => {
+    if (msg?.type === SETTINGS_CHANGED) void load();
+  });
 
   // These sites are single-page apps: watch for in-app navigation, and for the site dropping our style.
   setInterval(() => {

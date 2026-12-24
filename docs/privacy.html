@@ -2,16 +2,15 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy policy: Kanso</title>
   <meta name="description" content="Kanso's privacy policy. Your tabs, tasks and notes stay on your device. Your Google account details are used only to sign you in.">
   <meta name="theme-color" content="#0f766e">
   <link rel="icon" type="image/png" href="assets/favicon-32.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script>try{var t=localStorage.getItem('kanso-site-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <script src="theme.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -31,7 +30,7 @@
     <div class="wrap">
       <article>
         <h1>Privacy policy</h1>
-        <p class="updated">Last updated: December 23, 2026</p>
+        <p class="updated">Last updated: December 24, 2026</p>
 
         <p class="summary">Your tabs, tasks and notes stay on your device. Kanso needs a Google sign-in, and uses your name and email only for your account. It has no analytics and no ads.</p>
 
@@ -69,6 +68,16 @@
           <li>If you turn on feed hiding for a site (YouTube, TikTok, Instagram, Facebook, X, LinkedIn or Reddit), Kanso adds styles to that site to hide the parts you chose, pauses videos inside them, and can open YouTube Shorts as normal videos. It uses the page's address to tell which page you are on. It does not collect or send anything from those sites.</li>
         </ul>
 
+        <h2>How Kanso protects your data</h2>
+        <ul>
+          <li><strong>Page access:</strong> The parts of Kanso that run inside web pages can't open its storage. They get only what they need, such as the notes for that page, and never your sign-in.</li>
+          <li><strong>Palette:</strong> A website gets nothing from the command palette unless you open the palette there, and Kanso doesn't load the icons of your other tabs on that page.</li>
+          <li><strong>Private windows:</strong> Private tabs are never auto-archived, and show in the command palette only in a private window.</li>
+          <li><strong>Sign-in:</strong> Kanso keeps one sign-in token in your browser. Logging out also ends that sign-in on the server when you're online.</li>
+          <li><strong>Imports:</strong> Imported files and synced settings are checked, and anything Kanso doesn't recognize is left out.</li>
+        </ul>
+        <p>Your data is not encrypted on your device, so anyone who can use your computer account can read it.</p>
+
         <h2>Permissions</h2>
         <ul>
           <li><strong>Tabs:</strong> to read the titles and addresses of open tabs when you save a session or search tabs in the command palette, to find duplicates, to see whether the page you are on has a sticky note, to skip pages a work routine finds already open, and to close, snooze or reopen tabs when you ask. Also to count time on sites with a daily limit and, if you turn it on, time per site for the weekly report.</li>
@@ -79,12 +88,12 @@
           <li><strong>Offscreen:</strong> to play focus sounds and read the clipboard for snippets in the background.</li>
           <li><strong>Declarative Net Request:</strong> to block the sites you list during a focus session or at the times you set, block sites that reached your daily time limit, and show the pause page before sites on your pause list. It also lets the window of a focus sound you chose open if you block its website. Kanso never sees your browsing traffic; the browser applies the rules.</li>
           <li><strong>Optional site access:</strong> when you add a site to your blocklist or pause list, Kanso asks for access to that one site so it can show its "Stay focused" or pause page instead of the browser's error page. You can decline.</li>
-          <li><strong>Optional site access for sticky notes:</strong> when you put a sticky note on a site, Kanso asks for access to that site so it can show the note on the page. If you choose several sites, it asks for those. It asks for access to all sites only if you choose "Show on every website". The note is drawn by Kanso where the website can't read it. You can decline; the note is still saved, and Kanso's icon shows a count there instead. Kanso gives the access back when no note or other feature needs it.</li>
+          <li><strong>Optional site access for sticky notes:</strong> when you put a sticky note on a site, Kanso asks for access to that site so it can show the note on the page. If you choose several sites, it asks for those. It asks for access to all sites only if you choose "Show on every website". The note is drawn by Kanso where the website can't read it, and Kanso keeps what you type in it from the website, except from one that was already watching every key when the note appeared. You can decline; the note is still saved, and Kanso's icon shows a count there instead. Kanso gives the access back when no note or other feature needs it.</li>
           <li><strong>Context menus:</strong> to add "Save to Kanso", "Add sticky note" and "Snooze tab" items to the right-click menu.</li>
           <li><strong>Notifications:</strong> to tell you when a focus session or break ends, a schedule starts or ends, a time limit is close, a block in the day plan starts, a snoozed tab is back, a reminder is due or it's time to finish your day.</li>
           <li><strong>Scripting and active tab:</strong> to open the command palette on the current page when you press the keyboard shortcut, to show your sticky notes on sites you allowed, and to run the optional feed hiding and snippet features.</li>
-          <li><strong>Optional access to YouTube, TikTok, Instagram, Facebook, X, LinkedIn and Reddit:</strong> asked for only when you turn on feed hiding for that site.</li>
-          <li><strong>Optional access to all sites:</strong> asked for only when you turn on text snippets.</li>
+          <li><strong>Optional access to YouTube, TikTok, Instagram, Facebook, X, LinkedIn and Reddit:</strong> asked for only when you turn on feed hiding for that site, and given back when you turn it off.</li>
+          <li><strong>Optional access to all sites:</strong> asked for only when you turn on text snippets, and given back when you turn them off, unless another feature still needs it.</li>
           <li><strong>Optional clipboard read:</strong> asked for only if you allow {{clipboard}} in snippets. Kanso reads the clipboard only at the moment a snippet using it expands.</li>
         </ul>
 

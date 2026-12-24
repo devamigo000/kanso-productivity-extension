@@ -1,4 +1,4 @@
-import { withDefaults } from './storage';
+import { cleanData } from './sanitize';
 import { boxEnd, formatMinute } from './plan';
 import type { KansoData } from './types';
 
@@ -70,11 +70,8 @@ export function parseImport(text: string): KansoData {
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.workspaces) || !Array.isArray(raw.notes) || !Array.isArray(raw.tasks)) {
     throw new Error("That file doesn't look like a Kanso export.");
   }
-  const data = withDefaults(raw);
-  if (!data.workspaces.length) data.workspaces = withDefaults(undefined).workspaces;
-  // Never import a running timer.
-  data.focusState = { ...data.focusState, isActive: false, startedAt: null, endTime: null, countedTo: null, goal: null };
-  return data;
+  // The file may come from anywhere, so nothing in it is used unchecked.
+  return cleanData(raw);
 }
 
 export function download(filename: string, content: string, type: string) {

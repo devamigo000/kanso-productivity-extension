@@ -4,12 +4,16 @@ import { finishFocus, isBlocking, MODE_LABEL, modeMinutes, startFocus, stopFocus
 import { activeBlocks, domainsToBlock, redirectOpenTabs, syncBlockRules } from '@/lib/blocking';
 import { collapseWindow, restoreSession } from '@/lib/sessions';
 import { addNote, addTask, addThought, defaultWorkspace, deleteNote, setReminder, updateNote } from '@/lib/data';
-import { hostOf } from '@/lib/domains';
+import { hostOf, isSavable } from '@/lib/domains';
 import { recordToday } from '@/lib/history';
 import { grantPass, loadPasses, pausedDomain } from '@/lib/pause';
 import { closeDuplicates, duplicateTabs, selectedTabs, snoozeTabs, wakeTabs } from '@/lib/tabs';
 import { canPin, canShowNotes, loadNotesHidden, notesFor, notesState, onNotesHidden, setNotesHidden } from '@/lib/notes';
 import { releaseNoteAccess } from '@/lib/access';
+import { allowPalette, endPalette, isOwnPage, mayAsk, noteForSender, paletteAllowed } from '@/lib/trust';
+import { cleanPosition } from '@/lib/sanitize';
+import { noteColor } from '@/lib/noteColors';
+import { needsClipboard } from '@/lib/snippets';
 import { tickItem } from '@/lib/checklist';
 import { runRoutine } from '@/lib/routines';
 import { boxEnd, formatMinute, markAnnounced, minuteOfDay, nowAndNext, remindAgain, startBox, todaysBoxes } from '@/lib/plan';
@@ -21,7 +25,17 @@ import { budgetDomainFor, exhaustedDomains, loadUsage, saveUsage, WARN_BEFORE_SE
 import { syncFeedScript, syncSnippetScript } from '@/lib/feeds';
 import { readClipboard, syncSound } from '@/lib/noise';
 import { pullSync, pushSync } from '@/lib/sync';
-import { NOTES_CHANGED, type Message, type MessageResult, type NotesHere, type PaletteAction, type PaletteData } from '@/lib/messages';
+import {
+  NOTES_CHANGED,
+  SETTINGS_CHANGED,
+  type FeedsHere,
+  type Message,
+  type MessageResult,
+  type NotesHere,
+  type PaletteAction,
+  type PaletteData,
+  type SnippetsHere,
+} from '@/lib/messages';
 import { linkToText } from '@/lib/textLink';
 import type { KansoData, Note } from '@/lib/types';
 
@@ -59,7 +73,7 @@ async function ensureAlarms() {
 }
 
 /** Cached keys of what we last applied, so each sync only does the work that changed. */
-const applied = { focus: '', block: '', scripts: '', notes: '' };
+const applied = { focus: '', block: '', scripts: '', settings: '', notes: '' };
 let queue: Promise<void> = Promise.resolve();
 
 /** Run syncs one at a time so rule and script updates never overlap. */
@@ -120,6 +134,17 @@ async function doSync(data: KansoData) {
     applied.scripts = scriptsKey;
     await syncFeedScript(data);
     await syncSnippetScript(data);
+  }
+
+  // The scripts on open pages can't read storage, so tell them to ask again.
+  const { feedEradicator, feedParts } = data.focusConfig;
+  const settingsKey = JSON.stringify([feedEradicator, feedParts, data.settings.snippetsEnabled, data.snippets]);
+  if (settingsKey !== applied.settings) {
+    applied.settings = settingsKey;
+    for (const { id } of await browser.tabs.query({})) {
+      // Most pages have no script of Kanso's to answer.
+      if (id !== undefined) void browser.tabs.sendMessage(id, { type: SETTINGS_CHANGED }).catch(() => {});
+    }
   }
 
   const notesKey = notesState(data, await loadNotesHidden());
@@ -486,7 +511,19 @@ async function flashBadge() {
   setTimeout(async () => updateBadge(await activeData()), 1500);
 }
 
+/**
+ * Browsers let content scripts read an extension's storage, and with it the sign-in and all notes, unless told not to.
+ * Kanso's own never do: they ask this worker. Firefox may not have this setting.
+ */
+async function lockStorage() {
+  for (const area of [browser.storage.local, browser.storage.sync]) {
+    await area.setAccessLevel?.({ accessLevel: 'TRUSTED_CONTEXTS' }).catch((e: unknown) => console.error('Kanso could not lock its storage', e));
+  }
+}
+
 export default defineBackground(() => {
+  void lockStorage();
+
   browser.runtime.onInstalled.addListener(async ({ reason }) => {
     // Write defaults on first install and fill in any new fields after an update.
     await saveData(await loadData());
@@ -555,7 +592,7 @@ export default defineBackground(() => {
     } else if (info.menuItemId === 'task-selection' && info.selectionText) {
       await updateData((d) => addTask(d, info.selectionText!.trim(), pageUrl));
     } else if (info.menuItemId === 'save-link' && info.linkUrl) {
-      await updateData((d) => addNote(d, { content: info.linkUrl!, sourceUrl: info.linkUrl }));
+      await updateData((d) => addNote(d, { content: info.linkUrl!, sourceUrl: isSavable(info.linkUrl) ? info.linkUrl : undefined }));
     } else if (info.menuItemId === 'save-page' && pageUrl) {
       await updateData((d) => addNote(d, { content: pageTitle, sourceUrl: pageUrl }));
     } else if (info.menuItemId === 'sticky-note' && tab) {
@@ -633,7 +670,9 @@ async function openPalette(tab?: Browser.tabs.Tab) {
   tab ??= (await browser.tabs.query({ active: true, lastFocusedWindow: true }))[0];
   if (tab?.id !== undefined) {
     try {
-      await browser.scripting.executeScript({ target: { tabId: tab.id }, files: ['/palette.js'] });
+      await allowPalette(tab);
+      const [run] = await browser.scripting.executeScript({ target: { tabId: tab.id }, files: ['/palette.js'] });
+      if (run?.result === 'closed') await endPalette(tab.id);
       return;
     } catch {
       // Chrome blocks scripts on chrome:// pages, the Web Store, etc. Fall back to a small window.
@@ -653,19 +692,22 @@ async function openPalette(tab?: Browser.tabs.Tab) {
   });
 }
 
-async function paletteData(windowId?: number): Promise<PaletteData> {
+/** `inPage`: the palette is drawn on a web page. That page can see which pictures load, so it gets no icons of other tabs. */
+async function paletteData(windowId: number | undefined, inPage: boolean): Promise<PaletteData> {
   const [data, tabs] = await Promise.all([loadData(), browser.tabs.query({})]);
   const self = browser.runtime.getURL('/');
+  // Private tabs show only in the palette of a private window.
+  const isPrivate = windowId !== undefined && !!(await browser.windows.get(windowId).catch(() => null))?.incognito;
   return {
     tabs: tabs
-      .filter((t) => t.id !== undefined && !t.url?.startsWith(self))
+      .filter((t) => t.id !== undefined && !t.url?.startsWith(self) && t.incognito === isPrivate)
       .sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0))
       .map((t) => ({
         id: t.id!,
         windowId: t.windowId,
         title: t.title ?? '',
         url: t.url ?? '',
-        favIconUrl: t.favIconUrl?.startsWith('http') ? t.favIconUrl : undefined,
+        favIconUrl: !inPage && t.favIconUrl?.startsWith('http') ? t.favIconUrl : undefined,
       })),
     sessions: data.workspaces.flatMap((w) =>
       w.sessions.map((s) => ({ id: s.id, title: s.title, count: s.tabs.length, workspace: w.name, color: w.color })),
@@ -696,6 +738,7 @@ async function paletteData(windowId?: number): Promise<PaletteData> {
     stickyNotes: !data.notes.some((n) => n.pin) ? 'none' : (await loadNotesHidden()) ? 'hidden' : 'shown',
     focusActive: data.focusState.isActive,
     locked: isBlocking(data.focusState) && data.focusConfig.strictMode,
+    theme: data.settings.theme,
   };
 }
 
@@ -739,11 +782,13 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, p
       await openCapture(action.id);
       return { ok: true };
     case 'open-url':
+      if (!isSavable(action.url)) return { ok: false, error: "Kanso can't open that address." };
       await browser.tabs.create({ windowId, url: action.url });
       return { ok: true };
     case 'wake-tab':
       return { ok: true, count: (await wakeTabs(action.id)).length };
     case 'restore-archived': {
+      if (!isSavable(action.url)) return { ok: false, error: "Kanso can't open that address." };
       await browser.tabs.create({ windowId, url: action.url });
       const { url, archivedAt } = action;
       await updateData((d) => ({ ...d, corralTabs: d.corralTabs.filter((t) => t.url !== url || t.archivedAt !== archivedAt) }));
@@ -790,8 +835,9 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, p
   }
 }
 
-async function handle(msg: Message, sender: Browser.runtime.MessageSender): Promise<MessageResult | PaletteData | NotesHere | string> {
+async function handle(msg: Message, sender: Browser.runtime.MessageSender): Promise<MessageResult | PaletteData | NotesHere | SnippetsHere | FeedsHere | string> {
   try {
+    if (!mayAsk(msg.type, sender)) return { ok: false, error: 'Not allowed from here.' };
     if (msg.type === 'sign-in') {
       await signIn();
       return { ok: true };
@@ -801,11 +847,22 @@ async function handle(msg: Message, sender: Browser.runtime.MessageSender): Prom
       return { ok: true };
     }
     if (!(await loadUser())) return { ok: false, error: 'Sign in to use Kanso.' };
-    if (msg.type === 'palette-data') return await paletteData(msg.windowId ?? sender.tab?.windowId);
+    if (msg.type === 'snippets-here') {
+      const { settings, snippets } = await loadData();
+      return { snippets: settings.snippetsEnabled ? snippets : [] };
+    }
+    if (msg.type === 'feeds-here') {
+      const { feedEradicator, feedParts } = (await loadData()).focusConfig;
+      return { feedEradicator, feedParts };
+    }
+    if (msg.type === 'palette-data' || msg.type === 'palette-run') {
+      if (!(await paletteAllowed(sender))) return { ok: false, error: 'Open the palette with its shortcut.' };
+    }
+    if (msg.type === 'palette-data') return await paletteData(msg.windowId ?? sender.tab?.windowId, !isOwnPage(sender));
     if (msg.type === 'notes-here') {
       const { notes, settings, focusState } = await loadData();
       // The tab's address is newer than the sender's when an app changes its page.
-      const url = sender.tab?.id !== undefined ? (await browser.tabs.get(sender.tab.id)).url : undefined;
+      const url = sender.tab?.id !== undefined && sender.frameId === 0 ? (await browser.tabs.get(sender.tab.id)).url : undefined;
       return {
         notes: ((await loadNotesHidden()) ? [] : notesFor(notes, url, focusState)).map(
           ({ id, content, highlightText, minimized, color, position }) => ({ id, content, highlightText, minimized, color, position }),
@@ -813,15 +870,18 @@ async function handle(msg: Message, sender: Browser.runtime.MessageSender): Prom
         theme: settings.theme,
       };
     }
+    if (msg.type === 'edit-note' || msg.type === 'tick-note' || msg.type === 'move-note' || msg.type === 'minimize-note' || msg.type === 'delete-note') {
+      if (!(await noteForSender((await loadData()).notes, msg.id, sender))) return { ok: false, error: 'That note is not on this page.' };
+    }
     if (msg.type === 'edit-note') {
-      await updateData((d) => updateNote(d, msg.id, { content: msg.content, color: msg.color }));
+      await updateData((d) => updateNote(d, msg.id, { content: String(msg.content), color: noteColor(msg.color) }));
       return { ok: true };
     }
     if (msg.type === 'add-note-here') {
-      const tab = sender.tab?.id !== undefined ? await browser.tabs.get(sender.tab.id) : undefined;
+      const tab = sender.tab?.id !== undefined && sender.frameId === 0 ? await browser.tabs.get(sender.tab.id) : undefined;
       if (!canPin(tab?.url) || tab?.incognito) return { ok: false, error: "This page can't have a sticky note." };
       const sourceUrl = tab?.url;
-      await updateData((d) => addNote(d, { content: msg.content, color: msg.color, sourceUrl, pin: 'page' }));
+      await updateData((d) => addNote(d, { content: String(msg.content), color: noteColor(msg.color), sourceUrl, pin: 'page' }));
       return { ok: true };
     }
     if (msg.type === 'tick-note') {
@@ -832,11 +892,11 @@ async function handle(msg: Message, sender: Browser.runtime.MessageSender): Prom
       return { ok: true };
     }
     if (msg.type === 'move-note') {
-      await updateData((d) => updateNote(d, msg.id, { position: msg.position ?? undefined }));
+      await updateData((d) => updateNote(d, msg.id, { position: cleanPosition(msg.position) }));
       return { ok: true };
     }
     if (msg.type === 'minimize-note') {
-      await updateData((d) => updateNote(d, msg.id, { minimized: msg.minimized || undefined }));
+      await updateData((d) => updateNote(d, msg.id, { minimized: msg.minimized === true || undefined }));
       return { ok: true };
     }
     if (msg.type === 'delete-note') {
@@ -854,10 +914,16 @@ async function handle(msg: Message, sender: Browser.runtime.MessageSender): Prom
       return { ok: true };
     }
     if (msg.type === 'run-routine') return { ok: true, count: await runRoutine(msg.id, msg.windowId) };
-    if (msg.type === 'read-clipboard') return (await readClipboard()) as unknown as MessageResult;
+    if (msg.type === 'read-clipboard') {
+      // A page gets it only for a snippet that needs it, while the user is on that page.
+      const { settings, snippets } = await loadData();
+      const expanding = settings.snippetsEnabled && !!sender.tab?.active && snippets.some((s) => needsClipboard(s.content));
+      return expanding || (await paletteAllowed(sender)) ? await readClipboard() : '';
+    }
     if (msg.type === 'palette-run') {
       // From an in-page palette the sender tab is the page; from the fallback window we get windowId explicitly.
-      const fromPage = sender.tab && !sender.url?.startsWith(browser.runtime.getURL('/'));
+      const fromPage = !isOwnPage(sender);
+      if (fromPage) await endPalette(sender.tab!.id!);
       const windowId = msg.windowId ?? (fromPage ? sender.tab!.windowId : undefined);
       return await runPalette(msg.action, windowId, fromPage ? sender.tab : undefined);
     }

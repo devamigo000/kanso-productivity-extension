@@ -5,7 +5,8 @@
 import ReactDOM from 'react-dom/client';
 import { Palette } from '@/components/Palette';
 import css from '@/assets/tailwind.css?inline';
-import { loadData } from '@/lib/storage';
+import { guardTyping } from '@/lib/shadowInput';
+import type { Theme } from '@/lib/types';
 
 const HOST_ID = 'kanso-palette-host';
 
@@ -19,7 +20,7 @@ export default defineUnlistedScript(() => {
   // Second press of the shortcut closes it.
   if (window.__kansoPaletteToggle) {
     window.__kansoPaletteToggle();
-    return;
+    return 'closed';
   }
 
   const host = document.createElement('div');
@@ -36,12 +37,14 @@ export default defineUnlistedScript(() => {
   backdrop.style.fontSize = '16px';
   shadow.append(backdrop);
 
+  const stopGuarding = guardTyping(host, shadow);
   const root = ReactDOM.createRoot(backdrop);
   const previousFocus = document.activeElement as HTMLElement | null;
 
   const close = () => {
     root.unmount();
     host.remove();
+    stopGuarding();
     window.__kansoPaletteToggle = undefined;
     previousFocus?.focus?.();
   };
@@ -51,11 +54,12 @@ export default defineUnlistedScript(() => {
     if (e.target === backdrop) close();
   });
 
-  loadData().then(({ settings }) => {
+  const setTheme = (theme: Theme) => {
     const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    backdrop.dataset.theme = settings.theme === 'system' ? (dark ? 'dark' : 'light') : settings.theme;
-  });
+    backdrop.dataset.theme = theme === 'system' ? (dark ? 'dark' : 'light') : theme;
+  };
 
   document.documentElement.append(host);
-  root.render(<Palette onClose={close} />);
+  root.render(<Palette onClose={close} onTheme={setTheme} />);
+  return 'opened';
 });

@@ -23,6 +23,7 @@ If a task fits none of these, use `sonnet`. If it spans two rows, use the higher
 - Blocking, timer and time limits: `lib/blocking.ts`, `lib/focus.ts`, `lib/schedule.ts`, `lib/pause.ts`, `lib/usage.ts`, `lib/history.ts`
 - Scripts that run on other people's pages: `entrypoints/feeds.ts`, `entrypoints/snippets.ts`, `entrypoints/palette.tsx`, `entrypoints/sticky.ts`, `lib/feeds.ts`, `lib/feedSites.ts`
 - Permissions or anything else in the manifest (`wxt.config.ts`)
+- Security checks: `lib/trust.ts`, `lib/sanitize.ts`, `lib/shadowInput.ts`, `scripts/check-package.mjs`
 - Privacy policy changes
 - Planning a new feature, finding a bug whose cause is unknown, and the final review before a store release
 
@@ -45,6 +46,10 @@ If a task fits none of these, use `sonnet`. If it spans two rows, use the higher
 - The background worker can stop at any time. Use `browser.alarms` for anything that must happen later, and keep state in storage, not in variables.
 - Use `browser.*`, not `chrome.*`. Check that an API exists in Firefox before relying on it.
 - Use the theme colors from `assets/tailwind.css` (`bg-surface`, `text-fg`, `text-muted`) so Light, Dark and OLED all work. Controls need keyboard access and labels.
+- Scripts that run on web pages (`feeds`, `snippets`, `sticky`, `palette`) never use `lib/storage.ts` or `lib/auth.ts`: storage is locked for them. They send a message and get only what that page needs. A new message from a page goes in `FROM_PAGES` in `lib/trust.ts` and must check what the page may see or change.
+- Text boxes drawn on web pages go through `guardTyping` in `lib/shadowInput.ts`.
+- A new saved field also goes in `lib/sanitize.ts`, or imports and sync drop it. The type check points out a missing one.
+- A new server or outside resource also goes in the Content Security Policy in `wxt.config.ts`.
 - No analytics or remote code. The only outside server is Supabase Auth, for the required Google sign-in (`lib/auth.ts`).
 - Give site access back only through `releaseAccess` in `lib/access.ts`, because several features can share one site's access.
 - Ask for site access only when the user turns a feature on. A new permission also needs a reason in `store/LISTING.md` and an entry in both `store/PRIVACY.md` and `docs/privacy.html`.

@@ -13,6 +13,11 @@ export function normalizeDomain(input: string): string | null {
   }
 }
 
+/** Pages that can be saved and opened again. Leaves out the browser's own pages and addresses that run code. */
+export function isSavable(url: string | undefined): url is string {
+  return !!url && /^(https?|file|ftp):/i.test(url) && URL.canParse(url);
+}
+
 /** Match patterns covering a domain and all its subdomains. */
 export function originsFor(domain: string): string[] {
   return [`*://${domain}/*`, `*://*.${domain}/*`];

@@ -113,7 +113,7 @@ Certify: data is not sold, not used for unrelated purposes, not used for creditw
 4. Fill in the Store listing and Privacy practices tabs from this file
 5. Distribution: Public, all regions; then Submit for review
 
-**After the first upload:** the dashboard shows Kanso's store item ID. Add `https://<item ID>.chromiumapp.org/` to the Redirect URLs in Supabase before you submit, or sign-in fails for everyone who installs from the store, including Google's reviewer. In the Google Auth Platform, publish the app (Audience > Publish app), or only test users can sign in.
+**After the first upload:** the dashboard shows Kanso's store item ID. Add exactly `https://<item ID>.chromiumapp.org/`, without `*`, to the Redirect URLs in Supabase before you submit, or sign-in fails for everyone who installs from the store, including Google's reviewer. In the Google Auth Platform, publish the app (Audience > Publish app), or only test users can sign in.
 
 ## Firefox (addons.mozilla.org)
 1. Check that `https://b16efcac1681b3178d2cce7f132745ad71dcfba7.extensions.allizom.org/` is in the Redirect URLs in Supabase, or sign-in fails in Firefox.
