@@ -1,4 +1,4 @@
-import { loadUser, lockedData, onUserChanged, refreshSession, signIn, signOut } from '@/lib/auth';
+import { loadUser, lockedData, onUserChanged, refreshSession, SIGN_IN_CANCELLED, signIn, signOut } from '@/lib/auth';
 import { loadData, onDataChanged, saveData, updateData } from '@/lib/storage';
 import { finishFocus, isBlocking, MODE_LABEL, modeMinutes, startFocus, stopFocus, todayKey } from '@/lib/focus';
 import { activeBlocks, domainsToBlock, redirectOpenTabs, syncBlockRules } from '@/lib/blocking';
@@ -469,6 +469,7 @@ async function onNotificationClicked(id: string) {
   else if (kind === 'note') await openNote(value);
   // Firefox has no buttons on notifications, so there a click starts the timer.
   else if (kind === 'plan' && import.meta.env.FIREFOX) await updateData((d) => startBox(d, value));
+  else if (kind === 'sign-in') await ((await loadUser()) ? openPopup() : askToSignIn());
   else if (kind === 'shutdown') await openDashboard(undefined, '#shutdown');
   else if (kind.startsWith('plan')) await openDashboard(undefined, '#plan');
   else if (kind === 'snooze' && value) {
@@ -529,8 +530,7 @@ export default defineBackground(() => {
     await saveData(await loadData());
     setupContextMenus();
     await ensureAlarms();
-    // Kanso needs an account, so start new users on the sign-in screen.
-    if (reason === 'install' && !(await loadUser())) await openDashboard();
+    if (reason === 'install' && !(await loadUser())) await welcome();
     // Pick up account fields this version added, such as the profile picture.
     if (reason === 'update') await refreshSession();
   });
@@ -584,7 +584,7 @@ export default defineBackground(() => {
   if (!import.meta.env.FIREFOX) browser.notifications.onButtonClicked.addListener((id, button) => void onNotificationButton(id, button));
 
   browser.contextMenus.onClicked.addListener(async (info, tab) => {
-    if (!(await loadUser())) return openDashboard();
+    if (!(await loadUser())) return askToSignIn();
     const pageUrl = tab?.url ?? info.pageUrl;
     const pageTitle = tab?.title ?? pageUrl ?? '';
     if (info.menuItemId === 'save-selection' && info.selectionText) {
@@ -628,6 +628,55 @@ export default defineBackground(() => {
   void syncAll();
 });
 
+/** Open the popup under Kanso's icon. False if the browser can't: older ones, or with no window in front. */
+async function openPopup(): Promise<boolean> {
+  try {
+    await browser.action.openPopup();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The popup has the sign-in button while signed out, and so does the dashboard. */
+async function askToSignIn() {
+  if (!(await openPopup())) await openDashboard();
+}
+
+/** Kanso needs an account, so show new users the sign-in button, or tell them where it is. */
+async function welcome() {
+  if (!(await openPopup())) await notifySignIn('Kanso is installed', "Click Kanso's icon in the toolbar to sign in.");
+}
+
+function notifySignIn(title: string, message: string) {
+  return browser.notifications.create('sign-in:', { type: 'basic', iconUrl: browser.runtime.getURL('/icon/128.png'), title, message });
+}
+
+/** Google's window closes the popup, so after signing in from there bring it back, or say how it went. */
+async function signInFromPopup() {
+  let failed = '';
+  try {
+    await signIn();
+  } catch (e) {
+    failed = e instanceof Error ? e.message : String(e);
+  }
+  if (!(await popupIsOpen())) {
+    // The browser window needs a moment to come back to the front.
+    let opened = false;
+    for (let i = 0; i < 4 && !opened && !failed; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      opened = await openPopup();
+    }
+    if (failed && failed !== SIGN_IN_CANCELLED) await notifySignIn("Sign-in didn't finish", failed);
+    else if (!failed && !opened) await notifySignIn("You're signed in", "Click Kanso's icon in the toolbar to start.");
+  }
+  if (failed) throw new Error(failed);
+}
+
+async function popupIsOpen(): Promise<boolean> {
+  return (await browser.runtime.getContexts({ contextTypes: ['POPUP' as Browser.runtime.ContextType] })).length > 0;
+}
+
 /** While signed out, the dashboard shows the sign-in screen. */
 async function openDashboard(windowId?: number, section: '' | '#plan' | '#shutdown' = '') {
   await browser.tabs.create({ url: browser.runtime.getURL(`/dashboard.html${section}`), windowId });
@@ -666,7 +715,7 @@ async function pullIfSignedIn() {
 }
 
 async function openPalette(tab?: Browser.tabs.Tab) {
-  if (!(await loadUser())) return openDashboard();
+  if (!(await loadUser())) return askToSignIn();
   tab ??= (await browser.tabs.query({ active: true, lastFocusedWindow: true }))[0];
   if (tab?.id !== undefined) {
     try {
@@ -839,7 +888,7 @@ async function handle(msg: Message, sender: Browser.runtime.MessageSender): Prom
   try {
     if (!mayAsk(msg.type, sender)) return { ok: false, error: 'Not allowed from here.' };
     if (msg.type === 'sign-in') {
-      await signIn();
+      await (sender.url?.startsWith(browser.runtime.getURL('/popup.html')) ? signInFromPopup() : signIn());
       return { ok: true };
     }
     if (msg.type === 'sign-out') {

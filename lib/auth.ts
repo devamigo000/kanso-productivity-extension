@@ -130,6 +130,9 @@ function base64Url(bytes: Uint8Array): string {
     .replace(/=+$/, '');
 }
 
+/** The user closed Google's window. */
+export const SIGN_IN_CANCELLED = 'Sign-in was cancelled.';
+
 let signingIn: Promise<void> | null = null;
 
 /** Open Google's sign-in window. New users get an account, returning users get theirs back. */
@@ -154,7 +157,7 @@ async function doSignIn() {
   const redirect = await browser.identity.launchWebAuthFlow({ url: url.href, interactive: true }).catch((e) => {
     const reason = e instanceof Error ? e.message : String(e);
     // Chrome and Firefox report a closed window this way.
-    if (/did not approve|cancelled|denied/i.test(reason)) throw new Error('Sign-in was cancelled.');
+    if (/did not approve|cancelled|denied/i.test(reason)) throw new Error(SIGN_IN_CANCELLED);
     throw new Error(`Could not open Google sign-in: ${reason}`);
   });
   const params = new URL(redirect ?? '').searchParams;
