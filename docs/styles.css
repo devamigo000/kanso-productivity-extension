@@ -981,8 +981,16 @@ kbd {
   align-items: center;
   gap: 0.6rem;
 }
+.credit a {
+  display: block;
+  border-radius: 6px;
+}
+.credit a:hover {
+  opacity: 0.8;
+}
 /* The logos are drawn for a white background. */
 .credit img {
+  display: block;
   box-sizing: content-box;
   padding: 0.25rem 0.4rem;
   border-radius: 6px;

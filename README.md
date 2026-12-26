@@ -12,7 +12,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 
 <img src="docs/assets/screens/today.png" alt="Kanso's popup on the Today tab, with the top 3 for the day and all of its tabs on the left" width="800">
 
-Developed by **algoMigo**, a sister concern of **Well IT & Consultancy Ltd.**
+Developed by **algoMigo**, a sister concern of **[Well IT & Consultancy Ltd.](https://wellit.info/)**
 
 </div>
 
