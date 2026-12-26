@@ -4,6 +4,7 @@ import { send } from '@/lib/messages';
 import { useApplyTheme } from '@/lib/theme';
 import { inPopup } from '@/lib/files';
 import type { IconName } from '@/lib/icons';
+import { PRIVACY_URL, TERMS_URL } from '@/lib/links';
 import { usePopupSize } from '@/lib/usePopupSize';
 import { useUser } from '@/lib/useUser';
 import { Credits } from './Credits';
@@ -79,7 +80,7 @@ function SignIn() {
   };
 
   return (
-    <main className="flex min-w-0 flex-1 flex-col items-center overflow-y-auto px-8 pb-4 pt-6 max-sm:px-6">
+    <main className="flex min-w-0 flex-1 flex-col items-center overflow-y-auto px-8 pb-4 pt-5 max-sm:px-6">
       <div className="my-auto flex w-full max-w-xs flex-col">
         <img src="/icon/96.png" alt="" className="mb-4 size-12" />
         <h1 className="text-2xl font-bold tracking-tight">Sign in to Kanso</h1>
@@ -88,7 +89,7 @@ function SignIn() {
           type="button"
           onClick={start}
           disabled={busy || !authConfigured}
-          className="mt-6 inline-flex w-full items-center justify-center gap-3 rounded-xl border border-[#747775] bg-white px-4 py-3 text-sm font-medium text-[#1f1f1f] transition hover:bg-[#f7f8f8] disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-5 inline-flex w-full items-center justify-center gap-3 rounded-xl border border-[#747775] bg-white px-4 py-3 text-sm font-medium text-[#1f1f1f] transition hover:bg-[#f7f8f8] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <GoogleLogo />
           {busy ? 'Waiting for Google…' : 'Continue with Google'}
@@ -96,13 +97,24 @@ function SignIn() {
         <div role="alert" className="mt-3 text-xs text-red-600 empty:hidden dark:text-red-400">
           {error || (!authConfigured && 'Google sign-in is not set up in this build. See the README.')}
         </div>
-        <p className="mt-3 flex gap-2.5 rounded-xl bg-surface-2 p-3 text-xs text-muted">
+        <p className="mt-3 text-balance text-center text-xs text-muted">
+          By continuing you agree to the <PageLink href={TERMS_URL}>Terms</PageLink> and <PageLink href={PRIVACY_URL}>Privacy Policy</PageLink>.
+        </p>
+        <p className="mt-4 flex gap-2.5 rounded-xl bg-surface-2 p-3 text-xs text-muted">
           <Icon name="lock" className="mt-px size-4 text-accent" />
           Your tabs, tasks and notes stay on this device. Only your Google name, email and profile details are used for your account.
         </p>
       </div>
       <Credits />
     </main>
+  );
+}
+
+function PageLink({ href, children }: { href: string; children: string }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className="font-medium text-accent underline underline-offset-2">
+      {children}
+    </a>
   );
 }
 

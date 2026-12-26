@@ -1,2 +1,6 @@
-/** The user guide on Kanso's website. */
-export const DOCS_URL = 'https://devamigo000.github.io/kanso-productivity-extension/docs.html';
+const SITE = 'https://devamigo000.github.io/kanso-productivity-extension';
+
+/** The user guide, terms and privacy policy on Kanso's website. */
+export const DOCS_URL = `${SITE}/docs.html`;
+export const TERMS_URL = `${SITE}/terms.html`;
+export const PRIVACY_URL = `${SITE}/privacy.html`;
