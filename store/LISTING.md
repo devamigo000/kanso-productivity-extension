@@ -75,7 +75,7 @@ PRIVATE BY DESIGN
 • Optional sync of settings and snippets through your browser account
 • Light, Dark and OLED themes
 
-Developed by algoMigo, a sister concern of Well IT & Consultancy Ltd. (https://wellit.info/)
+Developed by algoMigo.
 
 **Graphics:**
 - Icon: `store/icon-128.png`
