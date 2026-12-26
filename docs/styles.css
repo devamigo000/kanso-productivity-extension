@@ -987,6 +987,15 @@ kbd {
   padding: 0.25rem 0.4rem;
   border-radius: 6px;
   background: #fff;
+  object-fit: contain;
+}
+/* Two rows on a phone: the names start and the logos end at the same edges. */
+@media (max-width: 560px) {
+  .credit span {
+    justify-content: space-between;
+    width: 100%;
+    max-width: 20rem;
+  }
 }
 
 /* ---------- Policy page ---------- */
