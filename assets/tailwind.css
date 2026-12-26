@@ -92,3 +92,15 @@ body {
 input[list]::-webkit-calendar-picker-indicator {
   display: none !important;
 }
+
+/* The ring on the sign-in screen draws itself once, like a brush stroke. */
+@media (prefers-reduced-motion: no-preference) {
+  .enso {
+    animation: enso 900ms ease-out;
+  }
+  @keyframes enso {
+    from {
+      stroke-dasharray: 0 100;
+    }
+  }
+}

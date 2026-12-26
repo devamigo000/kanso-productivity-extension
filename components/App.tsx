@@ -1,5 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { inPopup } from '@/lib/files';
+import { useEffect, type ReactNode } from 'react';
 import { completedToday, formatClock, MODE_LABEL } from '@/lib/focus';
 import { DOCS_URL } from '@/lib/links';
 import type { Tab } from '@/lib/places';
@@ -7,6 +6,7 @@ import { lastSchedule } from '@/lib/schedule';
 import { useKanso } from '@/lib/store';
 import { useApplyTheme } from '@/lib/theme';
 import { useNow } from '@/lib/useNow';
+import { usePopupSize } from '@/lib/usePopupSize';
 import { startView, useView } from '@/lib/view';
 import { CapturePanel } from './CapturePanel';
 import { Credits } from './Credits';
@@ -236,18 +236,6 @@ function IconButton({ icon, label, onClick }: { icon: 'panel' | 'help'; label: s
       <Icon name={icon} />
     </button>
   );
-}
-
-/** The popup's size: 780 by 600, or what is left of that when the browser makes the popup smaller to fit the screen. */
-function usePopupSize() {
-  const [size, setSize] = useState({ width: 780, height: 600 });
-  useEffect(() => {
-    if (!inPopup()) return;
-    // The browser sizes the popup to its content first, so measure once that is done.
-    const timer = setTimeout(() => setSize({ width: Math.min(780, innerWidth), height: Math.min(600, innerHeight) }), 300);
-    return () => clearTimeout(timer);
-  }, []);
-  return size;
 }
 
 /** All of Kanso. `panel`: in the side panel or a window of its own, where it fills the space there is. */
