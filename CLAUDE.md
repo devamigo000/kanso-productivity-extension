@@ -10,7 +10,7 @@ Match each task to the first row that fits, from top to bottom.
 | --- | --- | --- |
 | `fable` | `high` | Only after the user says yes: very large jobs such as the Safari port or a rewrite across most of the code, or a bug `opus` has failed to fix twice. |
 | `opus` | `high` | Work where a mistake loses data, breaks blocking or fails store review. See "Always opus" below. |
-| `sonnet` | `medium` | Clear, contained work: UI in `components/`, the popup, settings, dashboard and side panel; the website in `docs/`; a bug whose cause is known; README, store listing text, release notes and reports. |
+| `sonnet` | `medium` | Clear, contained work: UI in `components/`, the popup and side panel; the website in `docs/`; a bug whose cause is known; README, store listing text, release notes and reports. |
 | `haiku` | `low` | Work with no judgment in it: finding where something is, summarizing a file or log, fixing a typo, changing a version number, running a build or zip and reporting the result. |
 
 If a task fits none of these, use `sonnet`. If it spans two rows, use the higher one for the whole task.
@@ -40,7 +40,9 @@ If a task fits none of these, use `sonnet`. If it spans two rows, use the higher
 
 - All saved data is one `KansoData` object. Read and write it through `lib/storage.ts`, or `useKanso().update` in UI code. Only the sign-in session, sync bookkeeping, daily usage, the weekly report (`lib/history.ts`) and session-only state have their own keys.
 - A new top-level field in `KansoData` also goes in `DEFAULT_DATA` and in `pickData` in `lib/store.ts`; without `pickData`, UI saves drop it. A new nested object needs its own merge in `withDefaults`. Users' existing data must still load after an update.
-- Strict mode: anything new that stops blocking or loosens it must go through `StrictChallenge` or sit inside `Lockable` in Settings.
+- Strict mode: anything new that stops blocking or loosens it must go through `StrictChallenge` or sit inside `Lockable` (`components/settings/Locked.tsx`).
+- Everything is in the popup, in `components/App.tsx`: one tab per part, with that part's settings as the last view inside its tab. Don't add full pages or a general settings list. Open a place with `go()` from `lib/view.ts`, or `openKanso()` in the background.
+- The popup closes with a click beside it, a permission prompt or a file picker. Save before asking for access, and pick files through `lib/files.ts`.
 - Nothing works signed out. Wrap a new page in `SignInGate`, and read data in the background through `activeData()`.
 - Change data with pure functions of the form `(data) => newData`, as in `lib/data.ts`.
 - The background worker can stop at any time. Use `browser.alarms` for anything that must happen later, and keep state in storage, not in variables.
@@ -56,7 +58,7 @@ If a task fits none of these, use `sonnet`. If it spans two rows, use the higher
 
 ## Decisions that override `prd.md`
 
-- The dashboard is its own page, not a New Tab override.
+- There is no dashboard page and no New Tab override. The user asked for everything inside the popup (2026-12-26).
 - Safari is on hold: it needs a Mac with Xcode and a paid Apple developer account.
 
 ## Before saying a change is done

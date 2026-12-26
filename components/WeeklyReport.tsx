@@ -4,6 +4,7 @@ import { useKanso } from '@/lib/store';
 import { DISTRACTION_LABEL } from '@/lib/thoughts';
 import type { Distraction } from '@/lib/types';
 import { formatMinutes } from '@/lib/usage';
+import { useView } from '@/lib/view';
 import { Card } from './ui';
 
 export function useHistory(): History | null {
@@ -24,6 +25,7 @@ const dayDate = (key: string) => new Date(`${key}T12:00`);
 
 /** Focus and site time over the last seven days, today included. */
 export function WeeklyReport() {
+  const go = useView((s) => s.go);
   const history = useHistory();
   const trackSites = useKanso((s) => s.settings.trackSites);
   const timings = useKanso((s) => s.timings);
@@ -44,17 +46,17 @@ export function WeeklyReport() {
     .slice(0, 5);
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <Card className="p-5">
-        <dl className="mb-4 grid grid-cols-3 gap-3">
+    <div className="grid grid-cols-1 items-start gap-4 @md:grid-cols-2">
+      <Card className="@md:col-span-2">
+        <dl className="mb-4 grid grid-cols-2 gap-3 @sm:grid-cols-3">
           <Stat label="Focus time" value={formatMinutes(week.focusSeconds)} detail={`${formatMinutes(before.focusSeconds)} the week before`} />
           <Stat label="Sessions finished" value={String(week.sessions)} detail={`${before.sessions} the week before`} />
           {(pausesSites || pauses > 0) && <Stat label="Turned back" value={String(week.turnedBack)} detail={`of ${pauses} ${pauses === 1 ? 'pause' : 'pauses'}`} />}
         </dl>
         <FocusBars history={history} days={days} />
       </Card>
-      <Card className="p-5">
-        <h3 className="mb-3 text-sm font-medium">Most time on</h3>
+      <Card>
+        <h2 className="mb-3 text-sm font-semibold">Most time on</h2>
         {sites.length > 0 ? (
           <>
             <ol className="flex flex-col gap-3">
@@ -83,7 +85,7 @@ export function WeeklyReport() {
             <button
               type="button"
               className="text-accent underline underline-offset-2"
-              onClick={() => browser.tabs.create({ url: browser.runtime.getURL('/options.html#report') })}
+              onClick={() => go('report/settings')}
             >
               See what it records
             </button>{' '}
@@ -92,16 +94,16 @@ export function WeeklyReport() {
         )}
       </Card>
       {timed.length > 0 && (
-        <Card className="p-5">
-          <h3 className="mb-1 text-sm font-medium">Planned and actual time</h3>
+        <Card>
+          <h2 className="mb-1 text-sm font-semibold">Planned and actual time</h2>
           <p className="mb-3 text-xs text-muted">
             Planned {total('planned')}, took {total('actual')} of focus.
           </p>
           <ul className="flex flex-col gap-2 text-sm">
             {timed.slice(0, 5).map((t) => (
-              <li key={t.id} className="flex justify-between gap-3">
-                <span className="truncate">{t.text}</span>
-                <span className="shrink-0 tabular-nums text-muted">
+              <li key={t.id}>
+                <span className="block break-words">{t.text}</span>
+                <span className="block text-xs tabular-nums text-muted">
                   planned {t.planned} min, took {t.actual}
                 </span>
               </li>
@@ -110,8 +112,8 @@ export function WeeklyReport() {
         </Card>
       )}
       {distractions.length > 0 && (
-        <Card className="p-5">
-          <h3 className="mb-3 text-sm font-medium">What pulled you away</h3>
+        <Card>
+          <h2 className="mb-3 text-sm font-semibold">What pulled you away</h2>
           <ul className="flex flex-col gap-2 text-sm">
             {distractions.map(([d, n]) => (
               <li key={d} className="flex justify-between gap-3">
@@ -149,7 +151,7 @@ function FocusBars({ history, days }: { history: History; days: string[] }) {
     <>
       <div className="flex h-32 gap-0.5 border-b border-border" aria-hidden="true">
         {days.map((d, i) => (
-          <div key={d} className="group flex flex-1 flex-col items-center justify-end gap-1">
+          <div key={d} className="group flex min-w-0 flex-1 flex-col items-center justify-end gap-1">
             <span
               className={`whitespace-nowrap text-xs tabular-nums text-muted ${
                 seconds[i]! > 0 && (i === peak || i === days.length - 1) ? '' : 'opacity-0 group-hover:opacity-100'
@@ -170,7 +172,7 @@ function FocusBars({ history, days }: { history: History; days: string[] }) {
           </span>
         ))}
       </div>
-      <table className="sr-only">
+      <table className="sr-only left-0">
         <caption>Focus time per day</caption>
         <tbody>
           {days.map((d, i) => (

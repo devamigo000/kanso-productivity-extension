@@ -1,14 +1,14 @@
 /** Settings for focus sounds: the choice, the user's own links and files, and places to find more. */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { SoundPicker } from '@/components/SoundPicker';
-import { Button, inputClass } from '@/components/ui';
+import { Button, inputClass, Section } from '@/components/ui';
 import { hostOf } from '@/lib/domains';
+import { inPopup, openFileWindow } from '@/lib/files';
 import { newId } from '@/lib/id';
 import { SoundPlayer } from '@/lib/soundPlayer';
 import { chosenSound, deleteSoundFile, saveSoundFile, soundFileIds, soundUrl } from '@/lib/sounds';
 import { useKanso } from '@/lib/store';
 import type { KansoData, Sound } from '@/lib/types';
-import { Section } from './sections';
 
 const MAX_MB = 300;
 
@@ -33,7 +33,6 @@ export function SoundSettings() {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [onDevice, setOnDevice] = useState<string[] | null>(null);
-  const picker = useRef<HTMLInputElement>(null);
   const sound = chosenSound({ settings, sounds });
   const soundKey = JSON.stringify(sound);
 
@@ -59,25 +58,6 @@ export function SoundSettings() {
     setLink('');
     setName('');
     void update(addSounds([{ id: newId(), name: name.trim() || `Sound from ${hostOf(url)}`, url }]));
-  };
-
-  const addFiles = async (list: File[]) => {
-    setError('');
-    const added: Sound[] = [];
-    for (const file of list) {
-      if (!/^(audio|video)\//.test(file.type)) setError(`${file.name} isn't an audio file.`);
-      else if (file.size > MAX_MB * 1024 * 1024) setError(`${file.name} is larger than ${MAX_MB} MB.`);
-      else {
-        const id = newId();
-        try {
-          await saveSoundFile(id, file);
-          added.push({ id, name: file.name.replace(/\.[^.]+$/, '') });
-        } catch {
-          setError(`${file.name} couldn't be saved. Your disk may be full.`);
-        }
-      }
-    }
-    if (added.length) await update(addSounds(added));
   };
 
   const remove = async (s: Sound) => {
@@ -149,22 +129,7 @@ export function SoundSettings() {
           Add link
         </Button>
       </form>
-      <div className="mt-2 flex items-center gap-3">
-        <Button onClick={() => picker.current?.click()}>Add audio files</Button>
-        <span className="text-xs text-muted">Files stay on this device and play without the internet.</span>
-        <input
-          ref={picker}
-          type="file"
-          accept="audio/*"
-          multiple
-          hidden
-          aria-label="Audio files"
-          onChange={(e) => {
-            void addFiles([...(e.target.files ?? [])]);
-            e.target.value = '';
-          }}
-        />
-      </div>
+      <SoundFiles />
       {error && (
         <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
           {error}
@@ -196,5 +161,64 @@ export function SoundSettings() {
         ))}
       </ul>
     </Section>
+  );
+}
+
+/** Adds audio files from the user's device. */
+export function SoundFiles() {
+  const update = useKanso((s) => s.update);
+  const [error, setError] = useState('');
+  const [added, setAdded] = useState('');
+  const picker = useRef<HTMLInputElement>(null);
+
+  const addFiles = async (list: File[]) => {
+    setError('');
+    setAdded('');
+    const saved: Sound[] = [];
+    for (const file of list) {
+      if (!/^(audio|video)\//.test(file.type)) setError(`${file.name} isn't an audio file.`);
+      else if (file.size > MAX_MB * 1024 * 1024) setError(`${file.name} is larger than ${MAX_MB} MB.`);
+      else {
+        const id = newId();
+        try {
+          await saveSoundFile(id, file);
+          saved.push({ id, name: file.name.replace(/\.[^.]+$/, '') });
+        } catch {
+          setError(`${file.name} couldn't be saved. Your disk may be full.`);
+        }
+      }
+    }
+    if (!saved.length) return;
+    await update(addSounds(saved));
+    setAdded(`Added ${saved.map((s) => s.name).join(', ')}.`);
+  };
+
+  return (
+    <>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <Button onClick={() => (inPopup() ? openFileWindow('sounds') : picker.current?.click())}>Add audio files</Button>
+        <span className="text-xs text-muted">Files stay on this device and play without the internet.</span>
+        <input
+          ref={picker}
+          type="file"
+          accept="audio/*"
+          multiple
+          hidden
+          aria-label="Audio files"
+          onChange={(e) => {
+            void addFiles([...(e.target.files ?? [])]);
+            e.target.value = '';
+          }}
+        />
+      </div>
+      <p role="status" className="mt-2 text-xs text-muted empty:hidden">
+        {added}
+      </p>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+          {error}
+        </p>
+      )}
+    </>
   );
 }

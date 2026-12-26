@@ -1,6 +1,8 @@
-/** A small window with one form, opened from the right-click menu or the palette: #snooze/<tab ids>, #note/<tab id> or #thought. */
+/** A small window with one form, opened from the right-click menu, the palette or the popup: #snooze/<tab ids>, #note/<tab id>, #thought, or a file to pick: #import, #sounds. */
 import { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
+import { ImportData } from '@/components/settings/general';
+import { SoundFiles } from '@/components/settings/sounds';
 import { SignInGate } from '@/components/SignInGate';
 import { StickyForm } from '@/components/StickyForm';
 import { ThoughtForm } from '@/components/Thoughts';
@@ -75,6 +77,14 @@ function App() {
         <h1 className="text-base font-semibold">Keep it for your break</h1>
         <ThoughtForm autoFocus onSaved={() => window.close()} />
         <p className="text-xs text-muted">Press Enter to save and go back to work.</p>
+      </main>
+    );
+  }
+  if (form === 'import' || form === 'sounds') {
+    return (
+      <main className="flex min-h-screen flex-col gap-3 bg-bg p-4">
+        <h1 className="text-base font-semibold">{form === 'import' ? 'Import a backup' : 'Add focus sounds'}</h1>
+        <div className="flex flex-wrap gap-2">{form === 'import' ? <ImportData /> : <SoundFiles />}</div>
       </main>
     );
   }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Icon } from './Icon';
 import { deleteRoutine, saveRoutine } from '@/lib/data';
 import { hostOf } from '@/lib/domains';
@@ -7,7 +7,7 @@ import { inSite } from '@/lib/notes';
 import { newRoutine, normalizeUrl, routineSession } from '@/lib/routines';
 import { useKanso } from '@/lib/store';
 import type { Routine } from '@/lib/types';
-import { Button, Card, inputClass } from './ui';
+import { Button, Card, Empty, inputClass } from './ui';
 
 function summary(r: Routine, workspace?: string): string {
   return [
@@ -19,11 +19,24 @@ function summary(r: Routine, workspace?: string): string {
     .join(' · ');
 }
 
-/** Buttons that start a routine. Used in the popup and on the dashboard. */
-export function RoutineButtons() {
-  const { routines, workspaces } = useKanso();
+/** Session storage: a routine being written, because the popup closes with every click beside it. */
+const DRAFT_KEY = 'routineDraft';
+
+/** Start, add and change routines. */
+export function Routines() {
+  const { routines, workspaces, update } = useKanso();
+  const [editing, setEditing] = useState<Routine | null>(null);
+  const [confirming, setConfirming] = useState('');
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    void browser.storage.session.get(DRAFT_KEY).then((s) => s[DRAFT_KEY] && setEditing(s[DRAFT_KEY] as Routine));
+  }, []);
+  const stopEditing = () => {
+    setEditing(null);
+    void browser.storage.session.remove(DRAFT_KEY);
+  };
 
   const start = async (id: string) => {
     setBusy(id);
@@ -33,78 +46,55 @@ export function RoutineButtons() {
     setBusy('');
     if (!result.ok) setError(result.error);
   };
-  const edit = () => browser.tabs.create({ url: browser.runtime.getURL('/options.html#routines') });
 
   return (
-    <div className="flex flex-col gap-1.5">
-      {routines.map((r) => (
-        <button
-          key={r.id}
-          type="button"
-          disabled={!!busy}
-          onClick={() => start(r.id)}
-          className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-left hover:bg-surface-2 disabled:opacity-50"
-        >
-          <Icon name="play" filled className="size-3.5 text-accent" />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium">{r.name}</span>
-            <span className="block truncate text-xs text-muted">{summary(r, workspaces.find((w) => w.id === r.workspaceId)?.name)}</span>
-          </span>
-        </button>
-      ))}
+    <>
+      {routines.length === 0 && !editing && <Empty>No routines yet. Add one for the websites you open every morning.</Empty>}
+      {routines.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {routines.map((r) =>
+            editing?.id === r.id ? null : (
+              <li key={r.id}>
+                <Card className="flex items-center gap-2 text-sm">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">{r.name}</span>
+                    <span className="block truncate text-xs text-muted">{summary(r, workspaces.find((w) => w.id === r.workspaceId)?.name)}</span>
+                  </span>
+                  <Button size="sm" variant="ghost" onClick={() => setEditing(r)} aria-label={`Edit ${r.name}`}>
+                    Edit
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={confirming === r.id ? 'danger' : 'ghost'}
+                    onClick={() => (confirming === r.id ? update((d) => deleteRoutine(d, r.id)) : setConfirming(r.id))}
+                    onBlur={() => setConfirming('')}
+                    aria-label={confirming === r.id ? `Confirm deleting ${r.name}` : `Delete ${r.name}`}
+                  >
+                    {confirming === r.id ? 'Confirm delete' : 'Delete'}
+                  </Button>
+                  <Button variant="primary" disabled={!!busy} onClick={() => start(r.id)} aria-label={`Start ${r.name}`}>
+                    <Icon name="play" filled className="size-3.5" />
+                    Start
+                  </Button>
+                </Card>
+              </li>
+            ),
+          )}
+        </ul>
+      )}
       {error && (
         <p role="alert" className="text-xs text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
-      <button type="button" onClick={edit} className="self-start text-xs text-accent hover:underline">
-        {routines.length ? 'Edit routines' : 'Create a routine'}
-      </button>
-    </div>
-  );
-}
-
-/** The routine list in Settings. */
-export function RoutineEditor() {
-  const { routines, workspaces, update } = useKanso();
-  const [editing, setEditing] = useState<Routine | null>(null);
-  const [confirming, setConfirming] = useState('');
-
-  return (
-    <div className="flex flex-col gap-3">
-      {routines.length === 0 && !editing && <p className="text-sm text-muted">No routines yet.</p>}
-      <ul className="flex flex-col divide-y divide-border">
-        {routines.map((r) =>
-          editing?.id === r.id ? null : (
-            <li key={r.id} className="flex items-center gap-2 py-2 text-sm">
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">{r.name}</span>
-                <span className="block truncate text-xs text-muted">{summary(r, workspaces.find((w) => w.id === r.workspaceId)?.name)}</span>
-              </span>
-              <Button size="sm" variant="ghost" onClick={() => setEditing(r)} aria-label={`Edit ${r.name}`}>
-                Edit
-              </Button>
-              <Button
-                size="sm"
-                variant={confirming === r.id ? 'danger' : 'ghost'}
-                onClick={() => (confirming === r.id ? update((d) => deleteRoutine(d, r.id)) : setConfirming(r.id))}
-                onBlur={() => setConfirming('')}
-                aria-label={confirming === r.id ? `Confirm deleting ${r.name}` : `Delete ${r.name}`}
-              >
-                {confirming === r.id ? 'Confirm delete' : 'Delete'}
-              </Button>
-            </li>
-          ),
-        )}
-      </ul>
       {editing ? (
-        <RoutineForm key={editing.id} initial={editing} onDone={() => setEditing(null)} />
+        <RoutineForm key={editing.id} initial={editing} onDone={stopEditing} />
       ) : (
         <Button className="self-start" onClick={() => setEditing(newRoutine())}>
           Add a routine
         </Button>
       )}
-    </div>
+    </>
   );
 }
 
@@ -115,6 +105,7 @@ function RoutineForm({ initial, onDone }: { initial: Routine; onDone: () => void
   const [error, setError] = useState('');
   const change = (patch: Partial<Routine>) => setRoutine((r) => ({ ...r, ...patch }));
   const { focus } = routine;
+  useEffect(() => void browser.storage.session.set({ [DRAFT_KEY]: routine }), [routine]);
   const sessions = workspaces.find((w) => w.id === routine.workspaceId)?.sessions ?? [];
 
   const addUrls = (urls: string[]) => setRoutine((r) => ({ ...r, urls: [...new Set([...r.urls, ...urls])] }));

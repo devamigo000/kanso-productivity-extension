@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Dialog } from '@/components/Dialog';
+import { Icon } from '@/components/Icon';
 import { StrictChallenge, useLockedUntil } from '@/components/StrictChallenge';
 import { Button } from '@/components/ui';
 import type { AuthUser } from '@/lib/auth';
@@ -36,24 +38,31 @@ export function Account() {
   const [confirming, setConfirming] = useState(false);
   const logOut = () => send({ type: 'sign-out' });
   if (!user) return null;
-  // Logging out turns blocking off, so strict mode covers it too.
-  if (locked && confirming) return <StrictChallenge action="log out" onPass={logOut} onCancel={() => setConfirming(false)} />;
   return (
-    <div className="flex items-center gap-3 text-sm">
-      <Avatar user={user} />
-      <div className="min-w-0 flex-1 leading-tight">
-        <p className="truncate font-medium" title={user.name}>
-          {user.name}
-        </p>
-        {user.name !== user.email && (
-          <p className="truncate text-xs text-muted" title={user.email}>
-            {user.email}
+    <div className="flex flex-col gap-2 text-sm">
+      <div className="flex items-center gap-2 max-sm:justify-center">
+        <Avatar user={user} />
+        <div className="min-w-0 flex-1 leading-tight max-sm:sr-only">
+          <p className="truncate font-medium" title={user.name}>
+            {user.name}
           </p>
-        )}
+          {user.name !== user.email && (
+            <p className="truncate text-xs text-muted" title={user.email}>
+              {user.email}
+            </p>
+          )}
+        </div>
       </div>
-      <Button size="sm" onClick={() => (locked ? setConfirming(true) : logOut())}>
-        Log out
+      <Button size="sm" onClick={() => (locked ? setConfirming(true) : logOut())} title="Locks Kanso. Your data stays on this device for when you sign back in.">
+        <Icon name="logout" />
+        <span className="max-sm:sr-only">Log out</span>
       </Button>
+      {/* Logging out turns blocking off, so strict mode covers it too. */}
+      {locked && confirming && (
+        <Dialog title="Log out" onClose={() => setConfirming(false)}>
+          <StrictChallenge action="log out" onPass={logOut} onCancel={() => setConfirming(false)} />
+        </Dialog>
+      )}
     </div>
   );
 }

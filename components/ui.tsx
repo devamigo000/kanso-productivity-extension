@@ -26,7 +26,7 @@ export function Button({
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-lg border border-border bg-surface p-3 ${className}`}>{children}</div>;
+  return <div className={`rounded-xl border border-border bg-surface p-4 ${className}`}>{children}</div>;
 }
 
 export const inputClass =
@@ -34,8 +34,8 @@ export const inputClass =
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-2 mt-4 flex items-center justify-between first:mt-0">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">{children}</h2>
+    <div className="mb-2 mt-5 flex items-center justify-between first:mt-0">
+      <h2 className="text-sm font-semibold">{children}</h2>
       {action}
     </div>
   );
@@ -43,4 +43,32 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
 
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="rounded-md border border-dashed border-border p-3 text-center text-xs text-muted">{children}</p>;
+}
+
+/** One subject in a tab, such as a list or a group of settings. */
+export function Section({ id, title, description, children }: { id?: string; title: string; description?: string; children: ReactNode }) {
+  return (
+    <section id={id}>
+      <Card>
+        <h2 className="text-sm font-semibold">{title}</h2>
+        {description && <p className="mt-0.5 text-xs text-muted">{description}</p>}
+        <div className="mt-3">{children}</div>
+      </Card>
+    </section>
+  );
+}
+
+export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`relative h-6 w-10 shrink-0 rounded-full transition ${checked ? 'bg-accent' : 'bg-field'}`}
+    >
+      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${checked ? 'left-[18px]' : 'left-0.5'}`} />
+    </button>
+  );
 }

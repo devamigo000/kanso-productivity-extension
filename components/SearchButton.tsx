@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useView } from '@/lib/view';
 import { Palette } from './Palette';
 
 /** Opens universal search over the current Kanso page, for people who don't use the keyboard shortcut. */
 export function SearchButton({ className = '' }: { className?: string }) {
   const [windowId, setWindowId] = useState<number>();
   const [open, setOpen] = useState(false);
+  const go = useView((s) => s.go);
   useEffect(() => {
     browser.windows.getCurrent().then((w) => setWindowId(w.id));
   }, []);
@@ -22,7 +24,7 @@ export function SearchButton({ className = '' }: { className?: string }) {
           className="fixed inset-0 z-10 flex items-start justify-center bg-black/40 p-2 sm:pt-[12vh]"
           onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}
         >
-          <Palette onClose={() => setOpen(false)} windowId={windowId} />
+          <Palette onClose={() => setOpen(false)} windowId={windowId} onOpen={go} />
         </div>
       )}
     </>

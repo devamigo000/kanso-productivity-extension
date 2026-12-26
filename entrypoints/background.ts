@@ -36,6 +36,7 @@ import {
   type PaletteData,
   type SnippetsHere,
 } from '@/lib/messages';
+import { isPlace, OPEN_KEY, type Place } from '@/lib/places';
 import { linkToText } from '@/lib/textLink';
 import type { KansoData, Note } from '@/lib/types';
 
@@ -465,13 +466,13 @@ async function onNotificationButton(id: string, button: number) {
 
 async function onNotificationClicked(id: string) {
   const [kind, value] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)];
-  if (kind === 'task') await openCapture(value);
+  if (kind === 'task') await openKanso(`item/${value}`);
   else if (kind === 'note') await openNote(value);
   // Firefox has no buttons on notifications, so there a click starts the timer.
   else if (kind === 'plan' && import.meta.env.FIREFOX) await updateData((d) => startBox(d, value));
   else if (kind === 'sign-in') await ((await loadUser()) ? openPopup() : askToSignIn());
-  else if (kind === 'shutdown') await openDashboard(undefined, '#shutdown');
-  else if (kind.startsWith('plan')) await openDashboard(undefined, '#plan');
+  else if (kind === 'shutdown') await openKanso('today/finish');
+  else if (kind.startsWith('plan')) await openKanso('today/plan');
   else if (kind === 'snooze' && value) {
     // The tab may have been closed since.
     const tab = await browser.tabs.update(Number(value), { active: true }).catch(() => undefined);
@@ -484,7 +485,7 @@ async function onNotificationClicked(id: string) {
 async function openNote(id: string) {
   const note = (await loadData()).notes.find((n) => n.id === id);
   if (!note) return;
-  if (!canPin(note.sourceUrl)) return openCapture(id);
+  if (!canPin(note.sourceUrl)) return openKanso(`item/${id}`);
   const page: Note = { ...note, pin: 'page' };
   const open = (await browser.tabs.query({})).find((t) => !t.incognito && notesFor([page], t.url).length > 0);
   const tab = open?.id !== undefined ? await browser.tabs.update(open.id, { active: true }) : await browser.tabs.create({ url: linkToText(note.sourceUrl, note.highlightText || note.content) });
@@ -638,9 +639,9 @@ async function openPopup(): Promise<boolean> {
   }
 }
 
-/** The popup has the sign-in button while signed out, and so does the dashboard. */
+/** While signed out, Kanso shows its sign-in button wherever it opens. */
 async function askToSignIn() {
-  if (!(await openPopup())) await openDashboard();
+  if (!(await openPopup())) await openWindow();
 }
 
 /** Kanso needs an account, so show new users the sign-in button, or tell them where it is. */
@@ -677,20 +678,18 @@ async function popupIsOpen(): Promise<boolean> {
   return (await browser.runtime.getContexts({ contextTypes: ['POPUP' as Browser.runtime.ContextType] })).length > 0;
 }
 
-/** While signed out, the dashboard shows the sign-in screen. */
-async function openDashboard(windowId?: number, section: '' | '#plan' | '#shutdown' = '') {
-  await browser.tabs.create({ url: browser.runtime.getURL(`/dashboard.html${section}`), windowId });
+/** Kanso in a window of its own, for when the browser can't open the popup. */
+async function openWindow(place: Place | '' = '') {
+  await browser.windows.create({ url: browser.runtime.getURL(`/sidepanel.html${place && `#${place}`}`), type: 'popup', width: 800, height: 660, focused: true });
 }
 
-/** Kanso's Capture tab in a small window, with one task or note open. */
-async function openCapture(itemId: string) {
-  await browser.windows.create({
-    url: browser.runtime.getURL(`/sidepanel.html#capture/${itemId}`),
-    type: 'popup',
-    width: 520,
-    height: 640,
-    focused: true,
-  });
+/** Open Kanso at one of its tabs, or at a task or note. */
+async function openKanso(place: Place) {
+  // The popup reads this when it opens, or right away if it is open.
+  await browser.storage.session.set({ [OPEN_KEY]: place });
+  if ((await popupIsOpen()) || (await openPopup())) return;
+  await browser.storage.session.remove(OPEN_KEY);
+  await openWindow(place);
 }
 
 /** A small window with one form: a time for snoozed tabs, a new sticky note, or a thought to keep for the break. */
@@ -810,8 +809,8 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, p
       return { ok: true };
     case 'focus-stop': {
       const data = await loadData();
-      // Strict mode asks for its sentence on the dashboard.
-      if (isBlocking(data.focusState) && data.focusConfig.strictMode) await openDashboard(windowId);
+      // Strict mode asks for its sentence next to the timer.
+      if (isBlocking(data.focusState) && data.focusConfig.strictMode) await openKanso('focus');
       else await updateData(stopFocus);
       return { ok: true };
     }
@@ -827,8 +826,9 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, p
       await flashBadge();
       return { ok: true, count };
     }
-    case 'open-item':
-      await openCapture(action.id);
+    case 'open':
+      if (!isPlace(action.place)) return { ok: false, error: "Kanso can't open that." };
+      await openKanso(action.place);
       return { ok: true };
     case 'open-url':
       if (!isSavable(action.url)) return { ok: false, error: "Kanso can't open that address." };
@@ -853,18 +853,6 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, p
     }
     case 'hide-notes':
       await setNotesHidden(action.hidden);
-      return { ok: true };
-    case 'settings':
-      await browser.runtime.openOptionsPage();
-      return { ok: true };
-    case 'dashboard':
-      await openDashboard(windowId);
-      return { ok: true };
-    case 'plan':
-      await openDashboard(windowId, '#plan');
-      return { ok: true };
-    case 'shutdown':
-      await openDashboard(windowId, '#shutdown');
       return { ok: true };
     case 'add-thought':
       if (!action.text) await openQuick('thought');

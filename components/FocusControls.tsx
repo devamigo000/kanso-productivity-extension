@@ -7,7 +7,7 @@ import { ThoughtForm, ThoughtList } from './Thoughts';
 import { StrictChallenge } from './StrictChallenge';
 import { Button, Card, inputClass } from './ui';
 
-/** Start and stop, with the session's goal and the note on where the user left off. Used in the popup and on the dashboard. */
+/** Start and stop, with the session's goal and the note on where the user left off. */
 export function FocusControls() {
   const { focusState, focusConfig, tasks, thoughts, update } = useKanso();
   const [goal, setGoal] = useState('');

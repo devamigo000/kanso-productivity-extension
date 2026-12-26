@@ -22,9 +22,9 @@ Kanso stores the following on your device only, using your browser's local exten
 - Your text snippets, your work routines (the websites, workspace and focus goal you give each one), your Top 3 priorities, your day plans and day themes (what you planned and when), tabs auto-archived to the Corral and tabs you snoozed
 - How many minutes you spent today on sites you gave a daily time limit (only those sites, reset every day)
 - Thoughts you write down during a focus session, until you remove them, and when you last finished your day
-- How much focus time your tasks and planned blocks took, for the last 200 you finished, to compare with your plan. You can delete it in Settings under Weekly report
+- How much focus time your tasks and planned blocks took, for the last 200 you finished, to compare with your plan. You can delete it in the Report tab under Settings
 - Daily totals for the weekly report, kept for 14 days: focus time, finished sessions and how often you opened or turned back from a paused site, and how often each kind of distraction you chose pulled you away
-- If you turn on time per site for the weekly report: the name of each site you visit (like example.com, never the full page address) and how long you spent there, kept for 14 days. This is off by default, skips private windows, and can be deleted in Settings
+- If you turn on time per site for the weekly report: the name of each site you visit (like example.com, never the full page address) and how long you spent there, kept for 14 days. This is off by default, skips private windows, and can be deleted in the Report tab under Settings
 
 ## What Kanso does not do
 

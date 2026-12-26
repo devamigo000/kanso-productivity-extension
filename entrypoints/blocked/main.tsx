@@ -37,7 +37,7 @@ function Blocked() {
         <>
           <h1 className="text-4xl font-semibold tracking-tight">Daily limit reached</h1>
           <p className="max-w-md text-muted">
-            You've used today's time on {overBudget.join(', ')}. It opens again tomorrow. You can change limits in Kanso's settings.
+            You've used today's time on {overBudget.join(', ')}. It opens again tomorrow. You can change limits in Kanso under Blocking, Time limits.
           </p>
         </>
       ) : active ? (

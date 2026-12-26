@@ -1,11 +1,12 @@
 /** The end-of-day routine: see what got done, sort out what is left, and pick what tomorrow starts with. */
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { toggleTask } from '@/lib/data';
 import { todayKey } from '@/lib/focus';
-import { moveToTomorrow, removeBox, todaysTopThree, toggleBox, tomorrowsTopThree } from '@/lib/plan';
-import { candidates, closeDay, finishedToday, isClosed, leftToday, setShutdownReminder } from '@/lib/shutdown';
+import { minuteOfDay, moveToTomorrow, removeBox, todaysTopThree, toggleBox, tomorrowsTopThree } from '@/lib/plan';
+import { candidates, closeDay, finishedToday, isClosed, isEvening, leftToday, setShutdownReminder } from '@/lib/shutdown';
 import { useKanso } from '@/lib/store';
 import { formatMinutes } from '@/lib/usage';
+import { useView } from '@/lib/view';
 import { Dialog } from './Dialog';
 import { Icon } from './Icon';
 import { ThoughtList } from './Thoughts';
@@ -13,67 +14,63 @@ import { useHistory } from './WeeklyReport';
 import { Button, Card, Empty, inputClass } from './ui';
 
 const STEPS = ['What you finished', "What's left", "Tomorrow's top 3"];
-const HASH = '#shutdown';
 
 export function ShutdownCard() {
   const data = useKanso();
-  const { shutdown, update } = data;
-  const [open, setOpen] = useState(location.hash === HASH);
+  const { sub, go } = useView();
   const closed = isClosed(data);
   const [first] = tomorrowsTopThree(data);
-
-  // The popup's link can point at a dashboard that is already open.
-  useEffect(() => {
-    const show = () => location.hash === HASH && setOpen(true);
-    window.addEventListener('hashchange', show);
-    return () => window.removeEventListener('hashchange', show);
-  }, []);
-
-  const close = () => {
-    setOpen(false);
-    // So that reloading the page doesn't open it again.
-    if (location.hash === HASH) history.replaceState(null, '', location.pathname);
-  };
+  // From late in the day, or from the reminder time, it is the next thing to do.
+  const due = isEvening(data, minuteOfDay()) && !closed;
 
   return (
-    <section id="shutdown">
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Finish your day</h2>
-      <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
-        <p className="min-w-60 flex-1 text-sm">
+    <Card className={`flex flex-wrap items-center justify-between gap-3 ${due ? 'order-first' : ''}`}>
+      <div className="min-w-60 flex-1">
+        <h2 className="text-sm font-semibold">Finish your day</h2>
+        <p className="mt-0.5 text-xs text-muted">
           {closed
             ? `Today is closed.${first?.text ? ` Tomorrow starts with: ${first.text}.` : ''}`
             : 'Two minutes to see what you finished, sort out what is left and pick what tomorrow starts with.'}
         </p>
-        <Button variant={closed ? 'secondary' : 'primary'} onClick={() => setOpen(true)}>
-          {closed ? 'Look again' : 'Finish my day'}
-        </Button>
-        <label className="flex basis-full flex-wrap items-center gap-2 text-xs text-muted">
-          <input
-            type="checkbox"
-            checked={shutdown.remindAt !== null}
-            onChange={(e) => {
-              const on = e.target.checked;
-              void update((d) => setShutdownReminder(d, on ? '17:00' : null));
-            }}
-            className="accent-[var(--k-accent)]"
-          />
-          Remind me every day{shutdown.remindAt !== null && ' at'}
-          {shutdown.remindAt !== null && (
-            <input
-              type="time"
-              value={shutdown.remindAt}
-              onChange={(e) => {
-                const time = e.target.value;
-                if (time) void update((d) => setShutdownReminder(d, time));
-              }}
-              className="rounded-md border border-field bg-surface px-2 py-1 text-fg"
-              aria-label="Reminder time"
-            />
-          )}
-        </label>
-      </Card>
-      {open && <Shutdown onClose={close} />}
-    </section>
+      </div>
+      <Button variant={due ? 'primary' : 'secondary'} onClick={() => go('today/finish')}>
+        {closed ? 'Look again' : 'Finish my day'}
+      </Button>
+      {sub === 'finish' && <Shutdown onClose={() => go('today')} />}
+    </Card>
+  );
+}
+
+/** The daily reminder to finish the day. */
+export function ShutdownReminder() {
+  const { shutdown, update } = useKanso();
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          checked={shutdown.remindAt !== null}
+          onChange={(e) => {
+            const on = e.target.checked;
+            void update((d) => setShutdownReminder(d, on ? '17:00' : null));
+          }}
+          className="accent-[var(--k-accent)]"
+        />
+        Remind me every day{shutdown.remindAt !== null && ' at'}
+      </label>
+      {shutdown.remindAt !== null && (
+        <input
+          type="time"
+          value={shutdown.remindAt}
+          onChange={(e) => {
+            const time = e.target.value;
+            if (time) void update((d) => setShutdownReminder(d, time));
+          }}
+          className="rounded-md border border-field bg-surface px-2 py-1 text-fg"
+          aria-label="Reminder time"
+        />
+      )}
+    </div>
   );
 }
 

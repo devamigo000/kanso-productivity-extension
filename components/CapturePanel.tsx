@@ -8,15 +8,14 @@ import { canPin, loadNotesHidden, notesFor, onNotesHidden, setNotesHidden } from
 import { Icon } from './Icon';
 import { ItemDialog, OpenText, SourceLink } from './ItemDialog';
 import { NoteCard } from './NoteList';
-import { Segmented } from './Segmented';
 import { StickyForm } from './StickyForm';
 import { ImportantButton, MarkFields, TaskInfo, type Marks } from './TaskMarks';
 import { WhenPicker } from './WhenPicker';
 import { Button, Card, Empty, SectionTitle, inputClass } from './ui';
 
-type Kind = 'task' | 'note' | 'sticky';
+export type Kind = 'task' | 'note' | 'sticky';
 
-const KIND_LABEL: Record<Kind, string> = { task: 'Task', note: 'Note', sticky: 'Sticky note' };
+const KIND_LABEL: Record<Kind, string> = { task: 'Tasks', note: 'Notes', sticky: 'Sticky notes' };
 
 /** The page next to the popup or side panel, as the user moves between tabs. */
 function useCurrentPage(): Browser.tabs.Tab | undefined {
@@ -34,13 +33,9 @@ function useCurrentPage(): Browser.tabs.Tab | undefined {
   return tab;
 }
 
-/** `focusId`: a task or note to open and mark, when Kanso was opened to show it. */
-export function CapturePanel({ focusId }: { focusId?: string }) {
+/** One kind of thing to capture, with its list. `focusId`: a task or note to open and mark, when Kanso was opened to show it. */
+export function CapturePanel({ kind, focusId }: { kind: Kind; focusId?: string }) {
   const { tasks, notes, update } = useKanso();
-  const [kind, setKind] = useState<Kind>(() => {
-    const note = notes.find((n) => n.id === focusId);
-    return !note ? 'task' : note.pin ? 'sticky' : 'note';
-  });
   const [text, setText] = useState('');
   const [marks, setMarks] = useState<Marks>({});
   /** The task or note in the larger view. */
@@ -88,7 +83,7 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
       return;
     }
     await update((d) => addNote(d, { content: tab.title || tab.url!, sourceUrl: tab.url }));
-    setSaved(kind === 'note' ? 'Page saved.' : 'Page saved in Note.');
+    setSaved('Page saved.');
     setTimeout(() => setSaved(''), 1500);
   };
 
@@ -161,129 +156,112 @@ export function CapturePanel({ focusId }: { focusId?: string }) {
 
   return (
     <div>
-      <Segmented
-        label="Capture type"
-        panel="capture"
-        className="mb-2"
-        options={[
-          { id: 'task', label: KIND_LABEL.task, count: openTasks.length },
-          { id: 'note', label: KIND_LABEL.note, count: plainNotes.length },
-          { id: 'sticky', label: KIND_LABEL.sticky, count: notes.length - plainNotes.length },
-        ]}
-        value={kind}
-        onChange={(k) => {
-          setKind(k);
-          setSaved('');
-        }}
-      />
-      <div id="capture" role="tabpanel" aria-labelledby={`capture-${kind}`}>
-        <Card className="flex flex-col gap-2">
-          {kind === 'sticky' ? (
-            <StickyForm
-              key={`${pageUrl} ${stickyCount}`}
-              url={pageUrl ?? undefined}
-              tabId={pageUrl ? page?.id : undefined}
-              onSaved={(shown) => {
-                setStickyCount((c) => c + 1);
-                setSaved(shown ? 'Sticky note saved.' : "Saved. Without site access, Kanso's icon shows a count on its pages instead.");
-              }}
-            />
-          ) : kind === 'task' ? (
-            <input
-              className={inputClass}
-              placeholder="What needs doing?"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && save()}
-              aria-label="New task"
-              autoFocus
-            />
+      <Card className="flex flex-col gap-2">
+        {kind === 'sticky' ? (
+          <StickyForm
+            key={`${pageUrl} ${stickyCount}`}
+            url={pageUrl ?? undefined}
+            tabId={pageUrl ? page?.id : undefined}
+            onSaved={(shown) => {
+              setStickyCount((c) => c + 1);
+              setSaved(shown ? 'Sticky note saved.' : "Saved. Without site access, Kanso's icon shows a count on its pages instead.");
+            }}
+          />
+        ) : kind === 'task' ? (
+          <input
+            className={inputClass}
+            placeholder="What needs doing?"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && save()}
+            aria-label="New task"
+            autoFocus
+          />
+        ) : (
+          <textarea
+            className={`${inputClass} min-h-20 resize-y`}
+            placeholder="Write a note (Markdown welcome). Ctrl+Enter to save."
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && (e.ctrlKey || e.metaKey) && save()}
+            aria-label="New note"
+            autoFocus
+          />
+        )}
+        {kind === 'task' && <MarkFields value={marks} onChange={setMarks} />}
+        {kind !== 'sticky' && (
+          <div className="flex items-center gap-2">
+            <Button variant="primary" onClick={save} disabled={!text.trim()}>
+              Add {kind}
+            </Button>
+            {kind === 'note' && <Button onClick={savePage}>Save this page</Button>}
+          </div>
+        )}
+        {saved && <p role="status" className="text-xs text-muted">{saved}</p>}
+      </Card>
+
+      {kind === 'task' && (
+        <>
+          <SectionTitle>To do</SectionTitle>
+          {tasks.length === 0 ? (
+            <Empty>No tasks yet.</Empty>
           ) : (
-            <textarea
-              className={`${inputClass} min-h-20 resize-y`}
-              placeholder="Write a note (Markdown welcome). Ctrl+Enter to save."
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && (e.ctrlKey || e.metaKey) && save()}
-              aria-label="New note"
-              autoFocus
-            />
+            <>
+              {openTasks.length > 0 ? taskList(openTasks) : <Empty>Everything is done.</Empty>}
+              {doneTasks.length > 0 && (
+                <>
+                  <button
+                    type="button"
+                    aria-expanded={showDone}
+                    onClick={() => setShowDone(!showDone)}
+                    className="mt-2 flex items-center gap-1 rounded text-xs font-medium text-muted hover:text-fg"
+                  >
+                    <Icon name="chevron" className={`size-4 transition-transform ${showDone ? 'rotate-90' : ''}`} />
+                    Done ({doneTasks.length})
+                  </button>
+                  {showDone && taskList(doneTasks)}
+                </>
+              )}
+            </>
           )}
-          {kind === 'task' && <MarkFields value={marks} onChange={setMarks} />}
-          {kind !== 'sticky' && (
-            <div className="flex items-center gap-2">
-              <Button variant="primary" onClick={save} disabled={!text.trim()}>
-                Add {kind}
-              </Button>
-              <Button onClick={savePage}>Save this page</Button>
-            </div>
+        </>
+      )}
+
+      {kind === 'note' && (
+        <>
+          <SectionTitle>Notes and highlights</SectionTitle>
+          {plainNotes.length === 0 ? (
+            <Empty>No notes yet. To save a highlight, right-click selected text on any page and choose "Save highlight to Kanso".</Empty>
+          ) : (
+            noteList(plainNotes)
           )}
-          {saved && <p role="status" className="text-xs text-muted">{saved}</p>}
-        </Card>
+        </>
+      )}
 
-        {kind === 'task' && (
-          <>
-            <SectionTitle>Tasks</SectionTitle>
-            {tasks.length === 0 ? (
-              <Empty>No tasks yet.</Empty>
-            ) : (
-              <>
-                {openTasks.length > 0 ? taskList(openTasks) : <Empty>Everything is done.</Empty>}
-                {doneTasks.length > 0 && (
-                  <>
-                    <button
-                      type="button"
-                      aria-expanded={showDone}
-                      onClick={() => setShowDone(!showDone)}
-                      className="mt-2 flex items-center gap-1 rounded text-xs font-medium text-muted hover:text-fg"
-                    >
-                      <Icon name="chevron" className={`size-4 transition-transform ${showDone ? 'rotate-90' : ''}`} />
-                      Done ({doneTasks.length})
-                    </button>
-                    {showDone && taskList(doneTasks)}
-                  </>
-                )}
-              </>
-            )}
-          </>
-        )}
-
-        {kind === 'note' && (
-          <>
-            <SectionTitle>Notes and highlights</SectionTitle>
-            {plainNotes.length === 0 ? (
-              <Empty>No notes yet. To save a highlight, right-click selected text on any page and choose "Save highlight to Kanso".</Empty>
-            ) : (
-              noteList(plainNotes)
-            )}
-          </>
-        )}
-
-        {kind === 'sticky' && (
-          <>
-            {notes.some((n) => n.pin) && (
-              <p className="mt-2 flex items-center justify-between text-xs text-muted">
-                {hidden ? 'All sticky notes are hidden.' : 'About to share your screen?'}
-                <button type="button" className="text-accent hover:underline" onClick={() => setNotesHidden(!hidden)}>
-                  {hidden ? 'Show sticky notes' : 'Hide all sticky notes'}
-                </button>
-              </p>
-            )}
-            {here.length > 0 && (
-              <>
-                <SectionTitle>Sticky notes here</SectionTitle>
-                {noteList(here)}
-              </>
-            )}
-            {(otherStickies.length > 0 || here.length === 0) && (
-              <>
-                <SectionTitle>{here.length > 0 ? 'Other sticky notes' : 'Sticky notes'}</SectionTitle>
-                {otherStickies.length > 0 ? noteList(otherStickies) : <Empty>No sticky notes yet.</Empty>}
-              </>
-            )}
-          </>
-        )}
-      </div>
+      {kind === 'sticky' && (
+        <>
+          {notes.some((n) => n.pin) && (
+            <p className="mt-2 flex items-center justify-between text-xs text-muted">
+              {hidden ? 'All sticky notes are hidden.' : 'About to share your screen?'}
+              <button type="button" className="text-accent hover:underline" onClick={() => setNotesHidden(!hidden)}>
+                {hidden ? 'Show sticky notes' : 'Hide all sticky notes'}
+              </button>
+            </p>
+          )}
+          {here.length > 0 && (
+            <>
+              <SectionTitle>Sticky notes here</SectionTitle>
+              {noteList(here)}
+            </>
+          )}
+          {(otherStickies.length > 0 || here.length === 0) && (
+            <>
+              <SectionTitle>{here.length > 0 ? 'Other sticky notes' : 'Sticky notes'}</SectionTitle>
+              {otherStickies.length > 0 ? noteList(otherStickies) : <Empty>No sticky notes yet.</Empty>}
+            </>
+          )}
+        </>
+      )}
 
       {opened && <ItemDialog key={opened} id={opened} onClose={() => setOpened(null)} />}
     </div>

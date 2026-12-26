@@ -1,4 +1,5 @@
 import type { NoteColor } from './noteColors';
+import type { Place } from './places';
 import type { Distraction, FocusConfig, Note, Snippet, Theme } from './types';
 import type { WhenKey } from './when';
 
@@ -8,13 +9,10 @@ export type PaletteAction =
   | { kind: 'collapse' }
   | { kind: 'focus-start' }
   | { kind: 'focus-stop' }
-  | { kind: 'settings' }
-  | { kind: 'dashboard' }
-  | { kind: 'plan' }
+  /** Open Kanso at one of its tabs, or at a task or note. */
+  | { kind: 'open'; place: Place }
   | { kind: 'close-duplicates' }
   | { kind: 'snooze'; when: WhenKey }
-  /** Show a task or note in Kanso. */
-  | { kind: 'open-item'; id: string }
   | { kind: 'open-url'; url: string }
   | { kind: 'wake-tab'; id: string }
   | { kind: 'restore-archived'; url: string; archivedAt?: number }
@@ -24,7 +22,6 @@ export type PaletteAction =
   | { kind: 'hide-notes'; hidden: boolean }
   /** Keep a thought for the break. Without text, open a small window to write it. */
   | { kind: 'add-thought'; text: string }
-  | { kind: 'shutdown' }
   | { kind: 'add-task'; text: string }
   | { kind: 'add-note'; text: string };
 

@@ -6,7 +6,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How to use Kanso: user guide</title>
-  <meta name="description" content="Step-by-step guide to every Kanso feature: focus timer, day plan, site blocking, schedules, strict mode, time limits, feed hiding, tab sessions, work routines, capture, sticky notes, snippets, search and the dashboard.">
+  <meta name="description" content="Step-by-step guide to every Kanso feature: focus timer, day plan, site blocking, schedules, strict mode, time limits, feed hiding, saved tabs, work routines, tasks, sticky notes, snippets, search and the weekly report.">
   <meta name="theme-color" content="#0f766e">
   <link rel="icon" type="image/png" href="assets/favicon-32.png">
   <link rel="stylesheet" href="styles.css">
@@ -51,7 +51,7 @@
           <li><a href="#sticky">Sticky notes</a></li>
           <li><a href="#snippets">Text snippets</a></li>
           <li><a href="#palette">Search and command palette</a></li>
-          <li><a href="#dashboard">Dashboard and weekly report</a></li>
+          <li><a href="#dashboard">Today and the weekly report</a></li>
           <li><a href="#panel">Side panel and themes</a></li>
           <li><a href="#data">Backup, import and sync</a></li>
           <li><a href="#account">Your account</a></li>
@@ -61,7 +61,7 @@
 
       <article class="guide-body">
         <h1>How to use Kanso</h1>
-        <p class="guide-lede">Everything Kanso can do, and where to find it. Most features are off until you turn them on in Settings (the gear button in the popup), so you only get what you ask for.</p>
+        <p class="guide-lede">Everything Kanso can do, and where to find it. Most features are off until you turn them on, so you only get what you ask for.</p>
 
         <section id="start">
           <h2>Get started</h2>
@@ -69,23 +69,40 @@
             <li><a href="./#download">Download Kanso</a> for your browser and follow the install steps there.</li>
             <li>Pin Kanso to your toolbar from the puzzle-piece menu, so its icon is always visible.</li>
             <li>Click the icon and press <strong>Continue with Google</strong>. Your account is created the first time; there's no form to fill in.</li>
-            <li>Open Settings (the gear button) and add a few sites you want blocked while you focus.</li>
-            <li>Back in the popup, press <strong>Start focus</strong>.</li>
+            <li>Open the <strong>Blocking</strong> tab and add a few sites you want blocked while you focus.</li>
+            <li>Open the <strong>Focus</strong> tab and press <strong>Start focus</strong>.</li>
           </ol>
-          <p>At the top of the popup are the search box, the theme menu, and buttons for the dashboard (a house), the side panel, this guide (a question mark) and Settings (a gear). Point at a button to see its name.</p>
+          <h3 id="tabs">Find your way around</h3>
+          <p>Everything in Kanso is in its popup. The tabs are on the left, and each tab keeps its own settings:</p>
+          <table class="guide-table">
+            <thead><tr><th scope="col">Tab</th><th scope="col">What's in it</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Today</strong></td><td>Your top 3, what to do now, the day plan, and finishing your day</td></tr>
+              <tr><td><strong>Focus</strong></td><td>The timer, focus sounds, session lengths and strict mode</td></tr>
+              <tr><td><strong>Blocking</strong></td><td>Blocked sites, schedules, time limits, the pause page and feed hiding</td></tr>
+              <tr><td><strong>Routines</strong></td><td>Start, add and change work routines</td></tr>
+              <tr><td><strong>Tasks</strong></td><td>Your to-do list with reminders</td></tr>
+              <tr><td><strong>Notes</strong></td><td>Notes, highlights and sticky notes</td></tr>
+              <tr><td><strong>Saved tabs</strong></td><td>Sessions, snoozed and archived tabs, workspaces and auto-archive</td></tr>
+              <tr><td><strong>Snippets</strong></td><td>Text that expands as you type</td></tr>
+              <tr><td><strong>Report</strong></td><td>Your last 7 days, and what the report records</td></tr>
+              <tr><td><strong>General</strong></td><td>Sync, backups and help</td></tr>
+            </tbody>
+          </table>
+          <p>Above every tab are the timer (click it to open Focus), the search box, the theme menu, and buttons for the side panel and this guide. The popup opens again where you left off, until you close the browser.</p>
         </section>
 
         <section id="timer">
           <h2>Focus timer</h2>
-          <figure class="guide-shot narrow"><img src="assets/screens/focus.png" alt="Kanso popup with a focus session running, working on Write the launch blog post, and the next block of the day plan" width="640" height="680" loading="lazy"></figure>
+          <figure class="guide-shot"><img src="assets/screens/focus.png" alt="The Focus tab in Kanso's popup with a session running, working on Write the launch blog post, and all of Kanso's tabs on the left" width="960" height="720" loading="lazy"></figure>
           <ol class="guide-steps">
-            <li>Open the <strong>Focus</strong> tab in the popup.</li>
-            <li>Optionally type what you're working on in <strong>What will you work on?</strong>. It shows in the popup, on the dashboard and on the "Stay focused" page.</li>
+            <li>Open the <strong>Focus</strong> tab.</li>
+            <li>Optionally type what you're working on in <strong>What will you work on?</strong>. It shows above the timer and on the "Stay focused" page.</li>
             <li>Press <strong>Start focus</strong>. The minutes left appear on the Kanso icon in your toolbar.</li>
             <li>When you press <strong>Stop</strong>, Kanso asks for your next step. It shows it to you next time, so you know where you left off.</li>
-            <li>If you've <a href="#plan">planned your day</a>, the popup also shows what to do now and next.</li>
+            <li>If you've <a href="#plan">planned your day</a>, the Focus and Today tabs also show what to do now and next.</li>
           </ol>
-          <p>Sessions are 25 minutes with 5-minute short breaks, and every fourth session earns a 15-minute long break. Change the lengths under <strong>Settings › Focus timer</strong>. A notification tells you when a session or break is over, even with the popup closed.</p>
+          <p>Sessions are 25 minutes with 5-minute short breaks, and every fourth session earns a 15-minute long break. Change the lengths under <strong>Focus › Settings</strong>. A notification tells you when a session or break is over, even with the popup closed.</p>
         </section>
 
         <section id="distractions">
@@ -96,13 +113,13 @@
             <li>Optionally choose what pulled you away: a thought, a message or alert, another person, or being bored or stuck. You can choose this without writing anything.</li>
             <li>Press Enter.</li>
           </ol>
-          <p>The list stays out of sight until the session is over. In your break, turn each thought into a <strong>Task</strong> or a <strong>Note</strong>, or remove it. The weekly report on the dashboard counts what pulled you away, so you can see what to change.</p>
+          <p>The list stays out of sight until the session is over. In your break, turn each thought into a <strong>Task</strong> or a <strong>Note</strong>, or remove it. The <strong>Report</strong> tab counts what pulled you away, so you can see what to change.</p>
         </section>
 
         <section id="blocking">
           <h2>Blocking sites</h2>
           <ol class="guide-steps">
-            <li>Open <strong>Settings › Blocked sites</strong>.</li>
+            <li>Open <strong>Blocking › Sites</strong>.</li>
             <li>Type a site such as <code>youtube.com</code> and press <strong>Add</strong>. Subdomains are included, so <code>m.youtube.com</code> is blocked too.</li>
             <li>Press <strong>Allow focus page</strong> next to the site and accept the browser's prompt. Kanso can then show its calm "Stay focused" page with the time left, instead of the browser's error page.</li>
           </ol>
@@ -114,37 +131,37 @@
           <h2>Scheduled blocking</h2>
           <p>Block your list at set times without starting a timer, for example during working hours.</p>
           <ol class="guide-steps">
-            <li>Open <strong>Settings › Scheduled blocking</strong> and press <strong>Add a schedule</strong>.</li>
+            <li>Open <strong>Blocking › Schedule</strong> and press <strong>Add a schedule</strong>.</li>
             <li>Pick a start and end time, and the days it applies to.</li>
             <li>Give it a name such as Work or Study, and choose whether it blocks all your blocked sites or only the ones you tick.</li>
             <li>Use the switch to turn a schedule on or off without deleting it.</li>
           </ol>
           <p>If the end time is earlier than the start, blocking runs past midnight into the next day. A notification tells you when a schedule starts and ends.</p>
-          <p>Day off? Press <strong>Skip today</strong> in Settings or in the popup. The schedule comes back on its next day. With strict mode on, Kanso asks for the sentence first.</p>
-          <figure class="guide-shot"><img src="assets/screens/settings.png" alt="Kanso settings with a weekday Work schedule for all blocked sites and a weekend Study schedule for two of them" width="1280" height="800" loading="lazy"></figure>
+          <p>Day off? Press <strong>Skip today</strong> under the schedule or on the Focus tab. The schedule comes back on its next day. With strict mode on, Kanso asks for the sentence first.</p>
+          <figure class="guide-shot"><img src="assets/screens/schedule.png" alt="The Blocking tab with a weekday Work schedule for all blocked sites and a weekend Study schedule for two of them" width="960" height="720" loading="lazy"></figure>
         </section>
 
         <section id="strict">
           <h2>Strict mode</h2>
-          <p>For the days you don't trust yourself. Turn it on under <strong>Settings › Focus timer › Strict mode</strong>.</p>
-          <p>While a focus session or schedule is blocking sites, stopping early, changing your blocking settings or logging out first asks you to type out a sentence. Pasting doesn't work. It's a speed bump, not a lock: you can still turn Kanso off in your browser's extension page.</p>
+          <p>For the days you don't trust yourself. Turn it on under <strong>Focus › Settings › Strict mode</strong>.</p>
+          <p>While a focus session or schedule is blocking sites, stopping early, changing your timer or blocking settings, importing a backup or logging out first asks you to type out a sentence. Pasting doesn't work. It's a speed bump, not a lock: you can still turn Kanso off in your browser's extension page.</p>
         </section>
 
         <section id="pause">
           <h2>Pause before opening</h2>
           <p>For sites you don't want to block outright, but want to visit on purpose.</p>
           <ol class="guide-steps">
-            <li>Open <strong>Settings › Pause before opening</strong>, add a site and allow access when asked.</li>
+            <li>Open <strong>Blocking › Pause</strong>, add a site and allow access when asked.</li>
             <li>Next time you open it, Kanso shows a short countdown and asks if you really want to go in.</li>
             <li>Choose to turn back, or continue. If you continue, Kanso won't ask again for 5 minutes.</li>
           </ol>
-          <p>Every time you turn back counts toward "Turned back" in your weekly report.</p>
+          <p>Every time you turn back counts toward "Turned back" in the Report tab.</p>
         </section>
 
         <section id="limits">
           <h2>Daily time limits</h2>
           <ol class="guide-steps">
-            <li>Open <strong>Settings › Daily time limits</strong>.</li>
+            <li>Open <strong>Blocking › Time limits</strong>.</li>
             <li>Add a site and the minutes per day you want to allow, such as 20 for <code>youtube.com</code>.</li>
           </ol>
           <p>Kanso warns you 5 minutes before the limit, then blocks the site until midnight. Time doesn't count while you're away from the computer.</p>
@@ -154,7 +171,7 @@
           <h2>Hiding feeds</h2>
           <p>Keep the useful parts of a site and hide the endless scroll. Kanso works on YouTube, TikTok, Instagram, Facebook, X, LinkedIn and Reddit.</p>
           <ol class="guide-steps">
-            <li>Open <strong>Settings › Hide distracting feeds</strong>.</li>
+            <li>Open <strong>Blocking › Feeds</strong>.</li>
             <li>Turn on a site and allow access to it when asked.</li>
             <li>Pick what to hide on that site, such as the home feed, Shorts, Reels, Explore, stories or comments.</li>
           </ol>
@@ -163,109 +180,109 @@
 
         <section id="sounds">
           <h2>Focus sounds</h2>
-          <p>A sound can play while a focus session runs. It stops for breaks and when the session ends. Choose it from <strong>Sound</strong> on the Focus tab, or under <strong>Settings › Focus sounds</strong>.</p>
-          <figure class="guide-shot"><img src="assets/screens/sounds.png" alt="Focus sounds in Kanso's settings, with a list of added sounds and places to find more" width="800" height="636" loading="lazy"></figure>
+          <p>A sound can play while a focus session runs. It stops for breaks and when the session ends. Choose it from <strong>Sound</strong> on the Focus tab. Under <strong>Focus › Sounds</strong> you can also set the volume and add your own.</p>
+          <figure class="guide-shot"><img src="assets/screens/sounds.png" alt="Focus sounds in the Focus tab, with a list of added sounds and places to find more" width="960" height="720" loading="lazy"></figure>
           <ul class="guide-list">
             <li><strong>Made on your device:</strong> white, pink or brown noise. Nothing streams from the internet.</li>
             <li><strong>Suggestions on YouTube:</strong> lofi beats, ambient or classical music, rain, ocean waves, a coffee shop, birds or a fireplace.</li>
             <li><strong>Your own link:</strong> paste the address of a video, playlist, live stream, radio station or audio file, give it a name and press <strong>Add link</strong>.</li>
-            <li><strong>Your own files:</strong> press <strong>Add audio files</strong>. They stay on your device, repeat until the session ends and work offline. Exports list them but don't include the files.</li>
+            <li><strong>Your own files:</strong> press <strong>Add audio files</strong>. From the popup, a small window opens to choose them. They stay on your device, repeat until the session ends and work offline. Exports list them but don't include the files.</li>
           </ul>
           <p>YouTube and other web pages play in a small window that opens when the session starts and closes when it ends. Set the volume there. You can put other windows in front of it, but don't close it, or the sound stops until the next session. It opens even if you block that website, but only in that window.</p>
         </section>
 
         <section id="plan">
           <h2>Plan your day</h2>
-          <p>Timeboxing means giving each task a set time instead of working down a list. Open the dashboard with the house button in the popup, or run <strong>Plan my day</strong> from the command palette.</p>
-          <figure class="guide-shot"><img src="assets/screens/day-plan.png" alt="The day plan, with a list of tasks on the left and a timeline with four blocks on the right" width="1280" height="960" loading="lazy"></figure>
+          <p>Timeboxing means giving each task a set time instead of working down a list. Open <strong>Today › Day plan</strong>, or run <strong>Plan my day</strong> from the command palette.</p>
+          <figure class="guide-shot"><img src="assets/screens/day-plan.png" alt="The day plan, with a list of tasks on the left and a timeline with blocks on the right" width="960" height="720" loading="lazy"></figure>
           <ol class="guide-steps">
             <li>Under <strong>Brain dump</strong>, write down everything on your mind and press Enter after each one. Each becomes a task.</li>
             <li>Tick <strong>Important</strong> or <strong>Urgent</strong> while you add a task, or press the star on it later. Important tasks move to the top of the list.</li>
-            <li>Press <strong>Top 3</strong> on the tasks that matter most today, or type them in yourself.</li>
+            <li>Press <strong>Top 3</strong> on the tasks that matter most today, or type them in yourself under <strong>Today › Overview</strong>.</li>
             <li>Drag a task onto the timeline, or press <strong>Plan</strong> to pick its time and length. For things like lunch, click a free time and type.</li>
           </ol>
-          <p>When a block starts, Kanso shows a notification that stays until you answer it. Press <strong>Start focus</strong> to run the focus timer until the block ends, or <strong>In 5 minutes</strong> to be asked again. In Firefox, click the notification to start. If you miss it, Kanso's icon says <strong>Go</strong> and the block is at the top of the popup.</p>
-          <p>To skip that step, set <strong>When a block starts</strong> under the timeline to <strong>Start the focus timer</strong>. It works for blocks that are tasks. Others, such as lunch, only notify you, and a timer that is already running is never cut short.</p>
+          <p>When a block starts, Kanso shows a notification that stays until you answer it. Press <strong>Start focus</strong> to run the focus timer until the block ends, or <strong>In 5 minutes</strong> to be asked again. In Firefox, click the notification to start. If you miss it, Kanso's icon says <strong>Go</strong> and the block is at the top of the Today and Focus tabs.</p>
+          <p>To skip that step, set <strong>When a block starts</strong> under <strong>Today › Settings</strong> to <strong>Start the focus timer</strong>. It works for blocks that are tasks. Others, such as lunch, only notify you, and a timer that is already running is never cut short.</p>
           <p> Ticking a block also ticks its task and its place in the top 3.</p>
           <h3 id="actual-time">Planned and actual time</h3>
           <p>Most people plan too little time. Kanso adds up the focus sessions you spend on each task and compares them with the plan when you tick it off. When you plan similar work, such as another chapter, it tells you how long the last ones took and offers that length. For new kinds of work, once you've finished three planned tasks or blocks, it tells you if your work usually takes longer than planned.</p>
-          <p>Only focus sessions count, so start the timer from the block or the task. Work with less than 5 minutes of focus isn't compared. The dashboard's weekly report shows the results.</p>
+          <p>Only focus sessions count, so start the timer from the block or the task. Work with less than 5 minutes of focus isn't compared. The Report tab shows the results.</p>
           <h3 id="change-plan">Changing the plan</h3>
           <p>Drag a block to move it, or click it to change or remove it. If the day slips, <strong>Move to later today</strong> puts unfinished blocks in the next free times, and <strong>Move to tomorrow</strong> adds them to tomorrow's plan.</p>
-          <p>Switch to <strong>Tomorrow</strong> above the timeline to plan the next day ahead. A day without a plan starts empty, and <strong>Use it again</strong> copies your last one. Press <strong>Day themes</strong> to give weekdays one kind of work each, such as Management on Mondays. The theme shows above that day's plan and at the top of the dashboard.</p>
+          <p>Switch to <strong>Tomorrow</strong> above the timeline to plan the next day ahead. A day without a plan starts empty, and <strong>Use it again</strong> copies your last one. Under <strong>Today › Settings</strong>, <strong>Day themes</strong> give weekdays one kind of work each, such as Management on Mondays. The theme shows above that day's plan and at the top of the Today tab.</p>
         </section>
 
         <section id="finish">
           <h2>Finish your day</h2>
-          <p>A short routine to close the workday, so you can stop thinking about it. Press <strong>Finish my day</strong> on the dashboard or in the command palette. From 4 PM, the popup's Focus tab shows a button for it too.</p>
-          <figure class="guide-shot"><img src="assets/screens/finish-day.png" alt="The last step of the end-of-day routine, with three priorities picked for tomorrow" width="1280" height="800" loading="lazy"></figure>
+          <p>A short routine to close the workday, so you can stop thinking about it. Press <strong>Finish my day</strong> in the Today tab or in the command palette. From 4 PM, or from your reminder time, it moves to the top of the Today tab.</p>
+          <figure class="guide-shot"><img src="assets/screens/finish-day.png" alt="The last step of the end-of-day routine, with three priorities picked for tomorrow" width="960" height="720" loading="lazy"></figure>
           <ol class="guide-steps">
             <li><strong>What you finished:</strong> everything you ticked off today, with the focus time it took.</li>
             <li><strong>What's left:</strong> tick what is done after all, press <strong>Tomorrow</strong> to move a block to tomorrow's plan, or <strong>Later</strong> to take it off the plan. The task itself stays in your list. Thoughts you kept are here too.</li>
             <li><strong>Tomorrow's top 3:</strong> pick from your open tasks or type your own, then press <strong>Close the day</strong>. They're your top 3 in the morning.</li>
           </ol>
           <p>If you leave tomorrow's top 3 empty, today's unfinished priorities carry over as usual.</p>
-          <p>Tick <strong>Remind me every day</strong> on the dashboard and pick a time to get a notification. It waits until a running focus session is over, and doesn't show once you've closed the day.</p>
+          <p>Tick <strong>Remind me every day</strong> under <strong>Today › Settings</strong> and pick a time to get a notification. It waits until a running focus session is over, and doesn't show once you've closed the day.</p>
         </section>
 
         <section id="sessions">
           <h2>Sessions and workspaces</h2>
-          <figure class="guide-shot narrow"><img src="assets/screens/sessions.png" alt="Kanso Sessions tab with a saved session called Q1 launch planning" width="640" height="680" loading="lazy"></figure>
+          <figure class="guide-shot"><img src="assets/screens/sessions.png" alt="The Saved tabs tab with a saved session called Q1 launch planning" width="960" height="720" loading="lazy"></figure>
           <ol class="guide-steps">
-            <li>Open the <strong>Sessions</strong> tab in the popup.</li>
+            <li>Open the <strong>Saved tabs</strong> tab.</li>
             <li>Optionally name the session and choose a workspace.</li>
             <li>Press <strong>Save &amp; close tabs</strong>. Every tab in the window is saved and closed. Pinned tabs are left alone.</li>
             <li>To bring them back, open the session and restore it in this window, in a new window, or click links one at a time.</li>
           </ol>
-          <p>Workspaces group sessions by project, each with its own color. Create, rename and recolor them under <strong>Settings › Workspaces</strong>, and pin the ones you want on the dashboard.</p>
+          <p>Workspaces group sessions by project, each with its own color. Create, rename and recolor them under <strong>Saved tabs › Settings</strong>, and pin the ones you want in the Today tab.</p>
         </section>
 
         <section id="corral">
           <h2>Auto-archive and snooze</h2>
-          <p><strong>Auto-archive:</strong> under <strong>Settings › Auto-archive idle tabs</strong>, choose a time from 1 to 24 hours. Tabs you haven't used for that long move to the Corral, where you can restore them. Pinned, active and playing tabs are never archived.</p>
-          <p><strong>Snooze:</strong> in the Sessions tab, use <strong>Snooze this tab until…</strong> to close the current tab and have it open again in 1 hour, this evening at 6 PM, tomorrow at 9 AM, next Monday at 9 AM, or a time you choose. You can also right-click the page and pick <strong>Snooze tab</strong>.</p>
+          <p><strong>Auto-archive:</strong> under <strong>Saved tabs › Settings</strong>, choose a time from 1 to 24 hours. Tabs you haven't used for that long move to the Corral, where you can restore them. Pinned, active and playing tabs are never archived.</p>
+          <p><strong>Snooze:</strong> in the Saved tabs tab, use <strong>Snooze this tab until…</strong> to close the current tab and have it open again in 1 hour, this evening at 6 PM, tomorrow at 9 AM, next Monday at 9 AM, or a time you choose. You can also right-click the page and pick <strong>Snooze tab</strong>.</p>
           <p>To snooze several tabs together, hold Ctrl (Cmd on Mac) and click them first. <strong>Change time</strong> next to a snoozed tab moves it. Tabs in private windows can't be snoozed.</p>
-          <p><strong>Duplicates:</strong> when you have the same page open more than once, the Sessions tab offers to close the extra copies in one click.</p>
+          <p><strong>Duplicates:</strong> when you have the same page open more than once, the Saved tabs tab offers to close the extra copies in one click.</p>
         </section>
 
         <section id="routines">
           <h2>Work routines</h2>
           <p>Get everything ready for a kind of work in one click.</p>
           <ol class="guide-steps">
-            <li>Open <strong>Settings › Work routines</strong> and press <strong>Add a routine</strong>.</li>
+            <li>Open the <strong>Routines</strong> tab and press <strong>Add a routine</strong>. If the popup closes before you save, your routine is still there when you open it again.</li>
             <li>Name it and add the websites to open, or press <strong>Add this window's tabs</strong>.</li>
             <li>Optionally choose a workspace. The routine opens its newest saved session, or the one you pick, and new sessions are saved to that workspace from then on.</li>
             <li>Optionally tick <strong>Start a focus session</strong> and set its goal and length.</li>
           </ol>
-          <p>Start a routine from the popup's Focus tab, the dashboard or the command palette. Tabs that are already open aren't opened again, and a timer that's already running keeps going.</p>
-          <figure class="guide-shot"><img src="assets/screens/routines.png" alt="Editing a routine called Morning work with three websites, the Work workspace and a 45-minute focus session" width="1280" height="800" loading="lazy"></figure>
+          <p>Press <strong>Start</strong> next to a routine in the Routines tab, or start it from the command palette. Tabs that are already open aren't opened again, and a timer that's already running keeps going.</p>
+          <figure class="guide-shot"><img src="assets/screens/routines.png" alt="Editing a routine called Morning work with three websites, the Work workspace and a 45-minute focus session" width="960" height="720" loading="lazy"></figure>
         </section>
 
         <section id="capture">
           <h2>Tasks, notes and highlights</h2>
-          <figure class="guide-shot narrow"><img src="assets/screens/capture.png" alt="Kanso Capture tab with tasks, one of them with a reminder" width="640" height="680" loading="lazy"></figure>
+          <figure class="guide-shot"><img src="assets/screens/tasks.png" alt="The Tasks tab with a to-do list, one task with a reminder" width="960" height="720" loading="lazy"></figure>
           <ul class="guide-list">
-            <li><strong>Add a task or note:</strong> open the <strong>Capture</strong> tab, choose Task or Note, type and press Enter. In a note, press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</li>
-            <li><strong>See one kind at a time:</strong> <strong>Task</strong> lists only tasks, <strong>Note</strong> only notes and highlights, and <strong>Sticky note</strong> only the notes that show on websites. If you choose where a note shows, it moves to Sticky note. The number on each tab says how many there are; for tasks, only open ones count.</li>
+            <li><strong>Add a task or note:</strong> open the <strong>Tasks</strong> or <strong>Notes</strong> tab, type and press Enter. In a note, press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</li>
+            <li><strong>See one kind at a time:</strong> the Notes tab has your notes and highlights under <strong>Notes</strong>, and the ones that show on websites under <strong>Sticky notes</strong>, each with a number that says how many there are. If you choose where a note shows, it moves to Sticky notes.</li>
             <li><strong>Finished tasks:</strong> they fold away under <strong>Done</strong> below the open ones. Press it to see them.</li>
-            <li><strong>Deleted something by mistake?</strong> Press <strong>Undo</strong> at the bottom of the popup. It stays for 15 seconds, or longer while you point at it.</li>
-            <li><strong>Save the page you're on:</strong> press <strong>Save this page</strong>.</li>
+            <li><strong>Deleted something by mistake?</strong> Press <strong>Undo</strong> at the bottom of Kanso. It stays for 15 seconds, or longer while you point at it.</li>
+            <li><strong>Save the page you're on:</strong> press <strong>Save this page</strong> in the Notes tab.</li>
             <li><strong>Reminders:</strong> press <strong>Remind me</strong> next to a task or note and pick a time. You get a notification when it's due.</li>
-            <li><strong>Important and urgent:</strong> tick <strong>Important</strong> or <strong>Urgent</strong> while you add a task. Later, press the star to change what's important, or open the task to change both and write why it matters. Important tasks come first, then urgent ones, and the dashboard suggests important ones for your top 3.</li>
+            <li><strong>Important and urgent:</strong> tick <strong>Important</strong> or <strong>Urgent</strong> while you add a task. Later, press the star to change what's important, or open the task to change both and write why it matters. Important tasks come first, then urgent ones, and the Today tab suggests important ones for your top 3.</li>
             <li><strong>First small step:</strong> for a task that's hard to start, open it, write one small step such as "open the report and write the title", and choose when you'll take it. The reminder shows that step. In Chrome and Edge, press <strong>Start focus</strong> on it to begin; in Firefox, click it and press <strong>Start focus now</strong>.</li>
             <li><strong>From any page:</strong> select text and right-click to <strong>Save highlight to Kanso</strong> (kept with a link to its source) or <strong>Add as Kanso task</strong>. Right-click a link or the page to save it.</li>
-            <li><strong>Read it in a larger view:</strong> click the text of a task or note, or press Enter on it. Press <kbd>Esc</kbd>, <strong>Close</strong> or beside it to go back. Tasks in the dashboard's Brain dump open the same way.</li>
+            <li><strong>Read it in a larger view:</strong> click the text of a task or note, or press Enter on it. Press <kbd>Esc</kbd>, <strong>Close</strong> or beside it to go back. Tasks in the day plan's Brain dump open the same way.</li>
             <li><strong>Go back to the text:</strong> click the website's name on a highlight, or on a task you saved from a page. The page opens in a new tab at that text and marks it. If you typed the text yourself or the page has changed, the page opens as usual.</li>
           </ul>
-          <figure class="guide-shot"><img src="assets/screens/task-view.png" alt="A task open in the larger view, marked as important, with why it matters and a small first step" width="640" height="680" loading="lazy"></figure>
-          <figure class="guide-shot"><img src="assets/screens/note-view.png" alt="A saved highlight open in a larger view, with a link to the page it came from" width="640" height="680" loading="lazy"></figure>
+          <figure class="guide-shot"><img src="assets/screens/task-view.png" alt="A task open in the larger view, marked as important, with why it matters and a small first step" width="960" height="720" loading="lazy"></figure>
+          <figure class="guide-shot"><img src="assets/screens/note-view.png" alt="A saved highlight open in a larger view, with a link to the page it came from" width="960" height="720" loading="lazy"></figure>
         </section>
 
         <section id="sticky">
           <h2>Sticky notes</h2>
           <p>Keep a note where you'll need it: on one page, across a project's sites, or on every website.</p>
           <ol class="guide-steps">
-            <li>Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, right-click and choose <strong>Add sticky note to this page</strong>, or open the <strong>Capture</strong> tab and choose <strong>Sticky note</strong>.</li>
+            <li>Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, right-click and choose <strong>Add sticky note to this page</strong>, or open <strong>Notes › Sticky notes</strong>.</li>
             <li>Write the note, pick a color, and choose where it shows. <strong>Checklist</strong> turns each line into a box to tick. You can add a reminder too.</li>
             <li>Press <strong>Save sticky note</strong> and allow access when asked.</li>
           </ol>
@@ -283,8 +300,8 @@
             <li>Drag a note by its top bar, or use the arrow keys on its handle. Double-click the bar to put it back in the corner.</li>
             <li>On a note made from a highlight, press <strong>Find on page</strong> to go back to that text.</li>
           </ul>
-          <p>Before you share your screen, press <strong>Hide all sticky notes</strong> under <strong>Capture &gt; Sticky note</strong> or in the command palette. They stay hidden until you show them again or restart the browser.</p>
-          <p>If you don't allow access, the note is still saved, and Kanso's toolbar icon shows how many notes the page has. To show a note or highlight you already have, choose where under it in the <strong>Capture</strong> tab. Sticky notes don't show in private windows.</p>
+          <p>Before you share your screen, press <strong>Hide all sticky notes</strong> under <strong>Notes › Sticky notes</strong> or in the command palette. They stay hidden until you show them again or restart the browser.</p>
+          <p>If you don't allow access, the note is still saved, and Kanso's toolbar icon shows how many notes the page has. To show a note or highlight you already have, choose where under it in the <strong>Notes</strong> tab. Sticky notes don't show in private windows.</p>
           <figure class="guide-shot"><img src="assets/screens/sticky.png" alt="A web page with a yellow Kanso note and a green checklist in the top right corner" width="1040" height="600" loading="lazy"></figure>
 
           <h3 id="video-notes">Notes on a video</h3>
@@ -302,7 +319,7 @@
           <h2>Text snippets</h2>
           <p>Type a short trigger in any text box and it turns into your full text.</p>
           <ol class="guide-steps">
-            <li>Open <strong>Settings › Text snippets</strong> and turn on <strong>Expand snippets on all websites</strong>. Allow access to all sites when asked; Kanso needs it to notice your triggers as you type. What you type is never stored or sent.</li>
+            <li>Open the <strong>Snippets</strong> tab and turn on <strong>Expand snippets on all websites</strong>. Allow access to all sites when asked; Kanso needs it to notice your triggers as you type. What you type is never stored or sent.</li>
             <li>Add a trigger such as <code>/sig</code> and the text it should become.</li>
             <li>In any text box, type the trigger. It expands right away.</li>
           </ol>
@@ -312,7 +329,7 @@
         <section id="palette">
           <h2>Search and command palette</h2>
           <figure class="guide-shot"><img src="assets/screens/palette.png" alt="Kanso search for laun, showing saved and snoozed tabs, a task, a note, a highlight, a snippet and a session" width="1280" height="741" loading="lazy"></figure>
-          <p>Press the shortcut on any page or <strong>Search everything…</strong> in the popup or dashboard, to search open tabs, saved sessions and the tabs inside them, snoozed and archived tabs, tasks, notes, highlights, snippets, routines and actions. Use the arrow keys to move, Enter to open and Esc to close. Press Tab to show only one kind, such as Notes. Choosing a snippet copies its text.</p>
+          <p>Press the shortcut on any page or <strong>Search everything…</strong> at the top of Kanso, to search open tabs, saved sessions and the tabs inside them, snoozed and archived tabs, tasks, notes, highlights, snippets, routines and actions. Use the arrow keys to move, Enter to open and Esc to close. Press Tab to show only one kind, such as Notes. Choosing a snippet copies its text.</p>
           <p> To capture something new, type it and choose <strong>Add task</strong> or <strong>Save note</strong> at the bottom of the list.</p>
           <table class="guide-table">
             <thead><tr><th scope="col">Browser</th><th scope="col">Shortcut</th></tr></thead>
@@ -327,19 +344,23 @@
         </section>
 
         <section id="dashboard">
-          <h2>Dashboard and weekly report</h2>
-          <figure class="guide-shot"><img src="assets/screens/dashboard.png" alt="Kanso dashboard with today's top 3, a running timer and the day plan" width="1280" height="1270" loading="lazy"></figure>
-          <p>Press the house button in the popup to open the dashboard. It's a separate page, so your New Tab page is left alone.</p>
+          <h2>Today and the weekly report</h2>
+          <figure class="guide-shot"><img src="assets/screens/today.png" alt="The Today tab with the top 3 for the day and the current block of the day plan" width="960" height="720" loading="lazy"></figure>
+          <p>The <strong>Today</strong> tab has what you need for the day. Your New Tab page is left alone.</p>
           <ul class="guide-list">
             <li><strong>Today's top 3:</strong> write your three priorities for the day and tick them off. Unfinished ones carry over to the next day.</li>
-            <li><strong>Plan your day:</strong> give each task a time. See <a href="#plan">Plan your day</a>.</li>
+            <li><strong>Now and next:</strong> the current block of your day plan, with a button to start the timer.</li>
+            <li><strong>Day plan:</strong> give each task a time. See <a href="#plan">Plan your day</a>.</li>
             <li><strong>Finish your day:</strong> close the workday. See <a href="#finish">Finish your day</a>.</li>
-            <li><strong>Focus:</strong> start and stop sessions, with today's count.</li>
-            <li><strong>Work routines:</strong> start a routine in one click.</li>
             <li><strong>Pinned workspaces:</strong> open a saved session's tabs in one click.</li>
-            <li><strong>Last 7 days:</strong> focus time, finished sessions and how often you turned back at a paused site, compared with the week before. Below them, planned and actual time for finished work, and what pulled you away.</li>
           </ul>
-          <p>Time per site is off by default. Turn it on under <strong>Settings › Weekly report</strong> to see which sites took most of your time. It's kept on your device only.</p>
+          <h3 id="report">Weekly report</h3>
+          <figure class="guide-shot"><img src="assets/screens/report.png" alt="The Report tab with focus time, finished sessions, a bar for each of the last 7 days and the most used sites" width="960" height="720" loading="lazy"></figure>
+          <p>The <strong>Report</strong> tab shows your last 7 days.</p>
+          <ul class="guide-list">
+            <li><strong>Focus:</strong> focus time, finished sessions and how often you turned back at a paused site, compared with the week before. Below them, planned and actual time for finished work, and what pulled you away.</li>
+          </ul>
+          <p>Time per site is off by default. Turn it on under <strong>Report › Settings</strong> to see which sites took most of your time. It's kept on your device only.</p>
           <p>How time per site is counted:</p>
           <ul class="guide-list">
             <li>Only the tab in front counts, and only while its browser window is the one you're using. Time in another app or another tab isn't added.</li>
@@ -351,31 +372,31 @@
 
         <section id="panel">
           <h2>Side panel and themes</h2>
-          <p>Press the side panel button in the popup to keep Kanso open beside the page you're working on. In Firefox it opens as a sidebar.</p>
-          <p>Choose Light, Dark, OLED or System from the theme menu at the top of the popup, or under <strong>Settings › Appearance</strong>. Every Kanso page follows it.</p>
+          <p>Press the side panel button at the top of the popup to keep Kanso open beside the page you're working on. It has the same tabs, shown as icons when the panel is narrow. In Firefox it opens as a sidebar.</p>
+          <p>Choose Light, Dark, OLED or System from the theme menu at the top of Kanso. Every Kanso page follows it.</p>
           <p><strong>With the keyboard:</strong> press <kbd>Tab</kbd> to reach a row of tabs or choices, then the arrow keys to move along it. <kbd>Home</kbd> and <kbd>End</kbd> go to the first and last one.</p>
         </section>
 
         <section id="data">
           <h2>Backup, import and sync</h2>
           <ul class="guide-list">
-            <li><strong>Export:</strong> under <strong>Settings › Your data</strong>, download everything as JSON, or your sessions, tasks, notes, routines and day plans as Markdown.</li>
-            <li><strong>Import:</strong> load a JSON export, for example to move to another browser or computer.</li>
-            <li><strong>Sync:</strong> under <strong>Settings › Sync across browsers</strong>, sync your settings, blocked sites, schedules, limits and snippets through your browser's own account. Sessions, tasks, notes, routines, your day plan and the thoughts you write down are never synced.</li>
+            <li><strong>Export:</strong> under <strong>General › Your data</strong>, download everything as JSON, or your sessions, tasks, notes, routines and day plans as Markdown.</li>
+            <li><strong>Import:</strong> press <strong>Import JSON…</strong> and choose a JSON export, for example to move to another browser or computer. From the popup, a small window opens for this.</li>
+            <li><strong>Sync:</strong> under <strong>General › Sync across browsers</strong>, sync your settings, blocked sites, schedules, limits and snippets through your browser's own account. Sessions, tasks, notes, routines, your day plan and the thoughts you write down are never synced.</li>
           </ul>
           <p>Your data lives in your browser on this device. Removing Kanso deletes it, so export a backup first. Kanso checks a file when you import it and leaves out anything it doesn't recognize, but import only backups you trust: importing replaces everything in Kanso.</p>
         </section>
 
         <section id="account">
           <h2>Your account</h2>
-          <p>Kanso uses your Google account to sign you in. Click Kanso's icon in the toolbar and press <strong>Continue with Google</strong>. When you're done, Kanso's popup opens again, or a notification tells you you're signed in. Your name and picture appear at the bottom of the popup and under <strong>Settings › Account</strong>. Press <strong>Log out</strong> to lock Kanso; your data stays on the device for when you sign back in. If you're online, that also ends the sign-in on the server. To delete your account, <a href="https://github.com/devamigo000/kanso-productivity-extension/issues">contact us</a>. The <a href="privacy.html">privacy policy</a> explains what's stored and where.</p>
+          <p>Kanso uses your Google account to sign you in. Click Kanso's icon in the toolbar and press <strong>Continue with Google</strong>. When you're done, Kanso's popup opens again, or a notification tells you you're signed in. Your name and picture are at the bottom left. Press <strong>Log out</strong> to lock Kanso; your data stays on the device for when you sign back in. If you're online, that also ends the sign-in on the server. To delete your account, <a href="https://github.com/devamigo000/kanso-productivity-extension/issues">contact us</a>. The <a href="privacy.html">privacy policy</a> explains what's stored and where.</p>
         </section>
 
         <section id="help">
           <h2>Troubleshooting</h2>
           <dl class="guide-faq">
             <dt>A blocked site shows the browser's error page instead of "Stay focused"</dt>
-            <dd>Press <strong>Allow focus page</strong> next to that site in Settings › Blocked sites. The site is blocked either way.</dd>
+            <dd>Press <strong>Allow focus page</strong> next to that site under Blocking › Sites. The site is blocked either way.</dd>
             <dt>Sign-in opens and then fails</dt>
             <dd>Check that you're online and try again. If you loaded Kanso from a downloaded zip, make sure you used the zip from the <a href="./#download">download section</a> rather than building it yourself.</dd>
             <dt>Kanso disappeared from Firefox</dt>
@@ -383,7 +404,7 @@
             <dt>Feed hiding doesn't seem to work</dt>
             <dd>Reload the site's tab after turning it on, and check you allowed access to that site.</dd>
             <dt>No notification when a planned block starts</dt>
-            <dd>Check that your computer allows notifications from your browser and that Do Not Disturb is off. Under the timeline, <strong>When a block starts</strong> must not be set to <strong>Do nothing</strong>. For planned tasks, Kanso's icon also says <strong>Go</strong>.</dd>
+            <dd>Check that your computer allows notifications from your browser and that Do Not Disturb is off. Under Today › Settings, <strong>When a block starts</strong> must not be set to <strong>Do nothing</strong>. For planned tasks, Kanso's icon also says <strong>Go</strong>.</dd>
             <dt>Kanso doesn't show how long a task took</dt>
             <dd>It counts focus sessions, so start one from the task or its block, or type the task's exact name as your goal. It needs at least 5 minutes.</dd>
             <dt>The focus sound's window opens but nothing plays</dt>
@@ -391,7 +412,7 @@
             <dt>A link opens the page but not at the saved text</dt>
             <dd>The text may have changed, or the website may load it only after the page opens. Some websites also turn this off. Use <kbd>Ctrl</kbd>+<kbd>F</kbd> to look for it.</dd>
             <dt>A sticky note doesn't show on its page</dt>
-            <dd>Open the note under <strong>Capture &gt; Sticky note</strong>. If it says <strong>Allow access to show it</strong>, press that and accept the browser's prompt. A note set to show on one page doesn't appear on the site's other pages.</dd>
+            <dd>Open the note under <strong>Notes › Sticky notes</strong>. If it says <strong>Allow access to show it</strong>, press that and accept the browser's prompt. A note set to show on one page doesn't appear on the site's other pages.</dd>
             <dt>The keyboard shortcut does nothing</dt>
             <dd>Another extension may use the same keys. Pick a different shortcut at chrome://extensions/shortcuts. The palette also can't open on the browser's own pages, such as the New Tab page or settings.</dd>
           </dl>
@@ -410,6 +431,10 @@
         <a href="terms.html">Terms</a>
         <a href="https://github.com/devamigo000/kanso-productivity-extension">GitHub</a>
       </nav>
+      <p class="credit">
+        <span>Developed by <img src="assets/algomigo.png" alt="algoMigo" width="100" height="26"></span>
+        <span>A sister concern of <img src="assets/wellit.png" alt="Well IT &amp; Consultancy Ltd." width="118" height="30"></span>
+      </p>
     </div>
   </footer>
 </body>

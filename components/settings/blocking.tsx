@@ -1,17 +1,17 @@
-/** Settings for scheduled blocking, the pause page and the weekly report. */
+/** Settings for blocked sites, scheduled blocking, the pause page and the weekly report. */
 import { useEffect, useState } from 'react';
-import { Button, inputClass } from '@/components/ui';
+import { Button, inputClass, Section, Toggle } from '@/components/ui';
 import { normalizeDomain, originsFor } from '@/lib/domains';
 import { clearHistory } from '@/lib/history';
 import { newId } from '@/lib/id';
 import { PASS_MINUTES } from '@/lib/pause';
 import { StrictChallenge, useLockedUntil } from '@/components/StrictChallenge';
+import { releaseAccess } from '@/lib/access';
 import { activeWindow, isSkipped, scheduleSites, skippableWindow, skipSchedule } from '@/lib/schedule';
 import { useKanso } from '@/lib/store';
 import { useNow } from '@/lib/useNow';
 import { formatWhen } from '@/lib/when';
 import type { FocusConfig, Schedule } from '@/lib/types';
-import { Section, Toggle } from './sections';
 
 const narrowInput = `${inputClass.replace('w-full', '')} w-auto`;
 
@@ -20,6 +20,91 @@ function useConfig() {
   const change = (fn: (c: FocusConfig) => Partial<FocusConfig>) =>
     update((d) => ({ ...d, focusConfig: { ...d.focusConfig, ...fn(d.focusConfig) } }));
   return { focusConfig, change };
+}
+
+export function BlocklistSettings() {
+  const { focusConfig, update } = useKanso();
+  const [input, setInput] = useState('');
+  const [error, setError] = useState('');
+  const [granted, setGranted] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    Promise.all(
+      focusConfig.blocklist.map(async (d) => [d, await browser.permissions.contains({ origins: originsFor(d) })] as const),
+    ).then((pairs) => setGranted(Object.fromEntries(pairs)));
+  }, [focusConfig.blocklist]);
+
+  const add = async () => {
+    const domain = normalizeDomain(input);
+    if (!domain) return setError('Enter a site like youtube.com');
+    setError('');
+    setInput('');
+    // Asked first but not waited for: the site is blocked even if the browser closes the popup to ask.
+    const access = requestAccess(domain);
+    if (!focusConfig.blocklist.includes(domain)) {
+      await update((d) => ({ ...d, focusConfig: { ...d.focusConfig, blocklist: [...d.focusConfig.blocklist, domain] } }));
+    }
+    await access;
+  };
+
+  const requestAccess = async (domain: string) => {
+    const ok = await browser.permissions.request({ origins: originsFor(domain) }).catch(() => false);
+    setGranted((g) => ({ ...g, [domain]: ok }));
+    // Rebuild rules so this site switches from "blocked" to the friendlier redirect.
+    if (ok) await update((d) => ({ ...d }));
+  };
+
+  const remove = async (domain: string) => {
+    await update((d) => ({
+      ...d,
+      focusConfig: { ...d.focusConfig, blocklist: d.focusConfig.blocklist.filter((x) => x !== domain) },
+    }));
+    await releaseAccess(domain);
+  };
+
+  return (
+    <Section
+      id="blocking"
+      title="Blocked sites"
+      description="These sites are blocked while a focus session or a schedule is running. Subdomains are included."
+    >
+      <div className="flex gap-2">
+        <input
+          className={inputClass}
+          placeholder="youtube.com"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && add()}
+          aria-label="Site to block"
+        />
+        <Button variant="primary" onClick={add}>
+          Add
+        </Button>
+      </div>
+      {error && <p className="mt-2 text-xs text-red-600 dark:text-red-400">{error}</p>}
+      <ul className="mt-3 divide-y divide-border">
+        {focusConfig.blocklist.length === 0 && <li className="py-2 text-sm text-muted">No sites yet.</li>}
+        {focusConfig.blocklist.map((d) => (
+          <li key={d} className="flex items-center gap-2 py-2 text-sm">
+            <span className="flex-1">{d}</span>
+            {granted[d] === false && (
+              <button
+                type="button"
+                className="text-xs text-accent hover:underline"
+                onClick={() => requestAccess(d)}
+                title="Without access, Chrome shows its own error page instead of Kanso's focus page"
+              >
+                Allow focus page
+              </button>
+            )}
+            <Button size="sm" variant="ghost" onClick={() => remove(d)} aria-label={`Remove ${d}`}>
+              Remove
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
 }
 
 /** Monday first. The number is the day as Date.getDay() gives it. */
@@ -37,7 +122,7 @@ export function ScheduleSettings() {
   const { focusConfig, change } = useConfig();
   const update = useKanso((s) => s.update);
   const now = useNow(10_000);
-  /** While blocking runs, this whole page already asks for the sentence. */
+  /** While blocking runs, the whole tab already asks for the sentence. */
   const locked = useLockedUntil() !== null;
   const [asking, setAsking] = useState('');
   const setSkip = (id: string, day: string | undefined) => {
@@ -123,7 +208,7 @@ export function ScheduleSettings() {
       </ul>
       <Button onClick={add}>Add a schedule</Button>
       {focusConfig.schedules.length > 0 && focusConfig.blocklist.length === 0 && (
-        <p className="mt-2 text-xs text-muted">Add sites under Blocked sites, or a schedule has nothing to block.</p>
+        <p className="mt-2 text-xs text-muted">Add sites under Sites, or a schedule has nothing to block.</p>
       )}
     </Section>
   );
@@ -190,10 +275,12 @@ export function PauseSettings() {
   const add = async () => {
     const domain = normalizeDomain(input);
     if (!domain) return setError('Enter a site like instagram.com');
-    if (!(await requestAccess(domain))) return setError(`Kanso needs access to ${domain} to show the pause page.`);
     setError('');
     setInput('');
+    // Asked first but not waited for: the site is on the list even if the browser closes the popup to ask.
+    const access = requestAccess(domain);
     await change((c) => (c.pauseSites.includes(domain) ? {} : { pauseSites: [...c.pauseSites, domain] }));
+    if (!(await access)) setError(`Kanso needs access to ${domain} to show the pause page.`);
   };
 
   return (
@@ -260,7 +347,7 @@ export function ReportSettings() {
   };
 
   return (
-    <Section id="report" title="Weekly report" description="The dashboard shows your focus time, finished sessions, what pulled you away, and how long planned work really took, for the last 7 days.">
+    <Section id="report" title="What the report records" description="Focus time, finished sessions, what pulled you away and how long planned work took are always counted, on this device only.">
       <div className="flex items-center justify-between gap-3 text-sm">
         <span>Also record time per site</span>
         <Toggle

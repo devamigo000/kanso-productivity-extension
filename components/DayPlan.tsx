@@ -89,18 +89,12 @@ export function DayPlan() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [message, setMessage] = useState('');
   const [day, setDay] = useState<PlanDay>('today');
-  const [themes, setThemes] = useState(false);
-  const section = useRef<HTMLElement>(null);
   const minute = minuteOfDay(now);
   const boxes = boxesOn(data, day, now);
   const missed = day === 'today' ? missedBoxes(boxes, minute) : [];
   const reusable = reusableBoxes(data, day);
   const date = dateOf(day, now);
   const theme = themeOn(data, date);
-
-  useEffect(() => {
-    if (location.hash === '#plan') section.current?.scrollIntoView();
-  }, []);
 
   const edit = (next: Draft | null) => {
     setMessage('');
@@ -138,12 +132,11 @@ export function DayPlan() {
   };
 
   return (
-    <section ref={section} id="plan">
-      <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-muted">Plan your day</h2>
+    <section id="plan">
       <p className="mb-3 text-sm text-muted">Write down everything on your mind, pick your top 3, then give each task a time.</p>
-      <div className="grid items-start gap-4 md:grid-cols-[2fr_3fr]">
+      <div className="grid grid-cols-1 items-start gap-4 @md:grid-cols-[2fr_3fr]">
         <BrainDump day={day} onPlan={plan} />
-        <Card className="flex flex-col gap-3 p-5">
+        <Card className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Segmented
               label="Day to plan"
@@ -166,11 +159,7 @@ export function DayPlan() {
               {date.toLocaleDateString(undefined, { weekday: 'long' })}
               {theme && <strong>: {theme}</strong>}
             </span>
-            <button type="button" aria-expanded={themes} onClick={() => setThemes(!themes)} className="text-xs font-medium text-accent hover:underline">
-              {themes ? 'Done' : 'Day themes'}
-            </button>
           </p>
-          {themes && <DayThemes />}
           {draft && <BoxForm key={`${draft.id}-${draft.text}-${draft.start}`} day={day} draft={draft} boxes={boxes} onClose={() => edit(null)} />}
           {missed.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface-2 p-2 text-xs">
@@ -206,36 +195,42 @@ export function DayPlan() {
             onEdit={edit}
             onDrop={drop}
           />
-          <label className="flex flex-wrap items-center gap-2 text-xs text-muted">
-            When a block starts
-            <select
-              className="rounded-md border border-field bg-surface px-2 py-1 text-fg"
-              value={data.settings.planStart}
-              onChange={(e) => {
-                const planStart = e.target.value as PlanStart;
-                void update((d) => ({ ...d, settings: { ...d.settings, planStart } }));
-              }}
-            >
-              {(Object.keys(START_LABEL) as PlanStart[]).map((k) => (
-                <option key={k} value={k}>
-                  {START_LABEL[k]}
-                </option>
-              ))}
-            </select>
-            {data.settings.planStart === 'focus' && <span>Blocks that aren't tasks, such as lunch, only notify you.</span>}
-          </label>
         </Card>
       </div>
     </section>
   );
 }
 
-/** One word or two for each weekday, set once. */
-function DayThemes() {
+/** What happens when it's time for a block. */
+export function PlanStartField() {
   const { settings, update } = useKanso();
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-border p-3">
-      <p className="text-xs text-muted">Give a weekday one kind of work, so you switch less. Leave a day empty for no theme.</p>
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      <select
+        className="rounded-md border border-field bg-surface px-2 py-1 text-fg"
+        value={settings.planStart}
+        onChange={(e) => {
+          const planStart = e.target.value as PlanStart;
+          void update((d) => ({ ...d, settings: { ...d.settings, planStart } }));
+        }}
+        aria-label="When a block starts"
+      >
+        {(Object.keys(START_LABEL) as PlanStart[]).map((k) => (
+          <option key={k} value={k}>
+            {START_LABEL[k]}
+          </option>
+        ))}
+      </select>
+      {settings.planStart === 'focus' && <span className="text-xs text-muted">Blocks that aren't tasks, such as lunch, only notify you.</span>}
+    </div>
+  );
+}
+
+/** One word or two for each weekday, set once. */
+export function DayThemes() {
+  const { settings, update } = useKanso();
+  return (
+    <div className="flex flex-col gap-2">
       {[1, 2, 3, 4, 5, 6, 0].map((weekday) => (
         <label key={weekday} className="flex items-center gap-2 text-sm">
           {/* 2 January 2000 was a Sunday. */}
@@ -284,8 +279,8 @@ function BrainDump({ day, onPlan }: { day: PlanDay; onPlan: (item: Dragged) => v
   };
 
   return (
-    <Card className="flex flex-col gap-3 p-5">
-      <h3 className="text-sm font-medium">Brain dump</h3>
+    <Card className="flex min-w-0 flex-col gap-3">
+      <h2 className="text-sm font-semibold">Brain dump</h2>
       <form onSubmit={add} className="flex flex-col gap-2">
         <input
           className={inputClass}
@@ -294,7 +289,7 @@ function BrainDump({ day, onPlan }: { day: PlanDay; onPlan: (item: Dragged) => v
           onChange={(e) => setText(e.target.value)}
           aria-label="Add a task"
         />
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <MarkFields value={marks} onChange={setMarks} />
           <Button type="submit" size="sm" variant="primary" disabled={!text.trim()}>
             Add
@@ -304,13 +299,13 @@ function BrainDump({ day, onPlan }: { day: PlanDay; onPlan: (item: Dragged) => v
       {open.length === 0 ? (
         <Empty>Your open tasks show here.</Empty>
       ) : (
-        <ul className="flex max-h-[32rem] flex-col gap-0.5 overflow-y-auto">
+        <ul className="flex max-h-[max(20rem,calc(100vh-17rem))] flex-col gap-0.5 overflow-y-auto">
           {open.map((t) => {
             const at = (d: PlanDay) => planned[d].find((b) => b.taskId === t.id);
             const [today, tomorrow] = [at('today'), at('tomorrow')];
             const inTopThree = topThree.some((i) => i.taskId === t.id || i.text === t.text);
             return (
-              <li key={t.id} {...dragItem({ text: t.text, taskId: t.id })} className="flex cursor-grab items-start gap-2 rounded px-1 py-1 text-sm hover:bg-surface-2">
+              <li key={t.id} {...dragItem({ text: t.text, taskId: t.id })} className="flex cursor-grab flex-wrap items-start gap-x-2 rounded px-1 py-1 text-sm hover:bg-surface-2">
                 <input
                   type="checkbox"
                   checked={false}
@@ -330,21 +325,23 @@ function BrainDump({ day, onPlan }: { day: PlanDay; onPlan: (item: Dragged) => v
                   )}
                 </OpenText>
                 <ImportantButton task={t} />
-                {!inTopThree && free >= 0 && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => update((d) => setPriority(d, free, { text: t.text, done: false, taskId: t.id }))}
-                    aria-label={`Top 3: add "${t.text}"`}
-                  >
-                    Top 3
-                  </Button>
-                )}
-                {!at(day) && (
-                  <Button size="sm" variant="ghost" onClick={() => onPlan({ text: t.text, taskId: t.id })} aria-label={`Plan a time for "${t.text}"`}>
-                    Plan
-                  </Button>
-                )}
+                <span className="flex basis-full pl-4">
+                  {!inTopThree && free >= 0 && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => update((d) => setPriority(d, free, { text: t.text, done: false, taskId: t.id }))}
+                      aria-label={`Top 3: add "${t.text}"`}
+                    >
+                      Top 3
+                    </Button>
+                  )}
+                  {!at(day) && (
+                    <Button size="sm" variant="ghost" onClick={() => onPlan({ text: t.text, taskId: t.id })} aria-label={`Plan a time for "${t.text}"`}>
+                      Plan
+                    </Button>
+                  )}
+                </span>
               </li>
             );
           })}
@@ -513,7 +510,7 @@ function Timeline({
   };
 
   return (
-    <div ref={scroller} className="max-h-[32rem] overflow-y-auto">
+    <div ref={scroller} className="max-h-[max(20rem,calc(100vh-17rem))] overflow-y-auto">
       <div
         className="relative"
         style={{ height: (to - from) * PX }}

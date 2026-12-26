@@ -10,7 +10,9 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 
 [Website](https://devamigo000.github.io/kanso-productivity-extension/) · [User guide](https://devamigo000.github.io/kanso-productivity-extension/docs.html) · [Privacy policy](https://devamigo000.github.io/kanso-productivity-extension/privacy.html) · [Report an issue](https://github.com/devamigo000/kanso-productivity-extension/issues)
 
-<img src="docs/assets/screens/dashboard.png" alt="Kanso dashboard with today's top 3, a running focus timer and the day plan" width="800">
+<img src="docs/assets/screens/today.png" alt="Kanso's popup on the Today tab, with the top 3 for the day and all of its tabs on the left" width="800">
+
+Developed by **algoMigo**, a sister concern of **Well IT & Consultancy Ltd.**
 
 </div>
 
@@ -36,13 +38,13 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 - **Session goal and next step:** name what you're working on before you start. When you stop, write your next step and Kanso shows it when you come back.
 - **Site blocking:** the sites you list, subdomains included, are blocked while a focus session is running.
 - **Scheduled blocking:** block those sites at set times, such as weekdays from 9 to 5, without starting a timer. Each schedule has a name and its own choice of sites, and you can skip it for a day.
-- **Strict mode:** optional. While sites are blocked, you have to type a sentence to stop early, change the blocking settings or log out.
+- **Strict mode:** optional. While sites are blocked, you have to type a sentence to stop early, change the timer or blocking settings, import a backup or log out.
 - **Pause before opening:** sites you pick ask if you really want to open them, after a short wait.
 - **Daily time limits:** set the minutes per day for a site. Kanso warns you 5 minutes before the limit, then blocks the site until midnight.
 - **Feed hiding:** hide the distracting parts of YouTube, TikTok, Instagram, Facebook, X, LinkedIn and Reddit. You choose what to hide on each site, such as the home feed, Shorts, Reels, Explore, stories or comments. Search and messages stay.
 - **Focus sounds:** play what helps you focus during each session: noise made on your device, your own audio files, a link such as a YouTube video, playlist or radio station, or one of the suggested videos (lofi, ambient, classical, rain, ocean, coffee shop, birds, fireplace).
 - **Distraction pad:** press `Alt+Shift+D` during a focus session to write down a stray thought and go back to work. Kanso keeps it for your break, and you can note what pulled you away.
-- **Weekly report:** focus time, finished sessions, pauses, distractions, and planned against actual time for the last 7 days on the dashboard. Time per site is optional and off by default, and counts only the tab in front while you're using the browser.
+- **Weekly report:** focus time, finished sessions, pauses, distractions, and planned against actual time for the last 7 days, in its own tab. Time per site is optional and off by default, and counts only the tab in front while you're using the browser.
 
 ### Day plan
 
@@ -79,7 +81,7 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 ### Everywhere
 
 - **Universal search:** the command palette searches open, saved, snoozed and archived tabs, sessions, tasks, notes, highlights, snippets and actions, with filters, or type to add a task or note.
-- **Dashboard:** your top 3 priorities for the day, the day plan, the timer, work routines and pinned workspaces on one page. Your New Tab page is left alone.
+- **One popup:** everything is in the popup, with a tab for each part and its settings inside that tab. The timer stays in view, and the popup opens again where you left off. Your New Tab page is left alone.
 - **Side panel:** keep Kanso open beside the page (a sidebar in Firefox).
 - **Themes:** Light, Dark, OLED, or match your system.
 - **Keyboard and screen readers:** move between tabs and choices with the arrow keys, undo a deleted task or note, and read text and fields with clear contrast in every theme.
@@ -87,35 +89,51 @@ Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/assets/screens/focus.png" alt="Focus tab with a session running, its goal and the next block of the day plan"></td>
-    <td width="33%"><img src="docs/assets/screens/sessions.png" alt="Sessions tab with a saved session and snooze"></td>
-    <td width="33%"><img src="docs/assets/screens/capture.png" alt="Capture tab with tasks and a reminder"></td>
+    <td width="50%"><img src="docs/assets/screens/focus.png" alt="Focus tab with a session running and its goal"></td>
+    <td width="50%"><img src="docs/assets/screens/tasks.png" alt="Tasks tab with a reminder"></td>
   </tr>
   <tr>
-    <td colspan="3"><img src="docs/assets/screens/day-plan.png" alt="The day plan, with a list of tasks beside a timeline of blocks"></td>
+    <td><img src="docs/assets/screens/sessions.png" alt="Saved tabs tab with a saved session and snooze"></td>
+    <td><img src="docs/assets/screens/report.png" alt="Report tab with focus time and the most used sites of the last 7 days"></td>
   </tr>
   <tr>
-    <td colspan="3"><img src="docs/assets/screens/finish-day.png" alt="The end-of-day routine, picking tomorrow's top 3"></td>
+    <td colspan="2"><img src="docs/assets/screens/day-plan.png" alt="The day plan, with a list of tasks beside a timeline of blocks"></td>
   </tr>
   <tr>
-    <td colspan="3" align="center"><img src="docs/assets/screens/task-view.png" width="50%" alt="A task open in the larger view, marked as important, with why it matters and a small first step"></td>
+    <td colspan="2"><img src="docs/assets/screens/finish-day.png" alt="The end-of-day routine, picking tomorrow's top 3"></td>
   </tr>
   <tr>
-    <td colspan="3"><img src="docs/assets/screens/palette.png" alt="Universal search showing saved tabs, a task, a note, a highlight, a snippet and a session"></td>
+    <td colspan="2" align="center"><img src="docs/assets/screens/task-view.png" width="80%" alt="A task open in the larger view, marked as important, with why it matters and a small first step"></td>
   </tr>
   <tr>
-    <td colspan="3" align="center"><img src="docs/assets/screens/note-view.png" width="50%" alt="A highlight open in the larger view, with a link to the page it came from"></td>
+    <td colspan="2"><img src="docs/assets/screens/palette.png" alt="Universal search showing saved tabs, a task, a note, a highlight, a snippet and a session"></td>
   </tr>
   <tr>
-    <td colspan="3"><img src="docs/assets/screens/sticky.png" alt="A reminder and a checklist as sticky notes on a web page"></td>
+    <td colspan="2" align="center"><img src="docs/assets/screens/note-view.png" width="80%" alt="A highlight open in the larger view, with a link to the page it came from"></td>
   </tr>
   <tr>
-    <td colspan="3"><img src="docs/assets/screens/routines.png" alt="Editing a work routine in settings"></td>
+    <td colspan="2"><img src="docs/assets/screens/sticky.png" alt="A reminder and a checklist as sticky notes on a web page"></td>
   </tr>
   <tr>
-    <td colspan="3"><img src="docs/assets/screens/settings.png" alt="Settings with a Work schedule and a Study schedule"></td>
+    <td colspan="2"><img src="docs/assets/screens/routines.png" alt="Editing a work routine"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/assets/screens/schedule.png" alt="Blocking tab with a Work schedule and a Study schedule"></td>
   </tr>
 </table>
+
+| Tab | What's in it |
+| --- | --- |
+| Today | Top 3, what to do now, the day plan, finishing the day |
+| Focus | Timer, sounds, session lengths, strict mode |
+| Blocking | Blocked sites, schedules, time limits, the pause page, feed hiding |
+| Routines | Start, add and change work routines |
+| Tasks | To-do list with reminders |
+| Notes | Notes, highlights and sticky notes |
+| Saved tabs | Sessions, snoozed and archived tabs, workspaces, auto-archive |
+| Snippets | Text that expands as you type |
+| Report | The last 7 days, and what the report records |
+| General | Sync, backups and help |
 
 For step-by-step instructions on every feature, see the [user guide](https://devamigo000.github.io/kanso-productivity-extension/docs.html).
 
@@ -167,15 +185,15 @@ Until you publish the app under **Audience** in the Google Auth Platform, only t
 ## Getting started
 
 1. Pin Kanso to your toolbar, click its icon and press **Continue with Google**. This also creates your account the first time.
-2. Open Settings (the gear button) and add the sites you want blocked. Allow access when asked, so Kanso can show its "Stay focused" page instead of the browser's error page.
+2. Open the **Blocking** tab and add the sites you want blocked. Allow access when asked, so Kanso can show its "Stay focused" page instead of the browser's error page.
 3. Press **Start focus** in the **Focus** tab.
-4. When a window gets crowded, open the **Sessions** tab and press **Save & close tabs**.
+4. When a window gets crowded, open the **Saved tabs** tab and press **Save & close tabs**.
 
-Schedules, routines, strict mode, the pause page, time limits, feed hiding, focus sounds, auto-archive, snippets and sync are off until you set them up in Settings. The house button opens the dashboard and the button next to it opens the side panel.
+Schedules, routines, strict mode, the pause page, time limits, feed hiding, focus sounds, auto-archive, snippets and sync are off until you set them up in their tab.
 
 ## Sticky notes
 
-Press `Alt+Shift+S` on any page, right-click and choose **Add sticky note to this page**, or open **Capture > Sticky note**. Write the note, choose where it shows and save it.
+Press `Alt+Shift+S` on any page, right-click and choose **Add sticky note to this page**, or open **Notes > Sticky notes**. Write the note, choose where it shows and save it.
 
 | Where it shows | Good for |
 | --- | --- |
@@ -188,7 +206,7 @@ Press `Alt+Shift+S` on any page, right-click and choose **Add sticky note to thi
 - **Focus notes:** tick **Only during focus sessions** to see a note only while the timer runs.
 - **On the page:** click a note to read it in a larger view, drag it anywhere, edit, minimize or delete it, or press **+** to add another. Pick one of five colors while you write.
 - **Highlights:** a highlight shown as a sticky note has **Find on page**, which takes you back to the text.
-- **Hide all:** hide every sticky note from **Capture > Sticky note** or the command palette before you share your screen.
+- **Hide all:** hide every sticky note from **Notes > Sticky notes** or the command palette before you share your screen.
 
 **Notes on videos**
 
@@ -254,12 +272,12 @@ Built with [WXT](https://wxt.dev/), React, TypeScript, Tailwind CSS and Zustand,
 ### Project structure
 
 ```text
-entrypoints/     Background worker, popup, settings, dashboard, side panel,
-                 blocked and pause pages, command palette, and the sticky note, feed and snippet scripts
-components/      Shared React components
+entrypoints/     Background worker, popup, side panel, blocked and pause pages, command palette,
+                 and the sticky note, feed and snippet scripts
+components/      React components. App.tsx holds the tabs, settings/ the settings inside them
 lib/             Types, storage, and the logic behind each feature
 assets/          Tailwind CSS and theme colors
-public/          Extension icons
+public/          Extension icons and company logos
 store/           Store listing text, privacy policy and screenshots
 docs/            Website, served by GitHub Pages
 prd.md           Product spec

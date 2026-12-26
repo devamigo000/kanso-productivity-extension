@@ -39,7 +39,7 @@ export function StrictChallenge({ action, onPass, onCancel }: { action: string; 
           onPaste={(e) => e.preventDefault()}
           onDrop={(e) => e.preventDefault()}
           autoComplete="off"
-          // On the settings page the box is always there, so it must not pull the page to itself.
+          // Above locked settings the box is always there, so it must not take the focus.
           autoFocus={!!onCancel}
         />
       </label>

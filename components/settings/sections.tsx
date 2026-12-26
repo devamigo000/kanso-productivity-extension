@@ -1,7 +1,6 @@
-import { Account } from '@/components/Account';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { useKanso } from '@/lib/store';
-import { Button, Card, inputClass } from '@/components/ui';
+import { Button, inputClass, Section, Toggle } from '@/components/ui';
 import { normalizeDomain } from '@/lib/domains';
 import { releaseAllSites, releaseFeedAccess } from '@/lib/access';
 import { ALL_SITES } from '@/lib/feeds';
@@ -10,31 +9,6 @@ import { formatMinutes, loadUsage, USAGE_KEY, type Usage } from '@/lib/usage';
 import { validTrigger } from '@/lib/snippets';
 import { newId } from '@/lib/id';
 
-export function Section({ id, title, description, children }: { id: string; title: string; description?: string; children: ReactNode }) {
-  return (
-    <section id={id} className="scroll-mt-6">
-      <h2 className="text-base font-semibold">{title}</h2>
-      {description && <p className="mb-3 mt-0.5 text-sm text-muted">{description}</p>}
-      <Card className={`p-4 ${description ? '' : 'mt-3'}`}>{children}</Card>
-    </section>
-  );
-}
-
-export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={`relative h-6 w-10 shrink-0 rounded-full transition ${checked ? 'bg-accent' : 'bg-field'}`}
-    >
-      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${checked ? 'left-[18px]' : 'left-0.5'}`} />
-    </button>
-  );
-}
-
 export function AutoArchiveSettings() {
   const { settings, corralTabs, update } = useKanso();
   const options = [null, 1, 2, 4, 8, 12, 24];
@@ -42,7 +16,7 @@ export function AutoArchiveSettings() {
     <Section
       id="corral"
       title="Auto-archive idle tabs"
-      description="Tabs you haven't opened for a while move to the Corral in the Sessions tab, where you can restore them. Pinned, playing and active tabs are never archived."
+      description="Tabs you haven't opened for a while move to the Corral under Saved tabs, where you can restore them. Pinned, playing and active tabs are never archived."
     >
       <div className="flex items-center justify-between gap-3">
         <label htmlFor="archive-hours" className="text-sm">
@@ -164,15 +138,19 @@ export function FeedSettings() {
   }, [focusConfig.feedEradicator]);
 
   const toggle = async (key: FeedSite, on: boolean) => {
-    if (on) {
-      const ok = await browser.permissions.request({ origins: FEED_SITES[key].origins }).catch(() => false);
-      if (!ok) return;
+    const set = (value: boolean) =>
+      update((d) => ({
+        ...d,
+        focusConfig: { ...d.focusConfig, feedEradicator: { ...d.focusConfig.feedEradicator, [key]: value } },
+      }));
+    if (!on) {
+      await set(false);
+      return releaseFeedAccess(key);
     }
-    await update((d) => ({
-      ...d,
-      focusConfig: { ...d.focusConfig, feedEradicator: { ...d.focusConfig.feedEradicator, [key]: on } },
-    }));
-    if (!on) await releaseFeedAccess(key);
+    // Asked first but not waited for: the choice is saved even if the browser closes the popup to ask.
+    const access = browser.permissions.request({ origins: FEED_SITES[key].origins }).catch(() => false);
+    await set(true);
+    if (!(await access)) await set(false);
   };
 
   const setPart = (site: FeedSite, part: string, hide: boolean) =>
@@ -194,7 +172,9 @@ export function FeedSettings() {
               <span>
                 {FEED_SITES[k].label}
                 {focusConfig.feedEradicator[k] && granted[k] === false && (
-                  <span className="ml-2 text-xs text-red-600 dark:text-red-400">needs site access</span>
+                  <button type="button" className="ml-2 text-xs text-accent hover:underline" onClick={() => toggle(k, true)}>
+                    Allow access to turn on
+                  </button>
                 )}
               </span>
               <Toggle checked={focusConfig.feedEradicator[k]} onChange={(v) => toggle(k, v)} label={`Hide ${FEED_SITES[k].label} feeds`} />
@@ -237,12 +217,14 @@ export function SnippetSettings() {
   useEffect(check, []);
 
   const enable = async (on: boolean) => {
-    if (on && !hasAccess) {
-      const ok = await browser.permissions.request({ origins: ALL_SITES }).catch(() => false);
+    // Asked first but not waited for, as with feeds.
+    const access = on && !hasAccess ? browser.permissions.request({ origins: ALL_SITES }).catch(() => false) : null;
+    const set = (snippetsEnabled: boolean) => update((d) => ({ ...d, settings: { ...d.settings, snippetsEnabled } }));
+    await set(on);
+    if (access) {
+      if (!(await access)) await set(false);
       check();
-      if (!ok) return;
     }
-    await update((d) => ({ ...d, settings: { ...d.settings, snippetsEnabled: on } }));
     if (!on) {
       await releaseAllSites();
       check();
@@ -356,14 +338,6 @@ export function SyncSettings() {
           label="Sync settings"
         />
       </div>
-    </Section>
-  );
-}
-
-export function AccountSettings() {
-  return (
-    <Section id="account" title="Account" description="Logging out locks Kanso. Your data stays on this device for when you sign back in.">
-      <Account />
     </Section>
   );
 }

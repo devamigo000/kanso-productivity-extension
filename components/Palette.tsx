@@ -3,6 +3,7 @@ import { excerpt, fuzzyScore, wordScore } from '@/lib/fuzzy';
 import { getPaletteData, runPaletteAction, type PaletteAction, type PaletteData } from '@/lib/messages';
 import { hostOf } from '@/lib/domains';
 import { fillPlaceholders, needsClipboard } from '@/lib/snippets';
+import type { Place } from '@/lib/places';
 import type { Theme } from '@/lib/types';
 import { WHEN_LABEL, whenOptions } from '@/lib/when';
 
@@ -79,10 +80,11 @@ function buildItems(data: PaletteData, query: string, filter: Filter): Item[] {
             : action('hide-notes', 'Hide all sticky notes', { kind: 'hide-notes', hidden: true }),
         ]),
     action('thought', 'Write down a distraction', { kind: 'add-thought', text: '' }),
-    action('plan', 'Plan my day', { kind: 'plan' }),
-    action('shutdown', 'Finish my day', { kind: 'shutdown' }),
-    action('dashboard', 'Open Kanso dashboard', { kind: 'dashboard' }),
-    action('settings', 'Open Kanso settings', { kind: 'settings' }),
+    action('plan', 'Plan my day', { kind: 'open', place: 'today/plan' }),
+    action('shutdown', 'Finish my day', { kind: 'open', place: 'today/finish' }),
+    action('blocking', 'Change blocked sites', { kind: 'open', place: 'blocking' }),
+    action('report', 'Open weekly report', { kind: 'open', place: 'report' }),
+    action('settings', 'Open Kanso settings', { kind: 'open', place: 'general' }),
   ];
   const tabs: Item[] = data.tabs.map((t) => ({
     id: `t-${t.id}`,
@@ -120,7 +122,7 @@ function buildItems(data: PaletteData, query: string, filter: Filter): Item[] {
     group: 'Tasks',
     title: excerpt(q, t.text),
     subtitle: [t.completed ? 'Done task' : 'Task', hostOf(t.sourceUrl)].filter(Boolean).join(' · '),
-    action: { kind: 'open-item', id: t.id },
+    action: { kind: 'open', place: `item/${t.id}` },
     score: textScore(t.text, t.sourceUrl),
   }));
   const notes: Item[] = data.notes.map((n) => ({
@@ -129,7 +131,7 @@ function buildItems(data: PaletteData, query: string, filter: Filter): Item[] {
     group: n.highlight ? 'Highlights' : 'Notes',
     title: excerpt(q, n.text),
     subtitle: [n.highlight ? 'Highlight' : 'Note', hostOf(n.sourceUrl)].filter(Boolean).join(' · '),
-    action: { kind: 'open-item', id: n.id },
+    action: { kind: 'open', place: `item/${n.id}` },
     score: textScore(n.text, n.sourceUrl),
   }));
   const snippets: Item[] = data.snippets.map((s) => ({
@@ -190,7 +192,15 @@ async function copySnippet(content: string): Promise<boolean> {
   }
 }
 
-export function Palette({ onClose, windowId, onTheme }: { onClose: () => void; windowId?: number; onTheme?: (theme: Theme) => void }) {
+interface PaletteProps {
+  onClose: () => void;
+  windowId?: number;
+  onTheme?: (theme: Theme) => void;
+  /** Inside Kanso itself: go there, instead of asking the background worker to open Kanso. */
+  onOpen?: (place: Place) => void;
+}
+
+export function Palette({ onClose, windowId, onTheme, onOpen }: PaletteProps) {
   const [data, setData] = useState<PaletteData | null>(null);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -221,6 +231,10 @@ export function Palette({ onClose, windowId, onTheme }: { onClose: () => void; w
       setStatus(copied ? 'Copied' : "Couldn't copy the snippet");
       setTimeout(onClose, copied ? 700 : 2500);
       return;
+    }
+    if (item.action.kind === 'open' && onOpen) {
+      onClose();
+      return onOpen(item.action.place);
     }
     const done = runPaletteAction(item.action, windowId);
     onClose();

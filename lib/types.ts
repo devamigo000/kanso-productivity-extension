@@ -29,7 +29,7 @@ export interface Workspace {
   name: string;
   color: string;
   sessions: Session[];
-  /** Shown on the dashboard. */
+  /** Shown in the Today tab. */
   pinned?: boolean;
 }
 

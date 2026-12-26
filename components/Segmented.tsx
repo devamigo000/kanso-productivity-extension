@@ -54,7 +54,7 @@ export function Segmented<T extends string>({ label, options, value, onChange, p
             tabIndex={chosen ? 0 : -1}
             disabled={o.disabled}
             onClick={() => onChange(o.id)}
-            className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs transition disabled:opacity-40 ${
+            className={`flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs transition disabled:opacity-40 ${
               chosen ? 'bg-surface font-semibold text-accent ring-1 ring-accent' : 'font-medium text-muted hover:text-fg'
             }`}
           >

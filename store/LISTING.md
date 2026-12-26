@@ -63,8 +63,9 @@ PLAN YOUR DAY
 • Finish your day in two minutes: see what you got done, sort out the rest and set tomorrow's top 3
 • Move unfinished blocks to later or to tomorrow when the day slips
 
-DASHBOARD
-• Today's Top 3 priorities, your day plan, your focus timer and pinned workspaces on one calm page
+EVERYTHING IN ONE POPUP
+• A tab for each part of Kanso, with its settings inside that tab
+• Today shows your top 3 and what to do now and next
 • Weekly report of your focus time and what pulled you away, with optional time per site that stops while you're away
 
 PRIVATE BY DESIGN
@@ -74,9 +75,11 @@ PRIVATE BY DESIGN
 • Optional sync of settings and snippets through your browser account
 • Light, Dark and OLED themes
 
+Developed by algoMigo, a sister concern of Well IT & Consultancy Ltd.
+
 **Graphics:**
 - Icon: `store/icon-128.png`
-- Screenshots (1280×800): `store/screenshots/1-focus.png` … `5-dashboard.png`
+- Screenshots (1280×800): `store/screenshots/1-focus.png` … `5-today.png`
 - Small promo tile (440×280): `store/promo-tile-440x280.png`
 
 ## Privacy practices tab

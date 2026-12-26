@@ -1,7 +1,7 @@
 import { chosenSound, NOISES, SUGGESTED } from '@/lib/sounds';
 import { useKanso } from '@/lib/store';
 
-/** The list of focus sounds. Used in the popup and in settings. */
+/** The list of focus sounds. Used on the timer and under Sounds. */
 export function SoundPicker({ className = '' }: { className?: string }) {
   const { settings, sounds, update } = useKanso();
   // A removed sound counts as off.
