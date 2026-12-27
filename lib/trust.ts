@@ -19,6 +19,7 @@ const FROM_PAGES: Message['type'][] = [
   'move-note',
   'minimize-note',
   'delete-note',
+  'open-video',
   'palette-data',
   'palette-run',
   'read-clipboard',

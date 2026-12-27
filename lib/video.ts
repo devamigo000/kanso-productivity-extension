@@ -21,16 +21,55 @@ export function addVideoLine(text: string, seconds: number): string {
 /** How often to look at a playing video, so the time shown keeps up with it. */
 export const VIDEO_TICK_MS = 250;
 
-/** The page's biggest video, which is the one the user is watching. */
-export function mainVideo(): HTMLVideoElement | undefined {
-  return [...document.querySelectorAll('video')]
-    .filter((v) => v.duration > 0 && v.clientWidth > 0)
-    .sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
+/** The video the user is watching on a page. */
+export interface PageVideo {
+  seconds: number;
+  /** null for a live stream. */
+  duration: number | null;
+  /** The address of this video, which isn't always the page's: YouTube's small player stays open on other pages. */
+  url: string;
+  title: string;
+  /** An advert is playing in its place, so `seconds` and `duration` are the advert's. */
+  ad: boolean;
 }
 
-/** Where the main video of a page is, in seconds. It runs inside the page, so it can't use anything from this file. */
-export function videoSeconds(): number | null {
-  const videos = [...document.querySelectorAll('video')].filter((v) => v.duration > 0 && v.clientWidth > 0);
-  videos.sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight);
-  return videos[0]?.currentTime ?? null;
+/**
+ * Finds the video of a page and, with `seekTo`, moves it there unless an advert is playing. Runs in the card on a page
+ * and, sent there by the popup or the background worker, inside the page itself, so it can't use anything from this file.
+ */
+export function pageVideo(seekTo?: number): PageVideo | null {
+  const biggest = (videos: Iterable<HTMLVideoElement>) =>
+    [...videos].filter((v) => v.duration > 0 && v.clientWidth > 0).sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
+  let video: HTMLVideoElement | undefined;
+  let url = location.href;
+  let title = document.title.replace(/^\(\d+\) /, '').replace(/ - YouTube$/, '');
+  let ad = false;
+  if (/(^|\.)youtube\.com$/.test(location.hostname)) {
+    const idOf = (address: string) => {
+      const u = new URL(address, location.href);
+      return u.pathname === '/watch' ? u.searchParams.get('v') : (/^\/(?:shorts|live|embed)\/([\w-]+)/.exec(u.pathname)?.[1] ?? null);
+    };
+    const shorts = location.pathname.startsWith('/shorts/');
+    const player = document.querySelector(shorts ? '#shorts-player' : '#movie_player');
+    // Previews play when the pointer is on a video in a list. They are never the one being watched.
+    video = biggest(player ? player.querySelectorAll('video') : [...document.querySelectorAll('video')].filter((v) => !v.closest('#inline-preview-player, ytd-video-preview')));
+    let id = idOf(location.href);
+    const link = id ? null : player?.querySelector<HTMLAnchorElement>('a.ytp-title-link[href]');
+    if (link) {
+      id = idOf(link.href);
+      title = link.textContent.trim();
+    }
+    if (!id) return null;
+    url = `https://www.youtube.com/watch?v=${id}`;
+    ad = !!player?.matches('.ad-showing, .ad-interrupting');
+  } else video = biggest(document.querySelectorAll('video'));
+  if (!video) return null;
+  if (seekTo !== undefined && !ad) video.currentTime = seekTo;
+  return {
+    seconds: video.currentTime,
+    duration: Number.isFinite(video.duration) ? video.duration : null,
+    url,
+    title,
+    ad,
+  };
 }

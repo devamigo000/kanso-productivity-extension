@@ -3,19 +3,21 @@ import { flushSync } from 'react-dom';
 import { addNote } from '@/lib/data';
 import { hostOf } from '@/lib/domains';
 import type { NoteColor } from '@/lib/noteColors';
+import type { TakenTime } from '@/lib/noteVideos';
 import { requestNoteAccess } from '@/lib/notes';
 import { useKanso } from '@/lib/store';
-import { addVideoLine, formatVideoTime, VIDEO_TICK_MS, videoSeconds } from '@/lib/video';
+import { addVideoLine, formatVideoTime, pageVideo, VIDEO_TICK_MS, type PageVideo } from '@/lib/video';
 import { formatWhen } from '@/lib/when';
 import { Icon } from './Icon';
 import { ChecklistButton, ColorField, WhereField, type Where } from './NoteFields';
 import { WhenPicker } from './WhenPicker';
 import { Button, inputClass } from './ui';
 
-/** The time of the video in a tab. Nothing if it has none, or if the browser doesn't let Kanso look at the page. */
-async function readVideo(tabId: number): Promise<number | undefined> {
-  const [found] = await browser.scripting.executeScript({ target: { tabId }, func: videoSeconds }).catch(() => []);
-  return typeof found?.result === 'number' ? found.result : undefined;
+/** The video in a tab. null if it has none or an advert is playing, or if the browser doesn't let Kanso look at the page. */
+async function readVideo(tabId: number): Promise<PageVideo | null> {
+  const [found] = await browser.scripting.executeScript({ target: { tabId }, func: pageVideo }).catch(() => []);
+  const video = found?.result as PageVideo | null | undefined;
+  return video && !video.ad ? video : null;
 }
 
 /** The time of the video in a tab, kept up to date while it plays. */
@@ -26,7 +28,7 @@ function useVideoTime(tabId: number | undefined): string | undefined {
     let timer: ReturnType<typeof setTimeout>;
     let stopped = false;
     const tick = async () => {
-      const seconds = await readVideo(tabId);
+      const seconds = (await readVideo(tabId))?.seconds;
       if (stopped) return;
       setTime(seconds === undefined ? undefined : formatVideoTime(seconds));
       // A video can still appear, but there's no hurry until it does.
@@ -59,6 +61,8 @@ export function StickyForm({ url, tabId, draft = '', onSaved }: StickyFormProps)
   const [focusOnly, setFocusOnly] = useState(false);
   const [remindAt, setRemindAt] = useState<number>();
   const videoTime = useVideoTime(tabId);
+  /** The times added from videos. */
+  const taken = useRef<TakenTime[]>([]);
   const area = useRef<HTMLTextAreaElement>(null);
 
   const ready = !!content.trim() && (where.pin !== 'places' || !!where.places?.length);
@@ -67,17 +71,19 @@ export function StickyForm({ url, tabId, draft = '', onSaved }: StickyFormProps)
     const note = { content: content.trim(), sourceUrl: url, ...where, color, focusOnly: focusOnly || undefined, remindAt };
     // Asked first but not waited for: the note is safe even if the browser closes the popup to ask.
     const access = requestNoteAccess(note);
-    await update((d) => addNote(d, note));
+    await update((d) => addNote(d, note, taken.current));
+    taken.current = [];
     // Saved, so a second press while the browser asks can't add it again.
     setContent('');
     onSaved(await access);
   };
   const addVideoTime = async () => {
     // Read again, so the line gets the moment of the click.
-    const seconds = tabId === undefined ? undefined : await readVideo(tabId);
+    const video = tabId === undefined ? null : await readVideo(tabId);
     const box = area.current;
-    if (seconds === undefined || !box) return;
-    flushSync(() => setContent((text) => addVideoLine(text, seconds)));
+    if (!video || !box) return;
+    taken.current.push({ time: formatVideoTime(video.seconds), url: video.url, title: video.title });
+    flushSync(() => setContent((text) => addVideoLine(text, video.seconds)));
     box.focus();
     box.setSelectionRange(box.value.length, box.value.length);
     box.scrollTop = box.scrollHeight;

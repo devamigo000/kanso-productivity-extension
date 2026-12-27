@@ -5,7 +5,7 @@
 import { isSavable, normalizeDomain } from './domains';
 import { FEED_SITE_KEYS } from './feedSites';
 import { noteColor } from './noteColors';
-import { normalizePlace } from './notes';
+import { canPin, normalizePlace } from './notes';
 import { normalizeUrl } from './routines';
 import { soundUrl } from './sounds';
 import {
@@ -16,6 +16,7 @@ import {
   type Goal,
   type KansoData,
   type Note,
+  type NoteVideo,
   type Routine,
   type SavedTab,
   type Schedule,
@@ -100,6 +101,13 @@ export function cleanPosition(v: unknown): Note['position'] {
   return x === undefined || y === undefined ? undefined : { x, y };
 }
 
+export function cleanVideos(v: unknown): Full<NoteVideo>[] {
+  return list(v, (r) => {
+    const [index, time, url] = [number(r.index) ?? 0, text(r.time), text(r.url)];
+    return time && url && canPin(url) && url.length < 2000 ? { index, time, url, title: text(r.title)?.slice(0, 200) } : null;
+  }).slice(0, 500);
+}
+
 function cleanNote(r: Raw): Full<Note> | null {
   const id = text(r.id);
   if (!id) return null;
@@ -108,6 +116,7 @@ function cleanNote(r: Raw): Full<Note> | null {
     content: text(r.content) ?? '',
     highlightText: text(r.highlightText),
     sourceUrl: link(r.sourceUrl),
+    videos: r.videos === undefined ? undefined : cleanVideos(r.videos),
     pin: oneOf(r.pin, ['page', 'site', 'places', 'everywhere']),
     places: Array.isArray(r.places) ? texts(r.places, normalizePlace) : undefined,
     focusOnly: flag(r.focusOnly),

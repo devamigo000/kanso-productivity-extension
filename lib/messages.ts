@@ -1,4 +1,5 @@
 import type { NoteColor } from './noteColors';
+import type { TakenTime, TimeLink } from './noteVideos';
 import type { Place } from './places';
 import type { Distraction, FocusConfig, Note, Snippet, Theme } from './types';
 import type { WhenKey } from './when';
@@ -64,9 +65,12 @@ export type Message =
   | { type: 'feeds-here' }
   /** From the card on a page: the notes to show there, and what the user did with one. */
   | { type: 'notes-here' }
-  | { type: 'edit-note'; id: string; content: string; color: NoteColor }
-  /** A new note for the page it is written on. */
-  | { type: 'add-note-here'; content: string; color: NoteColor }
+  /** `taken`: the times added from a video while writing. */
+  | { type: 'edit-note'; id: string; content: string; color: NoteColor; taken: TakenTime[] }
+  /** A new note for the page it was started on. An app such as YouTube can have moved on since. */
+  | { type: 'add-note-here'; content: string; color: NoteColor; taken: TakenTime[]; url: string }
+  /** Go to the video of a time in a note. `index`: which of its times. */
+  | { type: 'open-video'; id: string; index: number }
   | { type: 'tick-note'; id: string; line: number; text: string; done: boolean }
   /** null puts the card back in the corner. */
   | { type: 'move-note'; id: string; position: { x: number; y: number } | null }
@@ -79,7 +83,10 @@ export type Message =
   | { type: 'read-clipboard' };
 
 export interface NotesHere {
-  notes: Pick<Note, 'id' | 'content' | 'highlightText' | 'minimized' | 'color' | 'position'>[];
+  /** `times`: the video of each time in the text. */
+  notes: (Pick<Note, 'id' | 'content' | 'highlightText' | 'minimized' | 'color' | 'position'> & { times: (TimeLink | null)[] })[];
+  /** The user has hidden all sticky notes. */
+  hidden: boolean;
   theme: Theme;
 }
 

@@ -7,8 +7,9 @@ import { ICONS, type IconName } from '@/lib/icons';
 import { checklistItem, checklistProgress, toggleChecklist } from '@/lib/checklist';
 import { NOTES_CHANGED, send, type Message, type NotesHere } from '@/lib/messages';
 import { guardTyping } from '@/lib/shadowInput';
+import { videoKey, youtubeId, type TakenTime, type TimeLink } from '@/lib/noteVideos';
 import { NOTE_COLOR_KEYS, NOTE_COLORS, noteColor, type NoteColor } from '@/lib/noteColors';
-import { addVideoLine, formatVideoTime, mainVideo, parseVideoTime, VIDEO_TICK_MS, VIDEO_TIME } from '@/lib/video';
+import { addVideoLine, formatVideoTime, pageVideo, parseVideoTime, VIDEO_TICK_MS, VIDEO_TIME } from '@/lib/video';
 
 const HOST_ID = 'kanso-sticky-host';
 /** The note being written, before it is saved. */
@@ -55,6 +56,7 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px
 .item input { margin: 3px 0 0; accent-color: var(--accent); }
 .item span { min-width: 0; }
 .done { color: var(--muted); text-decoration: line-through; }
+.link .icon { width: 11px; height: 11px; margin-left: 2px; vertical-align: -1px; }
 .link { padding: 0 2px; font-size: inherit; color: var(--accent); text-decoration: underline; }
 .swatch { width: 18px; height: 18px; min-width: 0; min-height: 0; margin: 3px 2.5px; padding: 0; border: 1px solid; border-radius: 50%; }
 .swatch[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -189,36 +191,67 @@ export default defineUnlistedScript(() => {
     });
   };
 
-  /** Add text to an element. On a page with a video, times in it jump to that moment. */
-  const addText = (el: HTMLElement, text: string) => {
-    const video = mainVideo();
-    let end = 0;
-    for (const match of video ? text.matchAll(VIDEO_TIME) : []) {
-      const seconds = parseVideoTime(match[0]);
-      if (seconds > video!.duration) continue;
-      const jump = () => {
-        const current = mainVideo();
-        if (current) current.currentTime = seconds;
-      };
-      el.append(text.slice(end, match.index), button(match[0], `Go to ${match[0]} in the video`, jump, 'link'));
-      end = match.index + match[0].length;
+  /** A time is waiting for an advert to end before the video can move. */
+  let waiting: ReturnType<typeof setTimeout> | undefined;
+
+  /** Move the page's video, or open the one the time belongs to. Never moves another video. */
+  const goTo = (n: HereNote, index: number, seconds: number, link: TimeLink, el: HTMLElement) => {
+    clearTimeout(waiting);
+    const key = videoKey(link.url);
+    const current = pageVideo();
+    if (!current || videoKey(current.url) !== key) {
+      // Two videos would talk over each other.
+      for (const v of document.querySelectorAll('video')) v.pause();
+      return void send({ type: 'open-video', id: n.id, index }).catch(() => {});
     }
+    if (!current.ad) return void pageVideo(seconds);
+    const label = el.textContent;
+    el.textContent = `${label} after the ad`;
+    const retry = () => {
+      const now = pageVideo();
+      if (now?.ad && videoKey(now.url) === key) return void (waiting = setTimeout(retry, VIDEO_TICK_MS));
+      el.textContent = label;
+      if (now && videoKey(now.url) === key) pageVideo(seconds);
+    };
+    retry();
+  };
+
+  /** Add text to an element, with its times as links to their video. `first`: how many times the note has before it. */
+  const addText = (el: HTMLElement, text: string, n: HereNote, first: number) => {
+    const current = pageVideo();
+    let end = 0;
+    [...text.matchAll(VIDEO_TIME)].forEach((match, i) => {
+      const [time, link] = [match[0], n.times[first + i]];
+      if (!link) return;
+      const seconds = parseVideoTime(time);
+      const here = !!current && videoKey(current.url) === videoKey(link.url);
+      // A typed time may be something else, such as the time of a meeting.
+      if (link.typed && (here ? !current.ad && current.duration !== null && seconds > current.duration : !youtubeId(link.url))) return;
+      const label = here ? `Go to ${time} in this video` : `Open ${link.title ? `"${link.title}"` : 'its video'} at ${time}`;
+      const jump = button(time, label, () => goTo(n, first + i, seconds, link, jump), 'link');
+      if (!here) jump.append(icon('open'));
+      el.append(text.slice(end, match.index), jump);
+      end = match.index + time.length;
+    });
     el.append(text.slice(end));
     return el;
   };
 
   const drawBody = (n: HereNote) => {
     const body = element('div', 'body');
+    let times = 0;
     n.content.split('\n').forEach((line, i) => {
       const item = checklistItem(line);
-      if (!item) return body.append(addText(element('p', 'text'), line));
+      const first = times;
+      times += [...line.matchAll(VIDEO_TIME)].length;
+      if (!item) return body.append(addText(element('p', 'text'), line, n, first));
       const label = element('label', 'item');
       const box = element('input', '');
       box.type = 'checkbox';
       box.checked = item.done;
       box.dataset.key = `item ${n.id} ${i}`;
       box.addEventListener('change', () => void act({ type: 'tick-note', id: n.id, line: i, text: item.text, done: box.checked }));
-      label.append(box, addText(element('span', item.done ? 'done' : ''), item.text));
+      label.append(box, addText(element('span', item.done ? 'done' : ''), item.text, n, first));
       body.append(label);
     });
     return body;
@@ -239,6 +272,8 @@ export default defineUnlistedScript(() => {
 
   const drawEditor = (n: HereNote, note: HTMLElement, bar: HTMLElement) => {
     let color = noteColor(n.color);
+    const startedAt = location.href;
+    const taken: TakenTime[] = [];
     const area = element('textarea', '');
     area.value = n.content;
     area.placeholder = 'Ctrl+Enter to save';
@@ -250,8 +285,16 @@ export default defineUnlistedScript(() => {
     const save = () => {
       const content = area.value.trim();
       editing = null;
-      if (n.id === NEW) void (content ? act({ type: 'add-note-here', content, color }) : refresh());
-      else if (content || n.highlightText) void act({ type: 'edit-note', id: n.id, content, color });
+      // In a note with no video yet, times the user typed are about the one they are watching.
+      const known = taken.length || n.times.some(Boolean) || (n.id === NEW && youtubeId(startedAt));
+      const video = pageVideo();
+      if (!known && video && !video.ad && youtubeId(video.url)) {
+        for (const [time] of content.matchAll(VIDEO_TIME)) {
+          if (!n.content.includes(time) && (video.duration === null || parseVideoTime(time) <= video.duration)) taken.push({ time, url: video.url, title: video.title });
+        }
+      }
+      if (n.id === NEW) void (content ? act({ type: 'add-note-here', content, color, taken, url: startedAt }) : refresh());
+      else if (content || n.highlightText) void act({ type: 'edit-note', id: n.id, content, color, taken });
       else void refresh();
     };
     area.addEventListener('keydown', (e) => {
@@ -272,17 +315,19 @@ export default defineUnlistedScript(() => {
     });
     tools.append(...swatches, element('span', 'gap'));
     const addTime = button('', "Add a line with the video's time", () => {
-      const video = mainVideo();
-      if (!video) return;
-      area.value = addVideoLine(area.value, video.currentTime);
+      const video = pageVideo();
+      if (!video || video.ad) return;
+      taken.push({ time: formatVideoTime(video.seconds), url: video.url, title: video.title });
+      area.value = addVideoLine(area.value, video.seconds);
       area.focus();
       area.setSelectionRange(area.value.length, area.value.length);
       area.scrollTop = area.scrollHeight;
     }, 'time');
     const showTime = () => {
-      const video = mainVideo();
+      const video = pageVideo();
       addTime.hidden = !video;
-      if (video) addTime.replaceChildren(icon('play'), ` Add ${formatVideoTime(video.currentTime)}`);
+      addTime.disabled = !!video?.ad;
+      if (video) addTime.replaceChildren(icon('play'), video.ad ? ' Ad playing' : ` Add ${formatVideoTime(video.seconds)}`);
     };
     showTime();
     tools.append(addTime);
@@ -380,7 +425,7 @@ export default defineUnlistedScript(() => {
     const focused = (shadow.activeElement as HTMLElement | null)?.dataset.key;
     const stack = element('div', 'stack');
     const moved: HTMLElement[] = [];
-    for (const n of editing === NEW ? [...shown, { id: NEW, content: '' }] : shown) {
+    for (const n of editing === NEW ? [...shown, { id: NEW, content: '', times: [] }] : shown) {
       const card = drawNote(n);
       paint(card, noteColor(n.color));
       if (n.id === large && editing !== n.id) {
@@ -403,11 +448,16 @@ export default defineUnlistedScript(() => {
     if (focused) [...root.querySelectorAll<HTMLElement>('[data-key]')].find((el) => el.dataset.key === focused)?.focus();
   };
 
+  /** null when signed out, or when this script was cut off from Kanso. */
+  const askNotes = async () => {
+    const result = (await browser.runtime.sendMessage({ type: 'notes-here' } satisfies Message).catch(() => null)) as NotesHere | null;
+    return result?.notes ? result : null;
+  };
+
   const refresh = async () => {
     if (editing || dragging) return;
-    const result = (await browser.runtime.sendMessage({ type: 'notes-here' } satisfies Message).catch(() => null)) as NotesHere | null;
+    const result = await askNotes();
     if (editing || dragging) return;
-    // An error answer, as when signed out, has no notes.
     shown = result?.notes ?? [];
     dark = result?.theme === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : result?.theme !== 'light';
     draw();
@@ -416,13 +466,21 @@ export default defineUnlistedScript(() => {
     else if (!host.isConnected) document.documentElement.append(host);
   };
 
+  /** The page moved on, or the notes changed. Writing goes on, such as when the next video starts, unless its note is gone. */
+  const changed = async () => {
+    const id = editing;
+    if (id) {
+      const here = await askNotes();
+      if (editing === id && !(id === NEW ? here && !here.hidden : here?.notes.some((n) => n.id === id))) editing = null;
+    }
+    await refresh();
+  };
+
   browser.runtime.onMessage.addListener((msg: { type?: string }) => {
     if (msg?.type !== NOTES_CHANGED) return;
-    // The page moved on, or the note is gone: an edit has nowhere to go.
-    editing = null;
-    void refresh();
+    void changed();
   });
-  // A video that loads after the notes were drawn turns their times into links.
+  // Times say whether they are in the video on the page, so a new video changes them.
   document.addEventListener('loadedmetadata', () => void (shown.length && refresh()), true);
   w.__kansoSticky = { alive: () => !!browser.runtime?.id, refresh };
   void refresh();

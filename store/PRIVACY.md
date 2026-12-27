@@ -1,6 +1,6 @@
 # Kanso Privacy Policy
 
-_Last updated: December 24, 2026_
+_Last updated: December 27, 2026_
 
 Kanso is a browser extension for managing tabs, focusing and capturing notes. It keeps what you save on your device.
 
@@ -33,7 +33,7 @@ Kanso stores the following on your device only, using your browser's local exten
 - Focus sounds made on your device and your own audio files are never uploaded. If you choose a suggested video or add a link, your browser opens or plays it from that website, such as YouTube, when a focus session starts, and the website's own privacy policy applies. Kanso tells the website nothing about you.
 - Kanso does not use analytics, tracking, advertising or third-party scripts.
 - Kanso does not sell your data, and shares your account details only with Supabase to run sign-in.
-- Kanso does not read the content of the pages you visit. It only reads text you select when you choose "Save highlight to Kanso", "Add as Kanso task" or "Add sticky note to this page" from the right-click menu. When you write or open a sticky note on a page with a video, it checks the video's current time and length so the note can link to a moment in it. "Find on page" asks the browser to look for your own highlight on the page. When you open a saved highlight, task or note's page, Kanso adds words from it to the address so the browser can go to that text; the browser keeps that part and doesn't send it to the website. None of this is sent anywhere.
+- Kanso does not read the content of the pages you visit. It only reads text you select when you choose "Save highlight to Kanso", "Add as Kanso task" or "Add sticky note to this page" from the right-click menu. When you write or open a sticky note on a page with a video, it checks the video's current time and length, and whether an advert is playing. When you add a time to a note, Kanso saves the video's address and title with it, so that the time can open that video again. "Find on page" asks the browser to look for your own highlight on the page. When you open a saved highlight, task or note's page, Kanso adds words from it to the address so the browser can go to that text; the browser keeps that part and doesn't send it to the website. None of this is sent anywhere.
 - If you turn on text snippets, Kanso checks what you type in text boxes for your triggers (like /sig) so it can expand them. Typed text is never stored or sent anywhere.
 - If you turn on feed hiding for a site (YouTube, TikTok, Instagram, Facebook, X, LinkedIn or Reddit), Kanso adds styles to that site to hide the parts you chose, pauses videos inside them, and can open YouTube Shorts as normal videos. It uses the page's address to tell which page you are on. It does not collect or send anything from those sites.
 

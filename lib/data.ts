@@ -1,4 +1,5 @@
 import { newId } from './id';
+import { keepVideos, type TakenTime } from './noteVideos';
 import { countFocus, logTiming } from './timing';
 import type { KansoData, Note, Routine, Session, Task, Workspace } from './types';
 
@@ -69,9 +70,10 @@ export function deleteWorkspace(data: KansoData, id: string): KansoData {
   };
 }
 
-export function addNote(data: KansoData, fields: Partial<Note> & { content: string }): KansoData {
+/** `taken`: video times in the text that were added from a player. */
+export function addNote(data: KansoData, fields: Partial<Omit<Note, 'videos'>> & { content: string }, taken?: TakenTime[]): KansoData {
   const now = Date.now();
-  const note: Note = { id: newId(), createdAt: now, updatedAt: now, ...fields };
+  const note: Note = { id: newId(), createdAt: now, updatedAt: now, ...fields, videos: keepVideos({ content: '' }, fields.content, taken) };
   return { ...data, notes: [note, ...data.notes] };
 }
 
@@ -139,11 +141,15 @@ export function restoreNote(data: KansoData, note: Note, index: number): KansoDa
   return { ...data, notes: putBack(data.notes, note, index) };
 }
 
-/** Change a note. Only a new text counts as an update of the note itself. */
-export function updateNote(data: KansoData, id: string, patch: Partial<Omit<Note, 'id' | 'createdAt' | 'updatedAt'>>): KansoData {
+/** Change a note. Only a new text counts as an update of the note itself. `taken`: video times added to that text. */
+export function updateNote(data: KansoData, id: string, patch: Partial<Omit<Note, 'id' | 'createdAt' | 'updatedAt' | 'videos'>>, taken?: TakenTime[]): KansoData {
   return {
     ...data,
-    notes: data.notes.map((n) => (n.id === id ? { ...n, ...patch, updatedAt: 'content' in patch ? Date.now() : n.updatedAt } : n)),
+    notes: data.notes.map((n) => {
+      if (n.id !== id) return n;
+      const next = { ...n, ...patch };
+      return patch.content === undefined ? next : { ...next, videos: keepVideos(n, patch.content, taken), updatedAt: Date.now() };
+    }),
   };
 }
 

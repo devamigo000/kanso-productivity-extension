@@ -212,7 +212,9 @@ Press `Alt+Shift+S` on any page, right-click and choose **Add sticky note to thi
 
 ![A lesson video with a Kanso note beside it, with a time at the start of each line](docs/assets/screens/sticky-video.png)
 
-On a page with a video, such as YouTube, the **Add** button shows the video's time and runs along with it. Each press adds a new line with that exact moment. In the saved note, click a time to jump there. Use `Alt+Shift+S` for this: its window stays open while you pause or skip, but the popup closes when you click the page.
+On a page with a video, such as YouTube, the **Add** button shows the video's time and runs along with it. Each press adds a new line with that exact moment. Each time remembers the video you took it from. In the saved note, click a time to jump there. If another video is playing, or the note is on another page, Kanso opens the right video at that moment, and the time has a small open icon. Use `Alt+Shift+S` for this: its window stays open while you pause or skip, but the popup closes when you click the page.
+
+Times you type yourself, and times in notes from before 1.7.4, use the video whose page the note was written on. If Kanso can't tell which video that was, the time stays plain text.
 
 A note shows on its page only if you allow access to that site. If you don't, the note is still saved and Kanso's icon shows how many notes the page has.
 

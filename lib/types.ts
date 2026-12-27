@@ -57,6 +57,16 @@ export interface Task {
   spent?: number;
 }
 
+/** Says which video a time in a note was taken from. */
+export interface NoteVideo {
+  /** Which of the times in the text it is, counted from 0. */
+  index: number;
+  /** The time as it is in the text, such as 12:34. */
+  time: string;
+  url: string;
+  title?: string;
+}
+
 export interface Note {
   id: string;
   content: string;
@@ -64,6 +74,8 @@ export interface Note {
   sourceUrl?: string;
   /** Show the note as a card on sourceUrl's page, any page of its site, the addresses in `places`, or every website. */
   pin?: 'page' | 'site' | 'places' | 'everywhere';
+  /** Where the times in the text come from. A time that isn't here was typed. */
+  videos?: NoteVideo[];
   /** For pin 'places': sites or parts of sites, such as github.com/acme/app. */
   places?: string[];
   /** Show the card only while a focus session runs. */

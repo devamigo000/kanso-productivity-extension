@@ -11,8 +11,10 @@ import { closeDuplicates, duplicateTabs, selectedTabs, snoozeTabs, wakeTabs } fr
 import { canPin, canShowNotes, loadNotesHidden, notesFor, notesState, onNotesHidden, setNotesHidden } from '@/lib/notes';
 import { releaseNoteAccess } from '@/lib/access';
 import { allowPalette, endPalette, isOwnPage, mayAsk, noteForSender, paletteAllowed } from '@/lib/trust';
-import { cleanPosition } from '@/lib/sanitize';
+import { cleanPosition, cleanVideos } from '@/lib/sanitize';
 import { noteColor } from '@/lib/noteColors';
+import { onYoutube, timeLinks, timesIn, videoAt, videoKey, youtubeId } from '@/lib/noteVideos';
+import { pageVideo, parseVideoTime, type PageVideo } from '@/lib/video';
 import { needsClipboard } from '@/lib/snippets';
 import { tickItem } from '@/lib/checklist';
 import { runRoutine } from '@/lib/routines';
@@ -492,6 +494,42 @@ async function openNote(id: string) {
   if (tab) await browser.windows.update(tab.windowId, { focused: true });
 }
 
+/** Times a page's card says it took from a video. They can only be from the site the card is on. */
+function takenFrom(taken: unknown, sender: Browser.runtime.MessageSender) {
+  const page = sender.tab?.url;
+  // YouTube's mobile and music pages play the same videos as its main site.
+  return cleanVideos(taken).filter((v) => hostOf(v.url) === hostOf(page) || (canPin(page) && onYoutube(page) && onYoutube(v.url)));
+}
+
+/** Read a tab's video, and move it with `seekTo`. null if it has none, or if Kanso has no access to the page. */
+async function videoIn(tabId: number, seekTo: number): Promise<PageVideo | null> {
+  const [found] = await browser.scripting.executeScript({ target: { tabId }, func: pageVideo, args: [seekTo] }).catch(() => []);
+  return (found?.result as PageVideo | null | undefined) ?? null;
+}
+
+/** Show a video at a moment: in the tab it is already open in, or in a new one. The other tabs' videos stay where they are. */
+async function openVideo(url: string, seconds: number, from: Browser.tabs.Tab | undefined) {
+  const key = videoKey(url);
+  const same = (await browser.tabs.query({})).filter((t) => t.incognito === !!from?.incognito && canPin(t.url) && videoKey(t.url) === key);
+  const open = same.find((t) => t.id === from?.id) ?? same.find((t) => t.windowId === from?.windowId) ?? same[0];
+  const address = videoAt(url, seconds);
+  if (open?.id !== undefined) {
+    await browser.tabs.update(open.id, { active: true });
+    await browser.windows.update(open.windowId, { focused: true });
+    const video = open.discarded ? null : await videoIn(open.id, seconds);
+    if (video && !video.ad) return;
+    // Loading the address again works during an advert too, and without access to the site.
+    if (youtubeId(url)) return void (await browser.tabs.update(open.id, { url: address }));
+  }
+  const tab = open ?? (await browser.tabs.create({ url: address, windowId: from?.windowId, index: from && from.index + 1 }));
+  if (youtubeId(url) || tab.id === undefined) return;
+  // Other sites have no address for a moment, so wait for the video to load.
+  for (let i = 0; i < 40; i++) {
+    await new Promise((done) => setTimeout(done, 500));
+    if (await videoIn(tab.id, seconds)) return;
+  }
+}
+
 function setupContextMenus() {
   browser.contextMenus.removeAll(() => {
     browser.contextMenus.create({ id: 'save-selection', title: 'Save highlight to Kanso', contexts: ['selection'] });
@@ -900,9 +938,19 @@ async function handle(msg: Message, sender: Browser.runtime.MessageSender): Prom
       const { notes, settings, focusState } = await loadData();
       // The tab's address is newer than the sender's when an app changes its page.
       const url = sender.tab?.id !== undefined && sender.frameId === 0 ? (await browser.tabs.get(sender.tab.id)).url : undefined;
+      const hidden = await loadNotesHidden();
       return {
-        notes: ((await loadNotesHidden()) ? [] : notesFor(notes, url, focusState)).map(
-          ({ id, content, highlightText, minimized, color, position }) => ({ id, content, highlightText, minimized, color, position }),
+        hidden,
+        notes: (hidden ? [] : notesFor(notes, url, focusState)).map(
+          ({ id, content, highlightText, minimized, color, position, videos, sourceUrl }) => ({
+            id,
+            content,
+            highlightText,
+            minimized,
+            color,
+            position,
+            times: timeLinks({ content, videos, sourceUrl }),
+          }),
         ),
         theme: settings.theme,
       };
@@ -911,14 +959,22 @@ async function handle(msg: Message, sender: Browser.runtime.MessageSender): Prom
       if (!(await noteForSender((await loadData()).notes, msg.id, sender))) return { ok: false, error: 'That note is not on this page.' };
     }
     if (msg.type === 'edit-note') {
-      await updateData((d) => updateNote(d, msg.id, { content: String(msg.content), color: noteColor(msg.color) }));
+      await updateData((d) => updateNote(d, msg.id, { content: String(msg.content), color: noteColor(msg.color) }, takenFrom(msg.taken, sender)));
+      return { ok: true };
+    }
+    if (msg.type === 'open-video') {
+      const note = await noteForSender((await loadData()).notes, msg.id, sender);
+      const time = note && timesIn(note.content)[msg.index]?.time;
+      const video = note && timeLinks(note)[msg.index];
+      if (!time || !video) return { ok: false, error: "Kanso doesn't know which video that time is from." };
+      await openVideo(video.url, parseVideoTime(time), sender.tab);
       return { ok: true };
     }
     if (msg.type === 'add-note-here') {
       const tab = sender.tab?.id !== undefined && sender.frameId === 0 ? await browser.tabs.get(sender.tab.id) : undefined;
       if (!canPin(tab?.url) || tab?.incognito) return { ok: false, error: "This page can't have a sticky note." };
-      const sourceUrl = tab?.url;
-      await updateData((d) => addNote(d, { content: String(msg.content), color: noteColor(msg.color), sourceUrl, pin: 'page' }));
+      const sourceUrl = canPin(msg.url) && hostOf(msg.url) === hostOf(tab?.url) ? msg.url : tab?.url;
+      await updateData((d) => addNote(d, { content: String(msg.content), color: noteColor(msg.color), sourceUrl, pin: 'page' }, takenFrom(msg.taken, sender)));
       return { ok: true };
     }
     if (msg.type === 'tick-note') {
