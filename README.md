@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="store/icon-128.png" alt="Kanso logo" width="96" height="96">
+<a href="https://devamigo000.github.io/kanso-productivity-extension/"><img src="store/icon-128.png" alt="Kanso website" width="96" height="96"></a>
 
 # Kanso
 

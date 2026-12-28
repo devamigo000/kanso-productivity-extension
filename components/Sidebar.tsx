@@ -1,4 +1,5 @@
 import type { IconName } from '@/lib/icons';
+import { HOME_URL } from '@/lib/links';
 import type { Tab } from '@/lib/places';
 import { useView } from '@/lib/view';
 import { Icon } from './Icon';
@@ -22,8 +23,17 @@ export function Sidebar() {
   return (
     <aside className="flex w-46 shrink-0 flex-col border-r border-border bg-surface max-sm:w-14">
       <div className="flex flex-col items-center pb-2 pt-4 max-sm:pt-3">
-        <img src="/icon/96.png" alt="" className="size-11 max-sm:size-8" />
-        <p className="mt-1 text-base font-bold tracking-tight max-sm:sr-only">Kanso</p>
+        <a
+          href={HOME_URL}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Kanso website"
+          title="Open Kanso's website"
+          className="flex flex-col items-center rounded-lg hover:text-accent"
+        >
+          <img src="/icon/96.png" alt="" className="size-11 max-sm:size-8" />
+          <span className="mt-1 text-base font-bold tracking-tight max-sm:hidden">Kanso</span>
+        </a>
       </div>
       <nav aria-label="Kanso" className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-1 max-sm:px-2">
         {NAV.map((n) => {
