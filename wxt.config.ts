@@ -66,7 +66,9 @@ export default defineConfig({
   manifest: ({ browser, command }) => {
     const firefox = browser === 'firefox';
     return {
-      name: 'Kanso',
+      // Other extensions are called Kanso too, so the stores show what this one does.
+      name: 'Kanso: Site Blocker & Day Planner',
+      short_name: 'Kanso',
       ...(download && !firefox && { key: DOWNLOAD_KEY }),
       description: 'Focus timer, site blocking, tab sessions, quick capture, snippets and a command palette. Your data stays on your device.',
       // The dev server loads scripts from localhost, so only builds are locked down.
