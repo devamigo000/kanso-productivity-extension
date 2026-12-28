@@ -4,7 +4,8 @@ Copy each field into the Developer Dashboard.
 
 ## Store listing tab
 
-**Name:** Kanso
+**Name:** Kanso: Site Blocker & Day Planner
+(from `name` in `wxt.config.ts`; the short name is Kanso)
 
 **Summary (max 132 characters):**
 Focus timer, site blocking, day planner, tab sessions, sticky notes, snippets and universal search. Your data stays on your device.
