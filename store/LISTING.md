@@ -80,7 +80,7 @@ Developed by algoMigo.
 
 **Graphics:**
 - Icon: `store/icon-128.png`
-- Screenshots (1280×800): `store/screenshots/1-focus.png` … `5-today.png`
+- Screenshots (1280×800): `1-focus.png`, `2-sessions.png`, `3-command-palette.png`, `4-capture.png` and `5-today.png` in `store/screenshots/`
 - Small promo tile (440×280): `store/promo-tile-440x280.png`
 
 ## Privacy practices tab
@@ -96,6 +96,7 @@ Kanso helps users stay focused and organized while browsing: a focus timer with 
 - **idle:** Pause time-limit and weekly report counting while the user is away from the computer.
 - **identity:** Open the Google sign-in window (launchWebAuthFlow). Asked for only when the user exports their data or copies from Kanso; everything else works without an account.
 - **offscreen:** Play focus sounds (generated noise, or an audio file or audio link the user added) during focus sessions and read the clipboard for the {{clipboard}} snippet placeholder (MV3 service workers can't do either).
+- **sidePanel:** Show Kanso in the browser's side panel when the user opens it there, so tasks, notes and the timer stay visible beside the page.
 - **declarativeNetRequest:** Block the sites the user lists during a focus session or at times the user set, show the pause page before sites on the user's pause list, block sites that reached the user's daily time limit, and let the focus sound's own window open if the user blocks its website.
 - **notifications:** Tell the user when a focus session or break ends, a schedule starts or ends, a time limit is close, a block in the day plan starts, a snoozed tab is back, a task or note reminder is due, or it is the time the user chose to finish their day.
 - **contextMenus:** Add "Save highlight / link / page to Kanso", "Add as Kanso task", "Add sticky note to this page" and "Snooze tab" to the right-click menu.
@@ -111,9 +112,9 @@ Certify: data is not sold, not used for unrelated purposes, not used for creditw
 **Privacy policy URL:** https://devamigo000.github.io/kanso-productivity-extension/privacy.html (source: `docs/privacy.html`; keep it in step with `store/PRIVACY.md`)
 
 ## Submission checklist
-1. Register a Chrome Web Store developer account (one-time $5 fee) at https://chrome.google.com/webstore/devconsole
+1. Register a Chrome Web Store developer account (one-time $5 fee, with 2-Step Verification on the Google account) at https://chrome.google.com/webstore/devconsole
 2. The privacy policy is live on GitHub Pages (see the URL above)
-3. Set up Google sign-in (see README), then run `npm run zip` and upload `.output/kanso-<version>-chrome.zip`
+3. Set up Google sign-in (see README), then run `npm run zip` and upload `.output/kanso-<version>-chrome.zip`. Don't upload a zip from `docs/downloads/`: those carry the website's fixed extension ID
 4. Fill in the Store listing and Privacy practices tabs from this file
 5. Distribution: Public, all regions; then Submit for review
 
@@ -122,8 +123,8 @@ Certify: data is not sold, not used for unrelated purposes, not used for creditw
 ## Firefox (addons.mozilla.org)
 1. Check that `https://b16efcac1681b3178d2cce7f132745ad71dcfba7.extensions.allizom.org/` is in the Redirect URLs in Supabase, or sign-in fails in Firefox.
 2. Run `npm run zip:firefox`. It creates `.output/kanso-<version>-firefox.zip` and `kanso-<version>-sources.zip`.
-3. Upload the first at https://addons.mozilla.org/developers/ and the sources zip when asked (AMO wants it because the code is bundled). Build instructions for the reviewer: `npm install && npm run zip:firefox`.
-4. Reuse the description above. Change "Ctrl+Shift+K" to "Alt+Shift+K" (Firefox uses Ctrl+Shift+K for its console).
+3. Upload the first at https://addons.mozilla.org/developers/ and the sources zip when asked (AMO wants it because the code is bundled). The build steps for the reviewer are in `BUILD.md` inside that zip. It also holds `.env`, without which the build stops; both values are public.
+4. Reuse the description above. Change "Ctrl+Shift+K (Cmd+Shift+K on Mac)" to "Alt+Shift+K" (Firefox uses Ctrl+Shift+K for its console), and "Chrome's side panel" to "Firefox's sidebar".
 5. The add-on ID is `kanso@kanso-extension` in `wxt.config.ts`. Change it before the first upload if you want; it can't change later. Changing it also changes the redirect URL above.
 
 ## Microsoft Edge Add-ons

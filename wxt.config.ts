@@ -41,8 +41,10 @@ export default defineConfig({
   }),
   zip: {
     ...(download && { artifactTemplate: 'kanso-{{version}}-{{browser}}-download.zip' }),
-    // Mozilla's reviewers get only what the build needs.
-    excludeSources: ['docs/**', 'store/**', '*.md', 'scripts/zip-download.mjs'],
+    // Mozilla's reviewers get only what the build needs. They rebuild it, so they need the build steps and .env.
+    // Both values in .env are public: they are in every copy of Kanso.
+    includeSources: ['**/*', '.env'],
+    excludeSources: ['docs/**', 'store/**', 'README.md', 'CLAUDE.md', 'prd.md', 'scripts/zip-download.mjs'],
   },
   vite: () => ({
     plugins: [tailwindcss()],

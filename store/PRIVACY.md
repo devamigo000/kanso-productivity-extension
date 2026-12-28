@@ -10,6 +10,8 @@ Kanso works without an account. It asks you to sign in with Google only when you
 
 This information is used only to create your account, sign you in and show you which account you're using. It is never sold or used for advertising. Kanso never sees your Google password. See the [Supabase privacy policy](https://supabase.com/privacy).
 
+Kanso's use of information received from Google APIs follows the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements. The use of all user data also complies with the Limited Use requirements of the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/limited-use).
+
 ## What Kanso stores
 
 Kanso stores the following on your device only, using your browser's local extension storage:
@@ -55,6 +57,7 @@ Your data is not encrypted on your device, so anyone who can use your computer a
 - **Idle:** so time limits and the weekly report don't count time while you're away from your computer.
 - **Identity:** to open the Google sign-in window when you copy or download something.
 - **Offscreen:** to play focus sounds and read the clipboard for snippets in the background.
+- **Side panel:** to open Kanso in the browser's side panel when you choose to.
 - **Declarative Net Request:** to block the sites you list during a focus session or at the times you set, block sites that reached your daily time limit, and show the pause page before sites on your pause list. It also lets the window of a focus sound you chose open if you block its website. Kanso never sees your browsing traffic; Chrome applies the rules.
 - **Optional site access:** when you add a site to your blocklist or pause list, Kanso asks for access to that one site so it can show its "Stay focused" or pause page instead of Chrome's error page. You can decline.
 - **Optional site access for sticky notes:** when you put a sticky note on a site, Kanso asks for access to that site so it can show the note on the page. If you choose several sites, it asks for those. It asks for access to all sites only if you choose "Show on every website". The note is drawn by Kanso where the website can't read it, and Kanso keeps what you type in it from the website, except from one that was already watching every key when the note appeared. You can decline; the note is still saved, and Kanso's icon shows a count there instead. Kanso gives the access back when no note or other feature needs it.
