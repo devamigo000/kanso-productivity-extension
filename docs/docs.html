@@ -68,7 +68,7 @@
           <ol class="guide-steps">
             <li><a href="./#download">Download Kanso</a> for your browser and follow the install steps there.</li>
             <li>Pin Kanso to your toolbar from the puzzle-piece menu, so its icon is always visible.</li>
-            <li>Click the icon and press <strong>Continue with Google</strong>. Your account is created the first time; there's no form to fill in.</li>
+            <li>Click the icon and start using Kanso. You don't need an account.</li>
             <li>Open the <strong>Blocking</strong> tab and add a few sites you want blocked while you focus.</li>
             <li>Open the <strong>Focus</strong> tab and press <strong>Start focus</strong>.</li>
           </ol>
@@ -384,7 +384,7 @@
         <section id="data">
           <h2>Backup, import and sync</h2>
           <ul class="guide-list">
-            <li><strong>Export:</strong> under <strong>General › Your data</strong>, download everything as JSON, or your sessions, tasks, notes, routines and day plans as Markdown.</li>
+            <li><strong>Export:</strong> under <strong>General › Your data</strong>, download everything as JSON, or your sessions, tasks, notes, routines and day plans as Markdown. The first time, Kanso asks you to <a href="#account">sign in with Google</a>.</li>
             <li><strong>Import:</strong> press <strong>Import JSON…</strong> and choose a JSON export, for example to move to another browser or computer. From the popup, a small window opens for this.</li>
             <li><strong>Sync:</strong> under <strong>General › Sync across browsers</strong>, sync your settings, blocked sites, schedules, limits and snippets through your browser's own account. Sessions, tasks, notes, routines, your day plan and the thoughts you write down are never synced.</li>
           </ul>
@@ -393,8 +393,15 @@
 
         <section id="account">
           <h2>Your account</h2>
-          <figure class="guide-shot"><img src="assets/screens/sign-in.png" alt="Kanso's sign-in screen, with what Kanso does on the left and the Continue with Google button on the right" width="960" height="720" loading="lazy"></figure>
-          <p>Kanso uses your Google account to sign you in. Click Kanso's icon in the toolbar and press <strong>Continue with Google</strong>. By continuing you agree to the <a href="terms.html">terms</a> and <a href="privacy.html">privacy policy</a>, which the sign-in screen links to. When you're done, Kanso's popup opens again, or a notification tells you you're signed in. Your name and picture are at the bottom left. Press <strong>Log out</strong> to lock Kanso; your data stays on the device for when you sign back in. If you're online, that also ends the sign-in on the server. To delete your account, <a href="https://github.com/devamigo000/kanso-productivity-extension/issues">contact us</a>. The <a href="privacy.html">privacy policy</a> explains what's stored and where.</p>
+          <p>Kanso works without an account. It asks you to sign in with Google only when you take something out of it:</p>
+          <ul class="guide-list">
+            <li>You export your data under <strong>General › Your data</strong>.</li>
+            <li>You copy a snippet from the command palette.</li>
+            <li>You select text on one of Kanso's own pages and copy it. Copying inside a box you type in always works.</li>
+          </ul>
+          <figure class="guide-shot"><img src="assets/screens/sign-in.png" alt="Kanso's General tab after pressing Export JSON, with a panel that says Sign in to download your backup and a Continue with Google button" width="960" height="720" loading="lazy"></figure>
+          <p>Press <strong>Continue with Google</strong>. Your account is created the first time; there's no form to fill in. By continuing you agree to the <a href="terms.html">terms</a> and <a href="privacy.html">privacy policy</a>. When you're done, Kanso's popup opens again and your download starts by itself. If you were copying, copy once more.</p>
+          <p>While you're signed in, your name and picture are at the bottom left. Press <strong>Log out</strong> to sign out: Kanso keeps working, and asks again the next time you copy or download. If you're online, that also ends the sign-in on the server. To delete your account, <a href="https://github.com/devamigo000/kanso-productivity-extension/issues">contact us</a>. The <a href="privacy.html">privacy policy</a> explains what's stored and where.</p>
         </section>
 
         <section id="help">
@@ -402,6 +409,8 @@
           <dl class="guide-faq">
             <dt>A blocked site shows the browser's error page instead of "Stay focused"</dt>
             <dd>Press <strong>Allow focus page</strong> next to that site under Blocking › Sites. The site is blocked either way.</dd>
+            <dt>Kanso asks me to sign in</dt>
+            <dd>That happens only when you copy or download something from Kanso. Press <strong>Close</strong> to go on without an account.</dd>
             <dt>Sign-in opens and then fails</dt>
             <dd>Check that you're online and try again. If you loaded Kanso from a downloaded zip, make sure you used the zip from the <a href="./#download">download section</a> rather than building it yourself.</dd>
             <dt>Kanso disappeared from Firefox</dt>

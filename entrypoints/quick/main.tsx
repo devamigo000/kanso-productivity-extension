@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { ImportData } from '@/components/settings/general';
 import { SoundFiles } from '@/components/settings/sounds';
-import { SignInGate } from '@/components/SignInGate';
 import { StickyForm } from '@/components/StickyForm';
 import { ThoughtForm } from '@/components/Thoughts';
 import { WhenPicker } from '@/components/WhenPicker';
@@ -97,8 +96,4 @@ function App() {
 
 initStore();
 window.addEventListener('keydown', (e) => e.key === 'Escape' && window.close());
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <SignInGate>
-    <App />
-  </SignInGate>,
-);
+ReactDOM.createRoot(document.getElementById('root')!).render(<App />);

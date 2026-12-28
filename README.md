@@ -6,7 +6,7 @@
 
 **A focus timer, site blocker, day planner, tab manager, sticky notes and one search box in one calm browser extension.**
 
-Your tabs, tasks and notes stay on your device. Sign in with Google to use it.
+Your tabs, tasks and notes stay on your device. No account needed; sign in with Google only to copy or download what's in it.
 
 [Website](https://devamigo000.github.io/kanso-productivity-extension/) · [User guide](https://devamigo000.github.io/kanso-productivity-extension/docs.html) · [Privacy policy](https://devamigo000.github.io/kanso-productivity-extension/privacy.html) · [Report an issue](https://github.com/devamigo000/kanso-productivity-extension/issues)
 
@@ -38,7 +38,7 @@ Developed by **algoMigo**.
 - **Session goal and next step:** name what you're working on before you start. When you stop, write your next step and Kanso shows it when you come back.
 - **Site blocking:** the sites you list, subdomains included, are blocked while a focus session is running.
 - **Scheduled blocking:** block those sites at set times, such as weekdays from 9 to 5, without starting a timer. Each schedule has a name and its own choice of sites, and you can skip it for a day.
-- **Strict mode:** optional. While sites are blocked, you have to type a sentence to stop early, change the timer or blocking settings, import a backup or log out.
+- **Strict mode:** optional. While sites are blocked, you have to type a sentence to stop early, change the timer or blocking settings or import a backup.
 - **Pause before opening:** sites you pick ask if you really want to open them, after a short wait.
 - **Daily time limits:** set the minutes per day for a site. Kanso warns you 5 minutes before the limit, then blocks the site until midnight.
 - **Feed hiding:** hide the distracting parts of YouTube, TikTok, Instagram, Facebook, X, LinkedIn and Reddit. You choose what to hide on each site, such as the home feed, Shorts, Reels, Explore, stories or comments. Search and messages stay.
@@ -85,7 +85,8 @@ Developed by **algoMigo**.
 - **Side panel:** keep Kanso open beside the page (a sidebar in Firefox).
 - **Themes:** Light, Dark, OLED, or match your system.
 - **Keyboard and screen readers:** move between tabs and choices with the arrow keys, undo a deleted task or note, and read text and fields with clear contrast in every theme.
-- **Backup and sync:** export to JSON or Markdown, import from JSON, and optionally sync settings and snippets through your browser account.
+- **No account to start:** everything works without signing in. Kanso asks for a Google sign-in only when you export your data, copy a snippet from the command palette or copy text from Kanso's own pages.
+- **Backup and sync:** export to JSON or Markdown (with a Google sign-in), import from JSON, and optionally sync settings and snippets through your browser account.
 
 <table>
   <tr>
@@ -169,7 +170,7 @@ Safari isn't supported yet.
 
 ## Set up Google sign-in
 
-Kanso is locked until the user signs in with Google, through [Supabase Auth](https://supabase.com/docs/guides/auth/social-login/auth-google). `npm run build` stops with an error until this is done.
+Exporting and copying ask the user to sign in with Google, through [Supabase Auth](https://supabase.com/docs/guides/auth/social-login/auth-google). The rest of Kanso works without an account. `npm run build` stops with an error until this is done.
 
 1. **Supabase:** create a project at [supabase.com/dashboard](https://supabase.com/dashboard). Open **Authentication > Sign In / Providers > Google** and copy the callback URL.
 2. **Google:** in the [Google Auth Platform](https://console.cloud.google.com/auth/clients), create a client of type **Web application** and paste the callback URL under **Authorized redirect URIs**. Copy the client ID and secret.
@@ -184,7 +185,7 @@ Until you publish the app under **Audience** in the Google Auth Platform, only t
 
 ## Getting started
 
-1. Pin Kanso to your toolbar, click its icon and press **Continue with Google**. This also creates your account the first time.
+1. Pin Kanso to your toolbar and click its icon. There is nothing to sign up for; the first time you export or copy, press **Continue with Google** and your account is created.
 2. Open the **Blocking** tab and add the sites you want blocked. Allow access when asked, so Kanso can show its "Stay focused" page instead of the browser's error page.
 3. Press **Start focus** in the **Focus** tab.
 4. When a window gets crowded, open the **Saved tabs** tab and press **Save & close tabs**.
@@ -236,7 +237,7 @@ In Chrome you can change them at `chrome://extensions/shortcuts`.
 
 ## Privacy and permissions
 
-Your tabs, tasks, notes and settings are stored in the browser on your device. Your Google name, email and profile details go to Supabase, which runs the sign-in, and are used only for your account. If you turn on sync, your theme, timer settings, blocked sites, schedules, pause list, time limits, feed settings and snippets go through your browser's own sync storage. Sessions, tasks, notes, routines, your day plan and the thoughts you write down are never synced.
+Your tabs, tasks, notes and settings are stored in the browser on your device. If you sign in, which only exporting and copying need, your Google name, email and profile details go to Supabase, which runs the sign-in, and are used only for your account. If you turn on sync, your theme, timer settings, blocked sites, schedules, pause list, time limits, feed settings and snippets go through your browser's own sync storage. Sessions, tasks, notes, routines, your day plan and the thoughts you write down are never synced.
 
 Kanso asks for no website access when you install it. These are requested only when you use the feature:
 

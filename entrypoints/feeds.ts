@@ -47,7 +47,7 @@ export default defineUnlistedScript(() => {
   // A hidden video would still play its sound.
   document.addEventListener('play', (e) => pauseIfHidden(e.target), true);
 
-  // Asks for the feed settings alone. An error answer, as when signed out, has none and hides nothing.
+  // Asks for the feed settings alone. An error answer has none and hides nothing.
   const load = async () => {
     config = (await browser.runtime.sendMessage({ type: 'feeds-here' } satisfies Message).catch(() => null)) as Partial<FeedsHere> | null;
     apply();

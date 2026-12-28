@@ -485,7 +485,7 @@ export default defineUnlistedScript(() => {
     if (focused) [...root.querySelectorAll<HTMLElement>('[data-key]')].find((el) => el.dataset.key === focused)?.focus();
   };
 
-  /** null when signed out, or when this script was cut off from Kanso. */
+  /** null when this script was cut off from Kanso. */
   const askNotes = async () => {
     const result = (await browser.runtime.sendMessage({ type: 'notes-here' } satisfies Message).catch(() => null)) as NotesHere | null;
     return result?.notes ? result : null;

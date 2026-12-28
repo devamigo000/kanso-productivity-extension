@@ -1,4 +1,4 @@
-import { loadUser, lockedData, onUserChanged, refreshSession, SIGN_IN_CANCELLED, signIn, signOut } from '@/lib/auth';
+import { loadUser, refreshSession, SIGN_IN_CANCELLED, signIn, signOut } from '@/lib/auth';
 import { loadData, onDataChanged, saveData, updateData } from '@/lib/storage';
 import { finishFocus, isBlocking, MODE_LABEL, modeMinutes, startFocus, stopFocus, todayKey } from '@/lib/focus';
 import { activeBlocks, domainsToBlock, redirectOpenTabs, syncBlockRules } from '@/lib/blocking';
@@ -40,6 +40,7 @@ import {
 } from '@/lib/messages';
 import { isPlace, OPEN_KEY, type Place } from '@/lib/places';
 import { linkToText } from '@/lib/textLink';
+import { WAITING_KEY, type Waiting } from '@/lib/waiting';
 import type { KansoData, Note } from '@/lib/types';
 
 const END_ALARM = 'focus-end';
@@ -48,12 +49,6 @@ const CORRAL_ALARM = 'corral';
 const TICK_SECONDS = 30;
 
 const BADGE_COLOR = { work: '#0f766e', shortBreak: '#2563eb', longBreak: '#7c3aed' } as const;
-
-/** Stored data as the background features should see it: everything is off while signed out. */
-async function activeData(data?: KansoData): Promise<KansoData> {
-  data ??= await loadData();
-  return (await loadUser()) ? data : lockedData(data);
-}
 
 async function updateBadge(data: KansoData) {
   const { isActive, endTime, mode } = data.focusState;
@@ -82,7 +77,7 @@ let queue: Promise<void> = Promise.resolve();
 /** Run syncs one at a time so rule and script updates never overlap. */
 function syncAll(data?: KansoData): Promise<void> {
   queue = queue
-    .then(async () => doSync(await activeData(data)))
+    .then(async () => doSync(data ?? (await loadData())))
     .catch((e) => console.error('Kanso sync failed', e));
   return queue;
 }
@@ -247,7 +242,7 @@ function checkpointUsage(): Promise<void> {
 }
 
 async function doCheckpoint() {
-  const data = await activeData();
+  const data = await loadData();
   const budgets = data.focusConfig.dailyBudgets;
   const now = Date.now();
   const { usageCursor } = (await browser.storage.session.get('usageCursor')) as { usageCursor?: UsageCursor };
@@ -472,7 +467,7 @@ async function onNotificationClicked(id: string) {
   else if (kind === 'note') await openNote(value);
   // Firefox has no buttons on notifications, so there a click starts the timer.
   else if (kind === 'plan' && import.meta.env.FIREFOX) await updateData((d) => startBox(d, value));
-  else if (kind === 'sign-in') await ((await loadUser()) ? openPopup() : askToSignIn());
+  else if (kind === 'open') await showKanso();
   else if (kind === 'shutdown') await openKanso('today/finish');
   else if (kind.startsWith('plan')) await openKanso('today/plan');
   else if (kind === 'snooze' && value) {
@@ -548,7 +543,7 @@ function setupContextMenus() {
 async function flashBadge() {
   await browser.action.setBadgeBackgroundColor({ color: '#16a34a' });
   await browser.action.setBadgeText({ text: '✓' });
-  setTimeout(async () => updateBadge(await activeData()), 1500);
+  setTimeout(async () => updateBadge(await loadData()), 1500);
 }
 
 /**
@@ -569,7 +564,7 @@ export default defineBackground(() => {
     await saveData(await loadData());
     setupContextMenus();
     await ensureAlarms();
-    if (reason === 'install' && !(await loadUser())) await welcome();
+    if (reason === 'install') await welcome();
     // Pick up account fields this version added, such as the profile picture.
     if (reason === 'update') await refreshSession();
   });
@@ -577,7 +572,7 @@ export default defineBackground(() => {
   browser.runtime.onStartup.addListener(async () => {
     await ensureAlarms();
     await refreshSession();
-    await pullIfSignedIn();
+    await pullSync();
     await syncAll();
     await wakeDue();
   });
@@ -587,10 +582,9 @@ export default defineBackground(() => {
 
   onDataChanged((data) => void syncAll(data));
   onNotesHidden(() => void syncAll());
-  onUserChanged((user) => void (user ? pullSync() : Promise.resolve()).finally(() => syncAll()));
 
   browser.storage.onChanged.addListener((_changes, area) => {
-    if (area === 'sync') void pullIfSignedIn();
+    if (area === 'sync') void pullSync();
   });
 
   // Usage tracking checkpoints: whenever what the user is looking at may have changed.
@@ -600,7 +594,7 @@ export default defineBackground(() => {
   });
   browser.tabs.onUpdated.addListener(async (_id, info, tab) => {
     // A new address without a load is an app changing its page.
-    if (info.status === 'complete' || info.url) await showNotes(tab, await activeData());
+    if (info.status === 'complete' || info.url) await showNotes(tab, await loadData());
   });
   browser.windows.onFocusChanged.addListener(() => void checkpointUsage());
   browser.idle?.setDetectionInterval(IDLE_SECONDS);
@@ -616,14 +610,13 @@ export default defineBackground(() => {
       await syncAll();
       await wakeDue();
     }
-    if (alarm.name === CORRAL_ALARM) await archiveIdleTabs(await activeData());
+    if (alarm.name === CORRAL_ALARM) await archiveIdleTabs(await loadData());
   });
 
   browser.notifications.onClicked.addListener((id) => void onNotificationClicked(id));
   if (!import.meta.env.FIREFOX) browser.notifications.onButtonClicked.addListener((id, button) => void onNotificationButton(id, button));
 
   browser.contextMenus.onClicked.addListener(async (info, tab) => {
-    if (!(await loadUser())) return askToSignIn();
     const pageUrl = tab?.url ?? info.pageUrl;
     const pageTitle = tab?.title ?? pageUrl ?? '';
     if (info.menuItemId === 'save-selection' && info.selectionText) {
@@ -677,18 +670,19 @@ async function openPopup(): Promise<boolean> {
   }
 }
 
-/** While signed out, Kanso shows its sign-in button wherever it opens. */
-async function askToSignIn() {
+/** Open Kanso where the user left off. */
+async function showKanso() {
   if (!(await openPopup())) await openWindow();
 }
 
-/** Kanso needs an account, so show new users the sign-in button, or tell them where it is. */
+/** Show new users Kanso, or tell them where it is. */
 async function welcome() {
-  if (!(await openPopup())) await notifySignIn('Kanso is installed', "Click Kanso's icon in the toolbar to sign in.");
+  if (!(await openPopup())) await notifyOpen('Kanso is installed', "Click Kanso's icon in the toolbar to start.");
 }
 
-function notifySignIn(title: string, message: string) {
-  return browser.notifications.create('sign-in:', { type: 'basic', iconUrl: browser.runtime.getURL('/icon/128.png'), title, message });
+/** A notification that opens Kanso when clicked. */
+function notifyOpen(title: string, message: string) {
+  return browser.notifications.create('open:', { type: 'basic', iconUrl: browser.runtime.getURL('/icon/128.png'), title, message });
 }
 
 /** Google's window closes the popup, so after signing in from there bring it back, or say how it went. */
@@ -698,6 +692,8 @@ async function signInFromPopup() {
     await signIn();
   } catch (e) {
     failed = e instanceof Error ? e.message : String(e);
+    // Nothing to finish, so the popup must not ask again the next time it opens.
+    await browser.storage.session.remove(WAITING_KEY);
   }
   if (!(await popupIsOpen())) {
     // The browser window needs a moment to come back to the front.
@@ -706,8 +702,8 @@ async function signInFromPopup() {
       await new Promise((resolve) => setTimeout(resolve, 250));
       opened = await openPopup();
     }
-    if (failed && failed !== SIGN_IN_CANCELLED) await notifySignIn("Sign-in didn't finish", failed);
-    else if (!failed && !opened) await notifySignIn("You're signed in", "Click Kanso's icon in the toolbar to start.");
+    if (failed && failed !== SIGN_IN_CANCELLED) await notifyOpen("Sign-in didn't finish", failed);
+    else if (!failed && !opened) await notifyOpen("You're signed in", "Click Kanso's icon in the toolbar to go on.");
   }
   if (failed) throw new Error(failed);
 }
@@ -747,12 +743,7 @@ async function openStickyForm(tab: Browser.tabs.Tab, text: string) {
   await openQuick(`note/${tab.id}`);
 }
 
-async function pullIfSignedIn() {
-  if (await loadUser()) await pullSync();
-}
-
 async function openPalette(tab?: Browser.tabs.Tab) {
-  if (!(await loadUser())) return askToSignIn();
   tab ??= (await browser.tabs.query({ active: true, lastFocusedWindow: true }))[0];
   if (tab?.id !== undefined) {
     try {
@@ -780,7 +771,7 @@ async function openPalette(tab?: Browser.tabs.Tab) {
 
 /** `inPage`: the palette is drawn on a web page. That page can see which pictures load, so it gets no icons of other tabs. */
 async function paletteData(windowId: number | undefined, inPage: boolean): Promise<PaletteData> {
-  const [data, tabs] = await Promise.all([loadData(), browser.tabs.query({})]);
+  const [data, user, tabs] = await Promise.all([loadData(), loadUser(), browser.tabs.query({})]);
   const self = browser.runtime.getURL('/');
   // Private tabs show only in the palette of a private window.
   const isPrivate = windowId !== undefined && !!(await browser.windows.get(windowId).catch(() => null))?.incognito;
@@ -824,6 +815,7 @@ async function paletteData(windowId: number | undefined, inPage: boolean): Promi
     stickyNotes: !data.notes.some((n) => n.pin) ? 'none' : (await loadNotesHidden()) ? 'hidden' : 'shown',
     focusActive: data.focusState.isActive,
     locked: isBlocking(data.focusState) && data.focusConfig.strictMode,
+    signedIn: !!user,
     theme: data.settings.theme,
   };
 }
@@ -881,6 +873,11 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, p
       await updateData((d) => ({ ...d, corralTabs: d.corralTabs.filter((t) => t.url !== url || t.archivedAt !== archivedAt) }));
       return { ok: true };
     }
+    case 'sign-in':
+      // The popup, or the window that stands in for it, shows the sign-in panel when it opens.
+      await browser.storage.session.set({ [WAITING_KEY]: 'copy' satisfies Waiting });
+      await showKanso();
+      return { ok: true };
     case 'run-routine':
       return { ok: true, count: await runRoutine(action.id, windowId) };
     case 'sticky-note': {
@@ -921,7 +918,6 @@ async function handle(msg: Message, sender: Browser.runtime.MessageSender): Prom
       await signOut();
       return { ok: true };
     }
-    if (!(await loadUser())) return { ok: false, error: 'Sign in to use Kanso.' };
     if (msg.type === 'snippets-here') {
       const { settings, snippets } = await loadData();
       return { snippets: settings.snippetsEnabled ? snippets : [] };

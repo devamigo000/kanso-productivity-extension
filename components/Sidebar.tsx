@@ -46,9 +46,7 @@ export function Sidebar() {
           );
         })}
       </nav>
-      <div className="mx-3 border-t border-border py-3 max-sm:mx-2">
-        <Account />
-      </div>
+      <Account />
     </aside>
   );
 }

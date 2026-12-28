@@ -1,26 +1,24 @@
 /** What belongs to no other tab: backups and help. */
 import { useRef, useState } from 'react';
 import { Button, Section } from '@/components/ui';
-import { download, exportJson, exportMarkdown, parseImport } from '@/lib/export';
+import { parseImport } from '@/lib/export';
 import { inPopup, openFileWindow } from '@/lib/files';
 import { DOCS_URL } from '@/lib/links';
+import { ifSignedIn } from '@/lib/signIn';
 import { saveData } from '@/lib/storage';
-import { pickData, useKanso } from '@/lib/store';
 import type { KansoData } from '@/lib/types';
 import { useSettingsLock } from './Locked';
 
 export function DataSettings() {
-  const data = pickData(useKanso());
-  const stamp = new Date().toISOString().slice(0, 10);
   return (
     <Section
       id="data"
       title="Your data"
-      description="Your tabs, tasks and notes are stored on this device. Export a backup, or import one to move your data to another browser."
+      description="Your tabs, tasks and notes are stored on this device. Export a backup, or import one to move your data to another browser. Exporting asks you to sign in with Google."
     >
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => download(`kanso-backup-${stamp}.json`, exportJson(data), 'application/json')}>Export JSON</Button>
-        <Button onClick={() => download(`kanso-${stamp}.md`, exportMarkdown(data), 'text/markdown')}>Export Markdown</Button>
+        <Button onClick={() => ifSignedIn('json')}>Export JSON</Button>
+        <Button onClick={() => ifSignedIn('markdown')}>Export Markdown</Button>
         <ImportData />
       </div>
     </Section>

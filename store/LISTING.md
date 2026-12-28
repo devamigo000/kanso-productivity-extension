@@ -70,7 +70,7 @@ EVERYTHING IN ONE POPUP
 
 PRIVATE BY DESIGN
 • Your tabs, tasks and notes stay on your device. No analytics, no ads
-• Requires a free account: sign in with Google, no password to create
+• No account needed to start. Sign in with Google only to copy or download from Kanso
 • Export everything to JSON or Markdown and import it anywhere
 • Optional sync of settings and snippets through your browser account
 • Light, Dark and OLED themes
@@ -93,7 +93,7 @@ Kanso helps users stay focused and organized while browsing: a focus timer with 
 - **unlimitedStorage:** Users may save many sessions and notes over time; avoids losing data at the default quota.
 - **alarms:** Run the focus timer, scheduled blocking, daily time limit tracking, snoozed tabs, task, note and end-of-day reminders and idle-tab auto-archive while the service worker is asleep.
 - **idle:** Pause time-limit and weekly report counting while the user is away from the computer.
-- **identity:** Open the Google sign-in window (launchWebAuthFlow). An account is required to use Kanso.
+- **identity:** Open the Google sign-in window (launchWebAuthFlow). Asked for only when the user exports their data or copies from Kanso; everything else works without an account.
 - **offscreen:** Play focus sounds (generated noise, or an audio file or audio link the user added) during focus sessions and read the clipboard for the {{clipboard}} snippet placeholder (MV3 service workers can't do either).
 - **declarativeNetRequest:** Block the sites the user lists during a focus session or at times the user set, show the pause page before sites on the user's pause list, block sites that reached the user's daily time limit, and let the focus sound's own window open if the user blocks its website.
 - **notifications:** Tell the user when a focus session or break ends, a schedule starts or ends, a time limit is close, a block in the day plan starts, a snoozed tab is back, a task or note reminder is due, or it is the time the user chose to finish their day.
@@ -104,7 +104,7 @@ Kanso helps users stay focused and organized while browsing: a focus timer with 
 - **Optional clipboardRead:** Requested only if the user allows the {{clipboard}} snippet placeholder.
 - **Remote code:** No, Kanso does not use remote code. All code is in the package.
 
-**Data usage:** Check **Personally identifiable information** (name, email address), **Authentication information** (sign-in tokens) and **Web history** (saved tab addresses and the optional time per site; Google's policy covers data that is only stored locally). Name, email and tokens go to Supabase, which runs Kanso's sign-in, and are used only for the account. Everything else stays in local extension storage; optional sync uses the browser's own sync storage.
+**Data usage:** Check **Personally identifiable information** (name, email address), **Authentication information** (sign-in tokens), both only for users who sign in, and **Web history** (saved tab addresses and the optional time per site; Google's policy covers data that is only stored locally). Name, email and tokens go to Supabase, which runs Kanso's sign-in, and are used only for the account. Everything else stays in local extension storage; optional sync uses the browser's own sync storage.
 Certify: data is not sold, not used for unrelated purposes, not used for creditworthiness.
 
 **Privacy policy URL:** https://devamigo000.github.io/kanso-productivity-extension/privacy.html (source: `docs/privacy.html`; keep it in step with `store/PRIVACY.md`)

@@ -2,14 +2,14 @@ import { cleanData } from './sanitize';
 import { boxEnd, formatMinute } from './plan';
 import type { KansoData } from './types';
 
-export function exportJson(data: KansoData): string {
+function exportJson(data: KansoData): string {
   return JSON.stringify({ app: 'kanso', exportedAt: new Date().toISOString(), data }, null, 2);
 }
 
 const fmt = (t: number) => new Date(t).toLocaleString();
 const mdLink = (title: string, url: string) => `[${title.replace(/[[\]]/g, '') || url}](${url})`;
 
-export function exportMarkdown(data: KansoData): string {
+function exportMarkdown(data: KansoData): string {
   const out: string[] = ['# Kanso export', '', `_Exported ${fmt(Date.now())}_`, ''];
 
   out.push('## Tasks', '');
@@ -74,11 +74,18 @@ export function parseImport(text: string): KansoData {
   return cleanData(raw);
 }
 
-export function download(filename: string, content: string, type: string) {
+function download(filename: string, content: string, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Download everything as a file. Callers check for an account first (`lib/signIn.ts`). */
+export function exportData(data: KansoData, format: 'json' | 'markdown') {
+  const stamp = new Date().toISOString().slice(0, 10);
+  if (format === 'json') download(`kanso-backup-${stamp}.json`, exportJson(data), 'application/json');
+  else download(`kanso-${stamp}.md`, exportMarkdown(data), 'text/markdown');
 }

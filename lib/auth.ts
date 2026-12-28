@@ -1,10 +1,8 @@
 /**
- * Google sign-in through Supabase Auth (OAuth with PKCE). Kanso is locked until the user signs in.
+ * Google sign-in through Supabase Auth (OAuth with PKCE). Kanso works without it; only copying and downloading ask for it.
  * Sign-in, refresh and sign-out run in the background worker, because the popup closes when Google's window opens.
  * The session has its own storage key so exports and sync never include it.
  */
-import { DEFAULT_DATA, type KansoData } from './types';
-
 const AUTH_KEY = 'kanso_auth';
 const SUPABASE_URL = ((import.meta.env.WXT_SUPABASE_URL as string | undefined) ?? '').replace(/\/+$/, '');
 const SUPABASE_KEY = (import.meta.env.WXT_SUPABASE_KEY as string | undefined) ?? '';
@@ -65,26 +63,6 @@ export function onUserChanged(cb: (user: AuthUser | null) => void): () => void {
   };
   browser.storage.onChanged.addListener(listener);
   return () => browser.storage.onChanged.removeListener(listener);
-}
-
-/** The same data with every background feature off. Used while signed out; the stored data is untouched. */
-export function lockedData(d: KansoData): KansoData {
-  return {
-    ...d,
-    // Sticky notes stay off pages.
-    notes: [],
-    dayPlan: { date: '', boxes: [] },
-    nextPlan: { date: '', boxes: [] },
-    focusState: { ...d.focusState, isActive: false, endTime: null },
-    focusConfig: {
-      ...d.focusConfig,
-      dailyBudgets: {},
-      schedules: [],
-      pauseSites: [],
-      feedEradicator: DEFAULT_DATA.focusConfig.feedEradicator,
-    },
-    settings: { ...d.settings, autoArchiveHours: null, ambientNoise: 'off', snippetsEnabled: false, syncEnabled: false, trackSites: false },
-  };
 }
 
 async function post(path: string, body: unknown, accessToken?: string): Promise<Response> {

@@ -1,12 +1,12 @@
 # Kanso Privacy Policy
 
-_Last updated: December 27, 2026_
+_Last updated: December 28, 2026_
 
 Kanso is a browser extension for managing tabs, focusing and capturing notes. It keeps what you save on your device.
 
 ## Your account
 
-You need to sign in with Google to use Kanso. When you do, Google shares your name, email address, profile picture link and Google account ID with Kanso. They are stored with Supabase, the service that runs Kanso's sign-in, along with sign-in records such as the time and IP address. A sign-in token, your name, your email and the picture link are also kept in your browser so you stay signed in, and Kanso can show which account you're using. The picture itself is loaded from Google when you open Kanso.
+Kanso works without an account. It asks you to sign in with Google only when you copy or download something from it, such as a backup. If you never do, Kanso sends nothing about you to any server. When you sign in, Google shares your name, email address, profile picture link and Google account ID with Kanso. They are stored with Supabase, the service that runs Kanso's sign-in, along with sign-in records such as the time and IP address. A sign-in token, your name, your email and the picture link are also kept in your browser so you stay signed in, and Kanso can show which account you're using. The picture itself is loaded from Google when you open Kanso signed in.
 
 This information is used only to create your account, sign you in and show you which account you're using. It is never sold or used for advertising. Kanso never sees your Google password. See the [Supabase privacy policy](https://supabase.com/privacy).
 
@@ -53,7 +53,7 @@ Your data is not encrypted on your device, so anyone who can use your computer a
 - **Storage / unlimited storage:** to keep your data on your device.
 - **Alarms:** to run the focus timer, scheduled blocking, time limits, snoozed tabs, reminders and auto-archive reliably.
 - **Idle:** so time limits and the weekly report don't count time while you're away from your computer.
-- **Identity:** to open the Google sign-in window.
+- **Identity:** to open the Google sign-in window when you copy or download something.
 - **Offscreen:** to play focus sounds and read the clipboard for snippets in the background.
 - **Declarative Net Request:** to block the sites you list during a focus session or at the times you set, block sites that reached your daily time limit, and show the pause page before sites on your pause list. It also lets the window of a focus sound you chose open if you block its website. Kanso never sees your browsing traffic; Chrome applies the rules.
 - **Optional site access:** when you add a site to your blocklist or pause list, Kanso asks for access to that one site so it can show its "Stay focused" or pause page instead of Chrome's error page. You can decline.
@@ -67,7 +67,7 @@ Your data is not encrypted on your device, so anyone who can use your computer a
 
 ## Your control
 
-You can export all your data as JSON or Markdown, import it into another browser, or delete it at any time by removing the extension. Logging out removes the sign-in from your browser. To delete your account, use the contact below.
+You can export all your data as JSON or Markdown, import it into another browser, or delete it at any time by removing the extension. Exporting asks you to sign in with Google; importing and deleting don't. Logging out removes the sign-in from your browser, and Kanso keeps working. To delete your account, use the contact below.
 
 ## Contact
 

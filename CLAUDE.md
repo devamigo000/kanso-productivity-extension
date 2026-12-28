@@ -43,7 +43,7 @@ If a task fits none of these, use `sonnet`. If it spans two rows, use the higher
 - Strict mode: anything new that stops blocking or loosens it must go through `StrictChallenge` or sit inside `Lockable` (`components/settings/Locked.tsx`).
 - Everything is in the popup, in `components/App.tsx`: one tab per part, with that part's settings as the last view inside its tab. Don't add full pages or a general settings list. Open a place with `go()` from `lib/view.ts`, or `openKanso()` in the background.
 - The popup closes with a click beside it, a permission prompt or a file picker. Save before asking for access, and pick files through `lib/files.ts`.
-- Nothing works signed out. Wrap a new page in `SignInGate`, and read data in the background through `activeData()`.
+- Everything works signed out. Only taking content out of Kanso needs an account: exports, copying a snippet, and copying text from its pages. A new copy or download button checks for one through `lib/signIn.ts`, and goes in `lib/waiting.ts`.
 - Change data with pure functions of the form `(data) => newData`, as in `lib/data.ts`.
 - The background worker can stop at any time. Use `browser.alarms` for anything that must happen later, and keep state in storage, not in variables.
 - Use `browser.*`, not `chrome.*`. Check that an API exists in Firefox before relying on it.
@@ -52,13 +52,14 @@ If a task fits none of these, use `sonnet`. If it spans two rows, use the higher
 - Text boxes drawn on web pages go through `guardTyping` in `lib/shadowInput.ts`.
 - A new saved field also goes in `lib/sanitize.ts`, or imports and sync drop it. The type check points out a missing one.
 - A new server or outside resource also goes in the Content Security Policy in `wxt.config.ts`.
-- No analytics or remote code. The only outside server is Supabase Auth, for the required Google sign-in (`lib/auth.ts`).
+- No analytics or remote code. The only outside server is Supabase Auth, for the Google sign-in (`lib/auth.ts`).
 - Give site access back only through `releaseAccess` in `lib/access.ts`, because several features can share one site's access.
 - Ask for site access only when the user turns a feature on. A new permission also needs a reason in `store/LISTING.md` and an entry in both `store/PRIVACY.md` and `docs/privacy.html`.
 
 ## Decisions that override `prd.md`
 
 - There is no dashboard page and no New Tab override. The user asked for everything inside the popup (2026-12-26).
+- Sign-in is asked for only on copy and download, not at the start (2026-12-28).
 - Safari is on hold: it needs a Mac with Xcode and a paid Apple developer account.
 
 ## Before saying a change is done

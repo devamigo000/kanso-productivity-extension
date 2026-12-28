@@ -24,7 +24,9 @@ export type PaletteAction =
   /** Keep a thought for the break. Without text, open a small window to write it. */
   | { kind: 'add-thought'; text: string }
   | { kind: 'add-task'; text: string }
-  | { kind: 'add-note'; text: string };
+  | { kind: 'add-note'; text: string }
+  /** Copying needs an account: open Kanso with its sign-in panel. */
+  | { kind: 'sign-in' };
 
 export interface PaletteData {
   tabs: { id: number; windowId: number; title: string; url: string; favIconUrl?: string }[];
@@ -43,6 +45,8 @@ export interface PaletteData {
   focusActive: boolean;
   /** Strict mode is protecting the running session. */
   locked: boolean;
+  /** Copying a snippet needs an account. */
+  signedIn: boolean;
   theme: Theme;
 }
 

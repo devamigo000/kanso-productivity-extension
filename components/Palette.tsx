@@ -198,9 +198,11 @@ interface PaletteProps {
   onTheme?: (theme: Theme) => void;
   /** Inside Kanso itself: go there, instead of asking the background worker to open Kanso. */
   onOpen?: (place: Place) => void;
+  /** Inside Kanso itself: show the sign-in panel there. */
+  onSignIn?: () => void;
 }
 
-export function Palette({ onClose, windowId, onTheme, onOpen }: PaletteProps) {
+export function Palette({ onClose, windowId, onTheme, onOpen, onSignIn }: PaletteProps) {
   const [data, setData] = useState<PaletteData | null>(null);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -226,6 +228,12 @@ export function Palette({ onClose, windowId, onTheme, onOpen }: PaletteProps) {
 
   const run = async (item: Item | undefined) => {
     if (!item) return;
+    if (item.action.kind === 'copy-snippet' && !data?.signedIn) {
+      onClose();
+      if (onSignIn) onSignIn();
+      else await runPaletteAction({ kind: 'sign-in' }, windowId);
+      return;
+    }
     if (item.action.kind === 'copy-snippet') {
       const copied = await copySnippet(item.action.content);
       setStatus(copied ? 'Copied' : "Couldn't copy the snippet");

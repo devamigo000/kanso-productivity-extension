@@ -15,7 +15,7 @@ export default defineUnlistedScript(() => {
   // Asks for the snippets alone: this runs inside other people's pages, which must never get near the rest of the data.
   const load = async () => {
     const here = (await browser.runtime.sendMessage({ type: 'snippets-here' } satisfies Message).catch(() => null)) as SnippetsHere | null;
-    // An error answer, as when signed out, has none.
+    // An error answer has none.
     snippets = here?.snippets ?? [];
   };
   void load();
