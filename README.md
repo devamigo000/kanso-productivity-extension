@@ -6,7 +6,7 @@
 
 **A focus timer, site blocker, day planner, tab manager, sticky notes and one search box in one calm browser extension.**
 
-Your tabs, tasks and notes stay on your device. No account needed; sign in with Google only to copy or download what's in it.
+Your tabs, tasks and notes stay on your device. There's no account and nothing to sign in to.
 
 [Website](https://devamigo000.github.io/kanso-productivity-extension/) · [User guide](https://devamigo000.github.io/kanso-productivity-extension/docs.html) · [Privacy policy](https://devamigo000.github.io/kanso-productivity-extension/privacy.html) · [Report an issue](https://github.com/devamigo000/kanso-productivity-extension/issues)
 
@@ -23,7 +23,6 @@ Developed by **algoMigo**.
 
 - [Features](#features)
 - [Install from source](#install-from-source)
-- [Set up Google sign-in](#set-up-google-sign-in)
 - [Getting started](#getting-started)
 - [Sticky notes](#sticky-notes)
 - [Keyboard shortcuts](#keyboard-shortcuts)
@@ -85,8 +84,8 @@ Developed by **algoMigo**.
 - **Side panel:** keep Kanso open beside the page (a sidebar in Firefox).
 - **Themes:** Light, Dark, OLED, or match your system.
 - **Keyboard and screen readers:** move between tabs and choices with the arrow keys, undo a deleted task or note, and read text and fields with clear contrast in every theme.
-- **No account to start:** everything works without signing in. Kanso asks for a Google sign-in only when you export your data, copy a snippet from the command palette or copy text from Kanso's own pages.
-- **Backup and sync:** export to JSON or Markdown (with a Google sign-in), import from JSON, and optionally sync settings and snippets through your browser account.
+- **No account:** everything works without signing up or signing in.
+- **Backup and sync:** export to JSON or Markdown, import from JSON, and optionally sync settings and snippets through your browser account.
 
 <table>
   <tr>
@@ -150,7 +149,7 @@ npm install
 
 **Chrome**
 
-1. [Set up Google sign-in](#set-up-google-sign-in), then run `npm run build`.
+1. Run `npm run build`.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the `.output/chrome-mv3` folder.
 
@@ -162,30 +161,15 @@ Edge can load the same `.output/chrome-mv3` folder from `edge://extensions`.
 
 **Firefox 140 or newer**
 
-1. [Set up Google sign-in](#set-up-google-sign-in), then run `npm run build:firefox`.
+1. Run `npm run build:firefox`.
 2. Open `about:debugging#/runtime/this-firefox`.
 3. Click **Load Temporary Add-on** and choose `.output/firefox-mv3/manifest.json`. Firefox removes it when you close the browser.
 
 Safari isn't supported yet.
 
-## Set up Google sign-in
-
-Exporting and copying ask the user to sign in with Google, through [Supabase Auth](https://supabase.com/docs/guides/auth/social-login/auth-google). The rest of Kanso works without an account. `npm run build` stops with an error until this is done.
-
-1. **Supabase:** create a project at [supabase.com/dashboard](https://supabase.com/dashboard). Open **Authentication > Sign In / Providers > Google** and copy the callback URL.
-2. **Google:** in the [Google Auth Platform](https://console.cloud.google.com/auth/clients), create a client of type **Web application** and paste the callback URL under **Authorized redirect URIs**. Copy the client ID and secret.
-3. **Supabase:** paste the ID and secret on the Google provider page and turn Google on. Turn the **Email** provider off, so Google is the only way in. If you add tables to the project, turn on row level security for each one: the publishable key is public.
-4. **Supabase:** under **Authentication > URL Configuration > Redirect URLs**, add one URL per browser, including the final `/`. Use exact URLs without `*`, or someone else's extension could receive sign-ins:
-   - **Chrome and Edge:** `https://<extension ID>.chromiumapp.org/`, with the ID shown on Kanso's card in `chrome://extensions`. An unpacked copy and the store version have different IDs, so add both.
-   - **Website downloads:** `https://ijdjhcleabpjcolkbnohglhnbnommgfg.chromiumapp.org/`. The zips from `npm run zip:download` carry a fixed key, so every Chrome and Edge copy installed from them has this ID.
-   - **Firefox:** `https://b16efcac1681b3178d2cce7f132745ad71dcfba7.extensions.allizom.org/`. It is the same for every install, and changes only if the add-on ID in `wxt.config.ts` does.
-5. **Kanso:** copy `.env.example` to `.env` and fill in the project URL and publishable key. Then run `npm run build` and reload Kanso.
-
-Until you publish the app under **Audience** in the Google Auth Platform, only the test users you list there can sign in.
-
 ## Getting started
 
-1. Pin Kanso to your toolbar and click its icon. There is nothing to sign up for; the first time you export or copy, press **Continue with Google** and your account is created.
+1. Pin Kanso to your toolbar and click its icon. There is nothing to sign up for.
 2. Open the **Blocking** tab and add the sites you want blocked. Allow access when asked, so Kanso can show its "Stay focused" page instead of the browser's error page.
 3. Press **Start focus** in the **Focus** tab.
 4. When a window gets crowded, open the **Saved tabs** tab and press **Save & close tabs**.
@@ -219,7 +203,7 @@ Press `Alt+Shift+S` on any page, right-click and choose **Add sticky note to thi
 
 On a YouTube video, the **Add** button shows the video's time and runs along with it. Each press adds a new line with that exact moment. Each time remembers the video you took it from. In the saved note, click a time to jump there. If another video is playing, or the note is on another page, Kanso opens the right video at that moment, and the time has a small open icon. Use `Alt+Shift+S` for this: its window stays open while you pause or skip, but the popup closes when you click the page.
 
-Times you type yourself, and times in notes from before 1.7.4, use the video whose page the note was written on. If Kanso can't tell which video that was, the time stays plain text.
+Times you type yourself, and times in notes from early test versions, use the video whose page the note was written on. If Kanso can't tell which video that was, the time stays plain text.
 
 A note shows on its page only if you allow access to that site. If you don't, the note is still saved and Kanso's icon shows how many notes the page has.
 
@@ -237,7 +221,7 @@ In Chrome you can change them at `chrome://extensions/shortcuts`.
 
 ## Privacy and permissions
 
-Your tabs, tasks, notes and settings are stored in the browser on your device. If you sign in, which only exporting and copying need, your Google name, email and profile details go to Supabase, which runs the sign-in, and are used only for your account. If you turn on sync, your theme, timer settings, blocked sites, schedules, pause list, time limits, feed settings and snippets go through your browser's own sync storage. Sessions, tasks, notes, routines, your day plan and the thoughts you write down are never synced.
+Your tabs, tasks, notes and settings are stored in the browser on your device. If you turn on sync, your theme, timer settings, blocked sites, schedules, pause list, time limits, feed settings and snippets go through your browser's own sync storage. Sessions, tasks, notes, routines, your day plan and the thoughts you write down are never synced.
 
 Kanso asks for no website access when you install it. These are requested only when you use the feature:
 
@@ -255,9 +239,9 @@ The [privacy policy](https://devamigo000.github.io/kanso-productivity-extension/
 ### Security
 
 - Scripts that run inside web pages can't read Kanso's storage. They ask the background worker, which checks who is asking (`lib/trust.ts`) and sends only what that page needs. In Firefox versions without that storage lock, Kanso's scripts still never read it.
-- Kanso's own pages run under a strict Content Security Policy: only the code in the package, only Supabase as a server, and no framing by websites.
+- Kanso's own pages run under a strict Content Security Policy: only the code in the package, no outside server, and no framing by websites.
 - Imported files and synced settings are checked field by field (`lib/sanitize.ts`).
-- Every release build is checked by `scripts/check-package.mjs`, which stops it if it holds source maps, source files, secret keys, `eval` or paths from your computer. A secret Supabase key in `.env` stops the build too.
+- Every release build is checked by `scripts/check-package.mjs`, which stops it if it holds source maps, source files, secret keys, `eval` or paths from your computer.
 - Released code is minified. The stores don't allow obfuscated code, and anyone who installs an extension can read its files, so never put a secret or private logic in Kanso.
 
 ## Development

@@ -54,7 +54,6 @@
           <li><a href="#dashboard">Today and the weekly report</a></li>
           <li><a href="#panel">Side panel and themes</a></li>
           <li><a href="#data">Backup, import and sync</a></li>
-          <li><a href="#account">Your account</a></li>
           <li><a href="#help">Troubleshooting</a></li>
         </ol>
       </nav>
@@ -144,7 +143,7 @@
         <section id="strict">
           <h2>Strict mode</h2>
           <p>For the days you don't trust yourself. Turn it on under <strong>Focus › Settings › Strict mode</strong>.</p>
-          <p>While a focus session or schedule is blocking sites, stopping early, changing your timer or blocking settings, importing a backup or logging out first asks you to type out a sentence. Pasting doesn't work. It's a speed bump, not a lock: you can still turn Kanso off in your browser's extension page.</p>
+          <p>While a focus session or schedule is blocking sites, stopping early, changing your timer or blocking settings, or importing a backup first asks you to type out a sentence. Pasting doesn't work. It's a speed bump, not a lock: you can still turn Kanso off in your browser's extension page.</p>
         </section>
 
         <section id="pause">
@@ -314,7 +313,7 @@
             <li>Save the note. On the video's page, click a time in the note to jump there. Press <strong>Edit</strong> to add more.</li>
           </ol>
           <p>Each time remembers its own video, so one note can hold moments from several. If you show the note on all of YouTube or on other sites, a time from another video has a small open icon. Click it and Kanso opens that video at that moment, in the tab it is already open in or in a new one. The video you were watching is paused, not moved.</p>
-          <p>Times you type yourself, and times in notes from before version 1.7.4, use the video whose page the note was written on.</p>
+          <p>Times you type yourself, and times in notes from early test versions, use the video whose page the note was written on.</p>
           <p>You can also write the note in Kanso's popup, but the browser closes the popup when you click the page, and text you haven't saved is lost. The window from the shortcut stays open.</p>
           <figure class="guide-shot"><img src="assets/screens/sticky-video.png" alt="A lesson video with a Kanso note open beside it, with three lines that start with a time" width="1040" height="600" loading="lazy"></figure>
         </section>
@@ -384,24 +383,11 @@
         <section id="data">
           <h2>Backup, import and sync</h2>
           <ul class="guide-list">
-            <li><strong>Export:</strong> under <strong>General › Your data</strong>, download everything as JSON, or your sessions, tasks, notes, routines and day plans as Markdown. The first time, Kanso asks you to <a href="#account">sign in with Google</a>.</li>
+            <li><strong>Export:</strong> under <strong>General › Your data</strong>, download everything as JSON, or your sessions, tasks, notes, routines and day plans as Markdown.</li>
             <li><strong>Import:</strong> press <strong>Import JSON…</strong> and choose a JSON export, for example to move to another browser or computer. From the popup, a small window opens for this.</li>
             <li><strong>Sync:</strong> under <strong>General › Sync across browsers</strong>, sync your settings, blocked sites, schedules, limits and snippets through your browser's own account. Sessions, tasks, notes, routines, your day plan and the thoughts you write down are never synced.</li>
           </ul>
           <p>Your data lives in your browser on this device. Removing Kanso deletes it, so export a backup first. Kanso checks a file when you import it and leaves out anything it doesn't recognize, but import only backups you trust: importing replaces everything in Kanso.</p>
-        </section>
-
-        <section id="account">
-          <h2>Your account</h2>
-          <p>Kanso works without an account. It asks you to sign in with Google only when you take something out of it:</p>
-          <ul class="guide-list">
-            <li>You export your data under <strong>General › Your data</strong>.</li>
-            <li>You copy a snippet from the command palette.</li>
-            <li>You select text on one of Kanso's own pages and copy it. Copying inside a box you type in always works.</li>
-          </ul>
-          <figure class="guide-shot"><img src="assets/screens/sign-in.png" alt="Kanso's General tab after pressing Export JSON, with a panel that says Sign in to download your backup and a Continue with Google button" width="960" height="720" loading="lazy"></figure>
-          <p>Press <strong>Continue with Google</strong>. Your account is created the first time; there's no form to fill in. By continuing you agree to the <a href="terms.html">terms</a> and <a href="privacy.html">privacy policy</a>. When you're done, Kanso's popup opens again and your download starts by itself. If you were copying, copy once more.</p>
-          <p>While you're signed in, your name and picture are at the bottom left. Press <strong>Log out</strong> to sign out: Kanso keeps working, and asks again the next time you copy or download. If you're online, that also ends the sign-in on the server. To delete your account, <a href="https://github.com/devamigo000/kanso-productivity-extension/issues">contact us</a>. The <a href="privacy.html">privacy policy</a> explains what's stored and where.</p>
         </section>
 
         <section id="help">
@@ -409,10 +395,6 @@
           <dl class="guide-faq">
             <dt>A blocked site shows the browser's error page instead of "Stay focused"</dt>
             <dd>Press <strong>Allow focus page</strong> next to that site under Blocking › Sites. The site is blocked either way.</dd>
-            <dt>Kanso asks me to sign in</dt>
-            <dd>That happens only when you copy or download something from Kanso. Press <strong>Close</strong> to go on without an account.</dd>
-            <dt>Sign-in opens and then fails</dt>
-            <dd>Check that you're online and try again. If you loaded Kanso from a downloaded zip, make sure you used the zip from the <a href="./#download">download section</a> rather than building it yourself.</dd>
             <dt>Kanso disappeared from Firefox</dt>
             <dd>Firefox removes add-ons loaded from about:debugging when it closes. Load the zip again, or wait for the version on Firefox Add-ons.</dd>
             <dt>Feed hiding doesn't seem to work</dt>

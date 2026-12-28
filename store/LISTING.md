@@ -71,7 +71,7 @@ EVERYTHING IN ONE POPUP
 
 PRIVATE BY DESIGN
 • Your tabs, tasks and notes stay on your device. No analytics, no ads
-• No account needed to start. Sign in with Google only to copy or download from Kanso
+• No account and no sign-in
 • Export everything to JSON or Markdown and import it anywhere
 • Optional sync of settings and snippets through your browser account
 • Light, Dark and OLED themes
@@ -94,7 +94,6 @@ Kanso helps users stay focused and organized while browsing: a focus timer with 
 - **unlimitedStorage:** Users may save many sessions and notes over time; avoids losing data at the default quota.
 - **alarms:** Run the focus timer, scheduled blocking, daily time limit tracking, snoozed tabs, task, note and end-of-day reminders and idle-tab auto-archive while the service worker is asleep.
 - **idle:** Pause time-limit and weekly report counting while the user is away from the computer.
-- **identity:** Open the Google sign-in window (launchWebAuthFlow). Asked for only when the user exports their data or copies from Kanso; everything else works without an account.
 - **offscreen:** Play focus sounds (generated noise, or an audio file or audio link the user added) during focus sessions and read the clipboard for the {{clipboard}} snippet placeholder (MV3 service workers can't do either).
 - **sidePanel:** Show Kanso in the browser's side panel when the user opens it there, so tasks, notes and the timer stay visible beside the page.
 - **declarativeNetRequest:** Block the sites the user lists during a focus session or at times the user set, show the pause page before sites on the user's pause list, block sites that reached the user's daily time limit, and let the focus sound's own window open if the user blocks its website.
@@ -106,7 +105,7 @@ Kanso helps users stay focused and organized while browsing: a focus timer with 
 - **Optional clipboardRead:** Requested only if the user allows the {{clipboard}} snippet placeholder.
 - **Remote code:** No, Kanso does not use remote code. All code is in the package.
 
-**Data usage:** Check **Personally identifiable information** (name, email address), **Authentication information** (sign-in tokens), both only for users who sign in, and **Web history** (saved tab addresses and the optional time per site; Google's policy covers data that is only stored locally). Name, email and tokens go to Supabase, which runs Kanso's sign-in, and are used only for the account. Everything else stays in local extension storage; optional sync uses the browser's own sync storage.
+**Data usage:** Check **Web history** (saved tab addresses and the optional time per site). Google's policy also covers data that is only stored locally. Nothing is sent to the developer; everything stays in local extension storage, and optional sync uses the browser's own sync storage.
 Certify: data is not sold, not used for unrelated purposes, not used for creditworthiness.
 
 **Privacy policy URL:** https://devamigo000.github.io/kanso-productivity-extension/privacy.html (source: `docs/privacy.html`; keep it in step with `store/PRIVACY.md`)
@@ -114,18 +113,16 @@ Certify: data is not sold, not used for unrelated purposes, not used for creditw
 ## Submission checklist
 1. Register a Chrome Web Store developer account (one-time $5 fee, with 2-Step Verification on the Google account) at https://chrome.google.com/webstore/devconsole
 2. The privacy policy is live on GitHub Pages (see the URL above)
-3. Set up Google sign-in (see README), then run `npm run zip` and upload `.output/kanso-<version>-chrome.zip`. Don't upload a zip from `docs/downloads/`: those carry the website's fixed extension ID
+3. Run `npm run zip` and upload `.output/kanso-<version>-chrome.zip`. Don't upload a zip from `docs/downloads/`: those carry the website's fixed extension ID
 4. Fill in the Store listing and Privacy practices tabs from this file
 5. Distribution: Public, all regions; then Submit for review
 
-**After the first upload:** the dashboard shows Kanso's store item ID. Add exactly `https://<item ID>.chromiumapp.org/`, without `*`, to the Redirect URLs in Supabase before you submit, or sign-in fails for everyone who installs from the store, including Google's reviewer. In the Google Auth Platform, publish the app (Audience > Publish app), or only test users can sign in.
-
 ## Firefox (addons.mozilla.org)
-1. Check that `https://b16efcac1681b3178d2cce7f132745ad71dcfba7.extensions.allizom.org/` is in the Redirect URLs in Supabase, or sign-in fails in Firefox.
+1. Under data collection, Firefox shows "none": it comes from `data_collection_permissions` in `wxt.config.ts`.
 2. Run `npm run zip:firefox`. It creates `.output/kanso-<version>-firefox.zip` and `kanso-<version>-sources.zip`.
-3. Upload the first at https://addons.mozilla.org/developers/ and the sources zip when asked (AMO wants it because the code is bundled). The build steps for the reviewer are in `BUILD.md` inside that zip. It also holds `.env`, without which the build stops; both values are public.
+3. Upload the first at https://addons.mozilla.org/developers/ and the sources zip when asked (AMO wants it because the code is bundled). The build steps for the reviewer are in `BUILD.md` inside that zip.
 4. Reuse the description above. Change "Ctrl+Shift+K (Cmd+Shift+K on Mac)" to "Alt+Shift+K" (Firefox uses Ctrl+Shift+K for its console), and "Chrome's side panel" to "Firefox's sidebar".
-5. The add-on ID is `kanso@kanso-extension` in `wxt.config.ts`. Change it before the first upload if you want; it can't change later. Changing it also changes the redirect URL above.
+5. The add-on ID is `kanso@kanso-extension` in `wxt.config.ts`. Change it before the first upload if you want; it can't change later.
 
 ## Microsoft Edge Add-ons
 Upload `.output/kanso-<version>-edge.zip` (from `npm run zip:edge`) at https://partner.microsoft.com/dashboard/microsoftedge and reuse the same listing text and screenshots.

@@ -1,4 +1,3 @@
-import { loadUser, refreshSession, SIGN_IN_CANCELLED, signIn, signOut } from '@/lib/auth';
 import { loadData, onDataChanged, saveData, updateData } from '@/lib/storage';
 import { finishFocus, isBlocking, MODE_LABEL, modeMinutes, startFocus, stopFocus, todayKey } from '@/lib/focus';
 import { activeBlocks, domainsToBlock, redirectOpenTabs, syncBlockRules } from '@/lib/blocking';
@@ -40,7 +39,6 @@ import {
 } from '@/lib/messages';
 import { isPlace, OPEN_KEY, type Place } from '@/lib/places';
 import { linkToText } from '@/lib/textLink';
-import { WAITING_KEY, type Waiting } from '@/lib/waiting';
 import type { KansoData, Note } from '@/lib/types';
 
 const END_ALARM = 'focus-end';
@@ -329,7 +327,6 @@ function wakeDue(): Promise<void> {
 }
 
 async function doWakeDue() {
-  if (!(await loadUser())) return;
   for (const { tab, tabId } of await wakeTabs()) {
     await browser.notifications.create(`snooze:${tabId ?? ''}`, {
       type: 'basic',
@@ -444,7 +441,6 @@ async function clearOldPlanNotices(data: KansoData) {
 
 async function onNotificationButton(id: string, button: number) {
   const [kind, value = ''] = id.split(':');
-  if (!(await loadUser())) return;
   if (kind === 'plan') await updateData((d) => (button === 0 ? startBox(d, value) : remindAgain(d, value, REMIND_MINUTES)));
   else if (kind === 'task') {
     await updateData((d) => {
@@ -547,7 +543,7 @@ async function flashBadge() {
 }
 
 /**
- * Browsers let content scripts read an extension's storage, and with it the sign-in and all notes, unless told not to.
+ * Browsers let content scripts read an extension's storage, and with it all notes, unless told not to.
  * Kanso's own never do: they ask this worker. Firefox may not have this setting.
  */
 async function lockStorage() {
@@ -565,13 +561,12 @@ export default defineBackground(() => {
     setupContextMenus();
     await ensureAlarms();
     if (reason === 'install') await welcome();
-    // Pick up account fields this version added, such as the profile picture.
-    if (reason === 'update') await refreshSession();
+    // The test versions before 1.0.0 had a Google sign-in. Remove what it left behind.
+    if (reason === 'update') await browser.storage.local.remove('kanso_auth');
   });
 
   browser.runtime.onStartup.addListener(async () => {
     await ensureAlarms();
-    await refreshSession();
     await pullSync();
     await syncAll();
     await wakeDue();
@@ -685,29 +680,6 @@ function notifyOpen(title: string, message: string) {
   return browser.notifications.create('open:', { type: 'basic', iconUrl: browser.runtime.getURL('/icon/128.png'), title, message });
 }
 
-/** Google's window closes the popup, so after signing in from there bring it back, or say how it went. */
-async function signInFromPopup() {
-  let failed = '';
-  try {
-    await signIn();
-  } catch (e) {
-    failed = e instanceof Error ? e.message : String(e);
-    // Nothing to finish, so the popup must not ask again the next time it opens.
-    await browser.storage.session.remove(WAITING_KEY);
-  }
-  if (!(await popupIsOpen())) {
-    // The browser window needs a moment to come back to the front.
-    let opened = false;
-    for (let i = 0; i < 4 && !opened && !failed; i++) {
-      await new Promise((resolve) => setTimeout(resolve, 250));
-      opened = await openPopup();
-    }
-    if (failed && failed !== SIGN_IN_CANCELLED) await notifyOpen("Sign-in didn't finish", failed);
-    else if (!failed && !opened) await notifyOpen("You're signed in", "Click Kanso's icon in the toolbar to go on.");
-  }
-  if (failed) throw new Error(failed);
-}
-
 async function popupIsOpen(): Promise<boolean> {
   return (await browser.runtime.getContexts({ contextTypes: ['POPUP' as Browser.runtime.ContextType] })).length > 0;
 }
@@ -771,7 +743,7 @@ async function openPalette(tab?: Browser.tabs.Tab) {
 
 /** `inPage`: the palette is drawn on a web page. That page can see which pictures load, so it gets no icons of other tabs. */
 async function paletteData(windowId: number | undefined, inPage: boolean): Promise<PaletteData> {
-  const [data, user, tabs] = await Promise.all([loadData(), loadUser(), browser.tabs.query({})]);
+  const [data, tabs] = await Promise.all([loadData(), browser.tabs.query({})]);
   const self = browser.runtime.getURL('/');
   // Private tabs show only in the palette of a private window.
   const isPrivate = windowId !== undefined && !!(await browser.windows.get(windowId).catch(() => null))?.incognito;
@@ -815,7 +787,6 @@ async function paletteData(windowId: number | undefined, inPage: boolean): Promi
     stickyNotes: !data.notes.some((n) => n.pin) ? 'none' : (await loadNotesHidden()) ? 'hidden' : 'shown',
     focusActive: data.focusState.isActive,
     locked: isBlocking(data.focusState) && data.focusConfig.strictMode,
-    signedIn: !!user,
     theme: data.settings.theme,
   };
 }
@@ -873,11 +844,6 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, p
       await updateData((d) => ({ ...d, corralTabs: d.corralTabs.filter((t) => t.url !== url || t.archivedAt !== archivedAt) }));
       return { ok: true };
     }
-    case 'sign-in':
-      // The popup, or the window that stands in for it, shows the sign-in panel when it opens.
-      await browser.storage.session.set({ [WAITING_KEY]: 'copy' satisfies Waiting });
-      await showKanso();
-      return { ok: true };
     case 'run-routine':
       return { ok: true, count: await runRoutine(action.id, windowId) };
     case 'sticky-note': {
@@ -910,14 +876,6 @@ async function runPalette(action: PaletteAction, windowId: number | undefined, p
 async function handle(msg: Message, sender: Browser.runtime.MessageSender): Promise<MessageResult | PaletteData | NotesHere | SnippetsHere | FeedsHere | string> {
   try {
     if (!mayAsk(msg.type, sender)) return { ok: false, error: 'Not allowed from here.' };
-    if (msg.type === 'sign-in') {
-      await (sender.url?.startsWith(browser.runtime.getURL('/popup.html')) ? signInFromPopup() : signIn());
-      return { ok: true };
-    }
-    if (msg.type === 'sign-out') {
-      await signOut();
-      return { ok: true };
-    }
     if (msg.type === 'snippets-here') {
       const { settings, snippets } = await loadData();
       return { snippets: settings.snippetsEnabled ? snippets : [] };

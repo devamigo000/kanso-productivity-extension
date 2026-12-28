@@ -12,6 +12,4 @@ npm run build:firefox
 
 The add-on is in `.output/firefox-mv3`. `npm run zip:firefox` also makes the zip.
 
-`.env` holds the address and the publishable key of the server that runs Google sign-in. Both are public and end up in the built add-on. The build stops without them.
-
-The code is bundled and minified by WXT (Vite). It isn't obfuscated, and nothing is loaded from a server at run time. `innerHTML` in the built files comes from React's own code; Kanso's source never sets it.
+The code is bundled and minified by WXT (Vite). It isn't obfuscated, and no code is loaded from a server. `innerHTML` in the built files comes from React's own code; Kanso's source never sets it.

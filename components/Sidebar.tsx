@@ -1,7 +1,6 @@
 import type { IconName } from '@/lib/icons';
 import type { Tab } from '@/lib/places';
 import { useView } from '@/lib/view';
-import { Account } from './Account';
 import { Icon } from './Icon';
 
 const NAV: { tab: Tab; label: string; icon: IconName }[] = [
@@ -46,7 +45,6 @@ export function Sidebar() {
           );
         })}
       </nav>
-      <Account />
     </aside>
   );
 }

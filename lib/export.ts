@@ -83,7 +83,7 @@ function download(filename: string, content: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Download everything as a file. Callers check for an account first (`lib/signIn.ts`). */
+/** Download everything as a file. */
 export function exportData(data: KansoData, format: 'json' | 'markdown') {
   const stamp = new Date().toISOString().slice(0, 10);
   if (format === 'json') download(`kanso-backup-${stamp}.json`, exportJson(data), 'application/json');

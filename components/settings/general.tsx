@@ -1,24 +1,25 @@
 /** What belongs to no other tab: backups and help. */
 import { useRef, useState } from 'react';
 import { Button, Section } from '@/components/ui';
-import { parseImport } from '@/lib/export';
+import { exportData, parseImport } from '@/lib/export';
 import { inPopup, openFileWindow } from '@/lib/files';
 import { DOCS_URL } from '@/lib/links';
-import { ifSignedIn } from '@/lib/signIn';
 import { saveData } from '@/lib/storage';
+import { pickData, useKanso } from '@/lib/store';
 import type { KansoData } from '@/lib/types';
 import { useSettingsLock } from './Locked';
 
 export function DataSettings() {
+  const download = (format: 'json' | 'markdown') => exportData(pickData(useKanso.getState()), format);
   return (
     <Section
       id="data"
       title="Your data"
-      description="Your tabs, tasks and notes are stored on this device. Export a backup, or import one to move your data to another browser. Exporting asks you to sign in with Google."
+      description="Your tabs, tasks and notes are stored on this device. Export a backup, or import one to move your data to another browser."
     >
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => ifSignedIn('json')}>Export JSON</Button>
-        <Button onClick={() => ifSignedIn('markdown')}>Export Markdown</Button>
+        <Button onClick={() => download('json')}>Export JSON</Button>
+        <Button onClick={() => download('markdown')}>Export Markdown</Button>
         <ImportData />
       </div>
     </Section>

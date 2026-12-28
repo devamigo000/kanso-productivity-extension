@@ -37,7 +37,7 @@ export function FocusSettings() {
         />
       </div>
       <p className="mt-1 text-xs text-muted">
-        While a focus session or schedule is blocking sites, you have to type a sentence to stop it early, change these settings or log out. It can't stop you from
+        While a focus session or schedule is blocking sites, you have to type a sentence to stop it early or change these settings. It can't stop you from
         turning Kanso off in your browser.
       </p>
     </Section>

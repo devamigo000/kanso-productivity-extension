@@ -18,7 +18,6 @@ If a task fits none of these, use `sonnet`. If it spans two rows, use the higher
 ### Always opus
 
 - `entrypoints/background.ts`
-- Sign-in: `lib/auth.ts`
 - Saved data: `lib/types.ts`, `lib/storage.ts`, `lib/store.ts`, `lib/sync.ts`, and import in `lib/export.ts`
 - Blocking, timer and time limits: `lib/blocking.ts`, `lib/focus.ts`, `lib/schedule.ts`, `lib/pause.ts`, `lib/usage.ts`, `lib/history.ts`
 - Scripts that run on other people's pages: `entrypoints/feeds.ts`, `entrypoints/snippets.ts`, `entrypoints/palette.tsx`, `entrypoints/sticky.ts`, `lib/feeds.ts`, `lib/feedSites.ts`
@@ -38,28 +37,28 @@ If a task fits none of these, use `sonnet`. If it spans two rows, use the higher
 
 ## Code rules
 
-- All saved data is one `KansoData` object. Read and write it through `lib/storage.ts`, or `useKanso().update` in UI code. Only the sign-in session, sync bookkeeping, daily usage, the weekly report (`lib/history.ts`) and session-only state have their own keys.
+- All saved data is one `KansoData` object. Read and write it through `lib/storage.ts`, or `useKanso().update` in UI code. Only sync bookkeeping, daily usage, the weekly report (`lib/history.ts`) and session-only state have their own keys.
 - A new top-level field in `KansoData` also goes in `DEFAULT_DATA` and in `pickData` in `lib/store.ts`; without `pickData`, UI saves drop it. A new nested object needs its own merge in `withDefaults`. Users' existing data must still load after an update.
 - Strict mode: anything new that stops blocking or loosens it must go through `StrictChallenge` or sit inside `Lockable` (`components/settings/Locked.tsx`).
 - Everything is in the popup, in `components/App.tsx`: one tab per part, with that part's settings as the last view inside its tab. Don't add full pages or a general settings list. Open a place with `go()` from `lib/view.ts`, or `openKanso()` in the background.
 - The popup closes with a click beside it, a permission prompt or a file picker. Save before asking for access, and pick files through `lib/files.ts`.
-- Everything works signed out. Only taking content out of Kanso needs an account: exports, copying a snippet, and copying text from its pages. A new copy or download button checks for one through `lib/signIn.ts`, and goes in `lib/waiting.ts`.
 - Change data with pure functions of the form `(data) => newData`, as in `lib/data.ts`.
 - The background worker can stop at any time. Use `browser.alarms` for anything that must happen later, and keep state in storage, not in variables.
 - Use `browser.*`, not `chrome.*`. Check that an API exists in Firefox before relying on it.
 - Use the theme colors from `assets/tailwind.css` (`bg-surface`, `text-fg`, `text-muted`) so Light, Dark and OLED all work. Controls need keyboard access and labels.
-- Scripts that run on web pages (`feeds`, `snippets`, `sticky`, `palette`) never use `lib/storage.ts` or `lib/auth.ts`: storage is locked for them. They send a message and get only what that page needs. A new message from a page goes in `FROM_PAGES` in `lib/trust.ts` and must check what the page may see or change.
+- Scripts that run on web pages (`feeds`, `snippets`, `sticky`, `palette`) never use `lib/storage.ts`: storage is locked for them. They send a message and get only what that page needs. A new message from a page goes in `FROM_PAGES` in `lib/trust.ts` and must check what the page may see or change.
 - Text boxes drawn on web pages go through `guardTyping` in `lib/shadowInput.ts`.
 - A new saved field also goes in `lib/sanitize.ts`, or imports and sync drop it. The type check points out a missing one.
 - A new server or outside resource also goes in the Content Security Policy in `wxt.config.ts`.
-- No analytics or remote code. The only outside server is Supabase Auth, for the Google sign-in (`lib/auth.ts`).
+- No analytics, remote code or outside server.
 - Give site access back only through `releaseAccess` in `lib/access.ts`, because several features can share one site's access.
 - Ask for site access only when the user turns a feature on. A new permission also needs a reason in `store/LISTING.md` and an entry in both `store/PRIVACY.md` and `docs/privacy.html`.
 
 ## Decisions that override `prd.md`
 
 - There is no dashboard page and no New Tab override. The user asked for everything inside the popup (2026-12-26).
-- Sign-in is asked for only on copy and download, not at the start (2026-12-28).
+- There is no sign-in for now, for any feature (2026-12-28). The last version with one is commit d6fec68.
+- The first store release is 1.0.0 (2026-12-28). The test versions before it went up to 1.9.0, so commits and notes may name higher numbers.
 - Safari is on hold: it needs a Mac with Xcode and a paid Apple developer account.
 
 ## Before saying a change is done

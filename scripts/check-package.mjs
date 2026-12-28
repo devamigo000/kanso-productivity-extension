@@ -18,8 +18,8 @@ const FORBIDDEN = [
   ['a script from another website', /<script[^>]+src=["']?(?:https?:)?\/\//i],
 ];
 
-/** Whether a key is one of Supabase's that skips every access rule. */
-export function isSecretKey(key) {
+/** Whether a token is a Supabase key that skips every access rule. */
+function isSecretKey(key) {
   if (key.startsWith('sb_secret_')) return true;
   try {
     return JSON.parse(Buffer.from(key.split('.')[1] ?? '', 'base64url').toString()).role === 'service_role';

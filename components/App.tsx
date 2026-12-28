@@ -7,7 +7,6 @@ import { useKanso } from '@/lib/store';
 import { useApplyTheme } from '@/lib/theme';
 import { useNow } from '@/lib/useNow';
 import { usePopupSize } from '@/lib/usePopupSize';
-import { guardCopying, resumeSignIn } from '@/lib/signIn';
 import { startView, useView } from '@/lib/view';
 import { CapturePanel } from './CapturePanel';
 import { Credits } from './Credits';
@@ -26,7 +25,6 @@ import { AutoArchiveSettings, BudgetSettings, FeedSettings, SnippetSettings, Syn
 import { SoundSettings } from './settings/sounds';
 import { WorkspaceSettings } from './settings/workspaces';
 import { Sidebar } from './Sidebar';
-import { SignInDialog } from './SignInDialog';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { TodayOverview, TodaySettings } from './Today';
 import { UndoBar } from './UndoBar';
@@ -248,11 +246,8 @@ export default function App({ panel = false }: { panel?: boolean }) {
   const size = usePopupSize();
 
   useEffect(() => {
-    if (!ready) return;
-    void startView(!panel);
-    void resumeSignIn();
+    if (ready) void startView(!panel);
   }, [ready]);
-  useEffect(guardCopying, []);
 
   return (
     <div className={`flex bg-bg ${panel ? 'h-screen w-full' : ''}`} style={panel ? undefined : size}>
@@ -273,7 +268,6 @@ export default function App({ panel = false }: { panel?: boolean }) {
         </main>
         <UndoBar />
       </div>
-      <SignInDialog />
     </div>
   );
 }

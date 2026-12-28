@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { askToSignIn } from '@/lib/signIn';
 import { useView } from '@/lib/view';
 import { Palette } from './Palette';
 
@@ -25,7 +24,7 @@ export function SearchButton({ className = '' }: { className?: string }) {
           className="fixed inset-0 z-10 flex items-start justify-center bg-black/40 p-2 sm:pt-[12vh]"
           onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}
         >
-          <Palette onClose={() => setOpen(false)} windowId={windowId} onOpen={go} onSignIn={() => askToSignIn('copy')} />
+          <Palette onClose={() => setOpen(false)} windowId={windowId} onOpen={go} />
         </div>
       )}
     </>
