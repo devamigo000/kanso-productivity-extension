@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { addNote } from '@/lib/data';
 import { hostOf } from '@/lib/domains';
 import type { NoteColor } from '@/lib/noteColors';
-import type { TakenTime } from '@/lib/noteVideos';
+import { offersTime, type TakenTime } from '@/lib/noteVideos';
 import { requestNoteAccess } from '@/lib/notes';
 import { useKanso } from '@/lib/store';
 import { addVideoLine, formatVideoTime, pageVideo, VIDEO_TICK_MS, type PageVideo } from '@/lib/video';
@@ -13,11 +13,11 @@ import { ChecklistButton, ColorField, WhereField, type Where } from './NoteField
 import { WhenPicker } from './WhenPicker';
 import { Button, inputClass } from './ui';
 
-/** The video in a tab. null if it has none or an advert is playing, or if the browser doesn't let Kanso look at the page. */
+/** The YouTube video in a tab. null if it has none or an advert is playing, or if the browser doesn't let Kanso look at the page. */
 async function readVideo(tabId: number): Promise<PageVideo | null> {
   const [found] = await browser.scripting.executeScript({ target: { tabId }, func: pageVideo }).catch(() => []);
   const video = found?.result as PageVideo | null | undefined;
-  return video && !video.ad ? video : null;
+  return offersTime(video) && !video.ad ? video : null;
 }
 
 /** The time of the video in a tab, kept up to date while it plays. */

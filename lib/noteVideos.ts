@@ -1,7 +1,7 @@
 /** Which video each time in a note belongs to, so that a time never moves another video. */
 import { canPin, pageKey } from './notes';
 import type { Note, NoteVideo } from './types';
-import { VIDEO_TIME } from './video';
+import { VIDEO_TIME, type PageVideo } from './video';
 
 /** A video a time was taken from, before the time has its place in a note. */
 export type TakenTime = Pick<NoteVideo, 'time' | 'url' | 'title'>;
@@ -26,6 +26,9 @@ export function youtubeId(url: string | undefined): string | null {
   }
   return id && /^[\w-]{6,20}$/.test(id) ? id : null;
 }
+
+/** Whether to offer a video's time for a note. Other sites have videos nobody takes notes on, such as WhatsApp's status clips. */
+export const offersTime = (video: PageVideo | null | undefined): video is PageVideo => !!video && !!youtubeId(video.url);
 
 export const onYoutube = (url: string) => /(^|\.)(youtube\.com|youtu\.be)$/.test(new URL(url).hostname);
 

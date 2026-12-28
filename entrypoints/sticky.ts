@@ -7,7 +7,7 @@ import { ICONS, type IconName } from '@/lib/icons';
 import { checklistItem, checklistProgress, toggleChecklist } from '@/lib/checklist';
 import { NOTES_CHANGED, send, type Message, type NotesHere } from '@/lib/messages';
 import { guardTyping } from '@/lib/shadowInput';
-import { videoKey, youtubeId, type TakenTime, type TimeLink } from '@/lib/noteVideos';
+import { offersTime, videoKey, youtubeId, type TakenTime, type TimeLink } from '@/lib/noteVideos';
 import { createColorPicker, RAINBOW } from '@/lib/colorPicker';
 import { isPicked, NOTE_COLOR_KEYS, NOTE_COLORS, noteColor, noteLook, pickerStart, type NoteColor } from '@/lib/noteColors';
 import { addVideoLine, formatVideoTime, pageVideo, parseVideoTime, VIDEO_TICK_MS, VIDEO_TIME } from '@/lib/video';
@@ -349,7 +349,7 @@ export default defineUnlistedScript(() => {
     tools.append(...swatches, any, element('span', 'gap'));
     const addTime = button('', "Add a line with the video's time", () => {
       const video = pageVideo();
-      if (!video || video.ad) return;
+      if (!offersTime(video) || video.ad) return;
       taken.push({ time: formatVideoTime(video.seconds), url: video.url, title: video.title });
       area.value = addVideoLine(area.value, video.seconds);
       area.focus();
@@ -358,9 +358,10 @@ export default defineUnlistedScript(() => {
     }, 'time');
     const showTime = () => {
       const video = pageVideo();
-      addTime.hidden = !video;
-      addTime.disabled = !!video?.ad;
-      if (video) addTime.replaceChildren(icon('play'), video.ad ? ' Ad playing' : ` Add ${formatVideoTime(video.seconds)}`);
+      const offered = offersTime(video);
+      addTime.hidden = !offered;
+      addTime.disabled = offered && video.ad;
+      if (offered) addTime.replaceChildren(icon('play'), video.ad ? ' Ad playing' : ` Add ${formatVideoTime(video.seconds)}`);
     };
     showTime();
     tools.append(addTime);
