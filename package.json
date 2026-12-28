@@ -2,7 +2,7 @@
   "name": "kanso",
   "description": "Lightweight workspaces, focus timer and command palette",
   "private": true,
-  "version": "1.7.4",
+  "version": "1.8.0",
   "type": "module",
   "scripts": {
     "dev": "wxt",

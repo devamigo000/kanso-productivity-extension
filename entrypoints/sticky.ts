@@ -8,7 +8,8 @@ import { checklistItem, checklistProgress, toggleChecklist } from '@/lib/checkli
 import { NOTES_CHANGED, send, type Message, type NotesHere } from '@/lib/messages';
 import { guardTyping } from '@/lib/shadowInput';
 import { videoKey, youtubeId, type TakenTime, type TimeLink } from '@/lib/noteVideos';
-import { NOTE_COLOR_KEYS, NOTE_COLORS, noteColor, type NoteColor } from '@/lib/noteColors';
+import { createColorPicker, RAINBOW } from '@/lib/colorPicker';
+import { isPicked, NOTE_COLOR_KEYS, NOTE_COLORS, noteColor, noteLook, pickerStart, type NoteColor } from '@/lib/noteColors';
 import { addVideoLine, formatVideoTime, pageVideo, parseVideoTime, VIDEO_TICK_MS, VIDEO_TIME } from '@/lib/video';
 
 const HOST_ID = 'kanso-sticky-host';
@@ -27,7 +28,7 @@ const CSS = `
   max-height: calc(100vh - 32px); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
 }
 .stack:empty { display: none; }
-.card { box-sizing: border-box; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 14px rgb(0 0 0 / .18); }
+.card { box-sizing: border-box; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 14px rgb(0 0 0 / .18); }
 .moved { position: fixed; z-index: 2147483646; width: 280px; max-width: calc(100vw - 32px); }
 .note { width: 100%; padding: 8px 12px 10px; }
 .note.moved { width: 280px; }
@@ -45,7 +46,7 @@ button { font: inherit; font-size: 12px; color: var(--muted); background: none; 
 .icon { pointer-events: none; width: 14px; height: 14px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .icon.filled { fill: currentColor; }
 button:hover { color: var(--fg); }
-button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button:focus-visible, textarea:focus-visible, input:focus-visible, [role=slider]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .grip { padding: 2px 4px 2px 0; cursor: grab; }
 .pill { width: auto; max-width: 100%; padding: 5px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); }
 .pill.moved { width: auto; max-width: 280px; }
@@ -59,7 +60,8 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px
 .link .icon { width: 11px; height: 11px; margin-left: 2px; vertical-align: -1px; }
 .link { padding: 0 2px; font-size: inherit; color: var(--accent); text-decoration: underline; }
 .swatch { width: 18px; height: 18px; min-width: 0; min-height: 0; margin: 3px 2.5px; padding: 0; border: 1px solid; border-radius: 50%; }
-.swatch[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.any { border-color: var(--muted); }
+.swatch[aria-pressed=true], .any.chosen { outline: 2px solid var(--accent); outline-offset: 1px; }
 .gap { flex: 1; }
 textarea { box-sizing: border-box; width: 100%; min-height: 90px; margin-top: 4px; font: inherit; color: var(--fg); background: transparent; border: 1px solid var(--border); border-radius: 4px; padding: 6px; resize: vertical; }
 @media print { .root { display: none; } }
@@ -131,15 +133,26 @@ export default defineUnlistedScript(() => {
   };
 
   const paint = (card: HTMLElement, color: NoteColor) => {
-    const [bg, border] = NOTE_COLORS[color][dark ? 'dark' : 'light'];
+    const { bg, border, text } = noteLook(color, dark);
     card.style.setProperty('--bg', bg);
     card.style.setProperty('--border', border);
+    // Without its own text colors, a card uses those of the theme.
+    for (const name of ['fg', 'muted', 'accent'] as const) {
+      if (text) card.style.setProperty(`--${name}`, text[name]);
+      else card.style.removeProperty(`--${name}`);
+    }
   };
   /** Put a card where the user moved it. The window may be another size now, so it always stays in view. */
   const place = (card: HTMLElement, { x, y }: { x: number; y: number }) => {
     card.classList.add('moved');
     card.style.left = `max(0px, calc((100vw - 280px) * ${x}))`;
     card.style.top = `max(0px, min(calc(100vh * ${y}), calc(100vh - 40px)))`;
+  };
+  /** Bring all of a card that grew into the window. */
+  const keepInView = (card: HTMLElement) => {
+    if (!card.classList.contains('moved')) return card.scrollIntoView({ block: 'nearest' });
+    const { top, bottom } = card.getBoundingClientRect();
+    if (bottom > innerHeight) card.style.top = `${Math.max(0, top - (bottom - innerHeight) - 8)}px`;
   };
   const fraction = (value: number, size: number) => (size > 0 ? Math.min(1, Math.max(0, value / size)) : 0);
   const positionOf = (left: number, top: number) => ({ x: fraction(left, innerWidth - 280), y: fraction(top, innerHeight) });
@@ -304,16 +317,36 @@ export default defineUnlistedScript(() => {
     const tools = element('div', 'tools');
     const swatches = NOTE_COLOR_KEYS.map((key) => {
       const swatch = button('', `Make the note ${key}`, () => {
-        color = key;
-        paint(note, key);
-        for (const s of swatches) s.setAttribute('aria-pressed', String(s === swatch));
+        closePicker();
+        choose(key);
       }, 'swatch');
       swatch.style.background = NOTE_COLORS[key].light[0];
       swatch.style.borderColor = NOTE_COLORS[key].light[1];
-      swatch.setAttribute('aria-pressed', String(key === color));
       return swatch;
     });
-    tools.append(...swatches, element('span', 'gap'));
+    let picker: HTMLElement | null = null;
+    const closePicker = () => {
+      picker?.remove();
+      picker = null;
+      any.setAttribute('aria-expanded', 'false');
+    };
+    const any = button('', 'Pick any color', () => {
+      if (picker) return closePicker();
+      picker = createColorPicker({ start: pickerStart(color), onInput: choose });
+      any.setAttribute('aria-expanded', 'true');
+      note.append(picker);
+      keepInView(note);
+    }, 'swatch any');
+    any.setAttribute('aria-expanded', 'false');
+    const choose = (next: NoteColor) => {
+      color = next;
+      paint(note, next);
+      NOTE_COLOR_KEYS.forEach((key, i) => swatches[i]!.setAttribute('aria-pressed', String(key === next)));
+      any.classList.toggle('chosen', isPicked(next));
+      any.style.background = isPicked(next) ? next : RAINBOW;
+    };
+    choose(color);
+    tools.append(...swatches, any, element('span', 'gap'));
     const addTime = button('', "Add a line with the video's time", () => {
       const video = pageVideo();
       if (!video || video.ad) return;
@@ -342,7 +375,10 @@ export default defineUnlistedScript(() => {
     bar.append(button('Cancel', 'Cancel editing', stop), button('Save', 'Save note', save));
     note.append(area, tools);
     // After it is on the page.
-    queueMicrotask(() => area.focus());
+    queueMicrotask(() => {
+      keepInView(note);
+      area.focus();
+    });
   };
 
   const enlarge = (id: string | null) => {

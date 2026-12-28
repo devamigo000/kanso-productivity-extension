@@ -49,7 +49,7 @@ CAPTURE IN TWO CLICKS
 • Right-click selected text to save it as a highlight with its source link
 • Click a highlight's link to go back to the page, right at the saved text
 • Add tasks and notes from the popup, save the current page, and click any of them for a larger view
-• Sticky notes: put a note on a page, a section, several sites or every website, with checklists, colors, reminders and times that open the right video at that moment
+• Sticky notes: put a note on a page, a section, several sites or every website, with checklists, any color you like, reminders and times that open the right video at that moment
 • Set a reminder on any task or note
 • Text snippets: type /sig or /standup in any text box to expand templates with {{date}}, {{time}} and {{clipboard}}
 

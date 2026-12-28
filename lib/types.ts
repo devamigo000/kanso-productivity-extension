@@ -80,7 +80,7 @@ export interface Note {
   places?: string[];
   /** Show the card only while a focus session runs. */
   focusOnly?: boolean;
-  /** Missing means yellow. */
+  /** A ready-made color or any other, as #rrggbb. Missing means yellow. */
   color?: NoteColor;
   /** Where the user moved the card, as fractions of the window. Missing means the corner. */
   position?: { x: number; y: number };

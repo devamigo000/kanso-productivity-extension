@@ -1,8 +1,9 @@
 /** The parts of a note form shared by new sticky notes and saved ones. */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { checklistItem, tickItem, toggleChecklist } from '@/lib/checklist';
+import { createColorPicker, RAINBOW } from '@/lib/colorPicker';
 import { hostOf } from '@/lib/domains';
-import { NOTE_COLOR_KEYS, NOTE_COLORS, noteColor, type NoteColor } from '@/lib/noteColors';
+import { isPicked, NOTE_COLOR_KEYS, NOTE_COLORS, noteColor, pickerStart, type NoteColor } from '@/lib/noteColors';
 import { parsePlaces, sectionOf } from '@/lib/notes';
 import type { Note } from '@/lib/types';
 import { Icon } from './Icon';
@@ -91,25 +92,60 @@ export function WhereField({ url, where, onChange, saved = false }: WhereFieldPr
   );
 }
 
+/** The ready-made colors, and a button that opens a picker for any other. */
 export function ColorField({ color, onChange }: { color?: NoteColor; onChange: (color: NoteColor) => void }) {
+  const [picking, setPicking] = useState(false);
+  const chosen = noteColor(color);
+  const picked = isPicked(chosen);
   return (
-    <div className="flex gap-1" role="radiogroup" aria-label="Note color" onKeyDown={moveWithArrows}>
-      {NOTE_COLOR_KEYS.map((c) => (
+    <div className={`flex flex-col gap-1.5 ${picking ? 'w-full' : ''}`}>
+      <div className="flex gap-1">
+        <div className="flex gap-1" role="radiogroup" aria-label="Note color" onKeyDown={moveWithArrows}>
+          {NOTE_COLOR_KEYS.map((c, i) => (
+            <button
+              key={c}
+              type="button"
+              role="radio"
+              aria-checked={chosen === c}
+              tabIndex={chosen === c || (picked && i === 0) ? 0 : -1}
+              aria-label={c}
+              title={c}
+              onClick={() => {
+                setPicking(false);
+                onChange(c);
+              }}
+              className={`size-6 rounded-full border ${chosen === c ? 'ring-2 ring-accent' : ''}`}
+              style={{ background: NOTE_COLORS[c].light[0], borderColor: NOTE_COLORS[c].light[1] }}
+            />
+          ))}
+        </div>
         <button
-          key={c}
           type="button"
-          role="radio"
-          aria-checked={noteColor(color) === c}
-          tabIndex={noteColor(color) === c ? 0 : -1}
-          aria-label={c}
-          title={c}
-          onClick={() => onChange(c)}
-          className={`size-6 rounded-full border ${noteColor(color) === c ? 'ring-2 ring-accent' : ''}`}
-          style={{ background: NOTE_COLORS[c].light[0], borderColor: NOTE_COLORS[c].light[1] }}
+          aria-label={picked ? `Your color ${chosen}. Change it` : 'Pick any color'}
+          aria-expanded={picking}
+          title={picked ? 'Change your color' : 'Pick any color'}
+          onClick={() => setPicking(!picking)}
+          className={`size-6 rounded-full border border-field ${picked ? 'ring-2 ring-accent' : ''}`}
+          style={{ background: picked ? chosen : RAINBOW }}
         />
-      ))}
+      </div>
+      {picking && <ColorPicker start={pickerStart(chosen)} onChange={onChange} />}
     </div>
   );
+}
+
+function ColorPicker({ start, onChange }: { start: `#${string}`; onChange: (color: NoteColor) => void }) {
+  const place = useRef<HTMLDivElement>(null);
+  const latest = useRef(onChange);
+  latest.current = onChange;
+  useEffect(() => {
+    // Made once: it keeps its own place while the note is saved with each new color.
+    const picker = createColorPicker({ start, onChange: (color) => latest.current(color) });
+    place.current?.append(picker);
+    picker.scrollIntoView({ block: 'nearest' });
+    return () => picker.remove();
+  }, []);
+  return <div ref={place} className="w-64 max-w-full rounded-lg border border-border bg-surface text-fg" />;
 }
 
 export function ChecklistButton({ text, onChange }: { text: string; onChange: (text: string) => void }) {

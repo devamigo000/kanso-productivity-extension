@@ -120,7 +120,7 @@ function cleanNote(r: Raw): Full<Note> | null {
     pin: oneOf(r.pin, ['page', 'site', 'places', 'everywhere']),
     places: Array.isArray(r.places) ? texts(r.places, normalizePlace) : undefined,
     focusOnly: flag(r.focusOnly),
-    color: r.color === undefined ? undefined : noteColor(text(r.color)),
+    color: r.color === undefined ? undefined : noteColor(r.color),
     position: cleanPosition(r.position),
     minimized: flag(r.minimized),
     remindAt: number(r.remindAt),
