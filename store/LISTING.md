@@ -7,8 +7,8 @@ Copy each field into the Developer Dashboard.
 **Name:** Kanso: Site Blocker & Day Planner
 (from `name` in `wxt.config.ts`; the short name is Kanso)
 
-**Summary (max 132 characters):**
-Focus timer, site blocking, day planner, tab sessions, sticky notes, snippets and universal search. Your data stays on your device.
+**Summary (max 132 characters):** the form takes it from `description` in `wxt.config.ts`, so there is nothing to type:
+Focus timer, site blocking, tab sessions, quick capture, snippets and a command palette. Your data stays on your device.
 
 **Category:** Productivity → Workflow & Planning
 
@@ -82,11 +82,16 @@ Developed by algoMigo.
 - Icon: `store/icon-128.png`
 - Screenshots (1280×800): `1-focus.png`, `2-sessions.png`, `3-command-palette.png`, `4-capture.png` and `5-today.png` in `store/screenshots/`
 - Small promo tile (440×280): `store/promo-tile-440x280.png`
+- Marquee promo tile (1400×560): `store/marquee-1400x560.png`
+
+**Homepage URL:** https://devamigo000.github.io/kanso-productivity-extension/
+**Support URL:** https://github.com/devamigo000/kanso-productivity-extension/issues
+**Mature content:** No
 
 ## Privacy practices tab
 
 **Single purpose:**
-Kanso helps users stay focused and organized while browsing: a focus timer with site blocking, saving, snoozing and restoring tabs, capturing notes and tasks and showing them on the pages they belong to, and a keyboard command palette to reach these actions.
+Kanso helps people stay focused on their planned work in the browser. It blocks the distracting sites the user lists while a focus timer or schedule runs. Everything else in it supports that: planning the day's tasks, putting away tabs that aren't needed now, and noting a thought or a page so the user can go back to work.
 
 **Permission justifications:**
 - **tabs:** Read titles and URLs of open tabs to save them as sessions and to list them in the command palette; close, snooze and reopen tabs and find duplicates on the user's request; open the pages of a work routine without opening one twice; tell whether the current page has one of the user's sticky notes; count time on sites with a daily limit and, only if the user turns it on, time per site for the weekly report.
@@ -105,8 +110,8 @@ Kanso helps users stay focused and organized while browsing: a focus timer with 
 - **Optional clipboardRead:** Requested only if the user allows the {{clipboard}} snippet placeholder.
 - **Remote code:** No, Kanso does not use remote code. All code is in the package.
 
-**Data usage:** Check **Web history** (saved tab addresses and the optional time per site). Google's policy also covers data that is only stored locally. Nothing is sent to the developer; everything stays in local extension storage, and optional sync uses the browser's own sync storage.
-Certify: data is not sold, not used for unrelated purposes, not used for creditworthiness.
+**Data usage:** Tick **Web history** (saved tab addresses and the optional time per site) and **Website content** (text the user saves from a page as a highlight). Leave the rest unticked. Nothing is sent to the developer, but Google's policy also covers data that is only stored on the device.
+Certify: tick all three statements (data isn't sold or passed on, isn't used for unrelated purposes, isn't used for creditworthiness).
 
 **Privacy policy URL:** https://devamigo000.github.io/kanso-productivity-extension/privacy.html (source: `docs/privacy.html`; keep it in step with `store/PRIVACY.md`)
 
@@ -115,7 +120,8 @@ Certify: data is not sold, not used for unrelated purposes, not used for creditw
 2. The privacy policy is live on GitHub Pages (see the URL above)
 3. Run `npm run zip` and upload `.output/kanso-<version>-chrome.zip`. Don't upload a zip from `docs/downloads/`: those carry the website's fixed extension ID
 4. Fill in the Store listing and Privacy practices tabs from this file
-5. Distribution: Public, all regions; then Submit for review
+5. On the Settings page, add the publisher's contact email and open the link in the message Google sends to verify it. The address shows on the public listing, so don't put it in this file
+6. Distribution: Public, all regions; then Submit for review
 
 ## Firefox (addons.mozilla.org)
 1. Under data collection, Firefox shows "none": it comes from `data_collection_permissions` in `wxt.config.ts`.
