@@ -190,7 +190,7 @@ Press `Alt+Shift+S` on any page, right-click and choose **Add sticky note to thi
 - **Checklists:** press **Checklist** to turn each line into a box you can tick on the page.
 - **Focus notes:** tick **Only during focus sessions** to see a note only while the timer runs.
 - **On the page:** click a note to read it in a larger view, drag it anywhere, edit, minimize or delete it, or press **+** to add another.
-- **Any color:** pick one of five ready-made colors, or press the rainbow circle for a color picker. Drag to the shade you want, or type a color code such as `#ff8800`. The text turns dark or light by itself so it stays readable, and your color looks the same in every theme.
+- **Any color:** pick one of five ready-made colors, or press the rainbow circle for a color picker. Drag to the shade you want, or type a color code such as `#ff8800`. Click anywhere else to close the picker. The text turns dark or light by itself so it stays readable, and your color looks the same in every theme.
 
 ![A note on a web page with the color picker open, with a shade area, a hue bar and a color code](docs/assets/screens/sticky-color.png)
 

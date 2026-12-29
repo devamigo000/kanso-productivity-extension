@@ -18,6 +18,30 @@ interface Options {
   onChange?: (color: Hex) => void;
 }
 
+/**
+ * Calls `close` once the user clicks beside all of `inside`. In a note on a web page, pass its shadow root too: from
+ * outside, everything in it looks like one element. Returns a function that stops waiting.
+ */
+export function onClickOutside(inside: Element[], close: () => void, shadow?: ShadowRoot): () => void {
+  let startedOutside = false;
+  const watch = (e: Event) => {
+    const path = e.composedPath();
+    if (shadow && e.currentTarget !== shadow && path.includes(shadow.host)) return;
+    const outside = !path.some((el) => inside.includes(el as Element));
+    if (e.type === 'pointerdown') startedOutside = outside;
+    // Not before the click is over: closing moves what is below, and the click would miss it. A drag that starts in
+    // the picker may end beside it.
+    else if (startedOutside && outside) {
+      stop();
+      close();
+    }
+  };
+  const places = shadow ? [window, shadow] : [window];
+  const stop = () => places.forEach((place) => ['pointerdown', 'click'].forEach((type) => place.removeEventListener(type, watch, true)));
+  places.forEach((place) => ['pointerdown', 'click'].forEach((type) => place.addEventListener(type, watch, true)));
+  return stop;
+}
+
 const clamp = (value: number, max = 1) => Math.min(max, Math.max(0, value));
 
 export function createColorPicker({ start, onInput, onChange }: Options): HTMLElement {

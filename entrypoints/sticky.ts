@@ -8,7 +8,7 @@ import { checklistItem, checklistProgress, toggleChecklist } from '@/lib/checkli
 import { NOTES_CHANGED, send, type Message, type NotesHere } from '@/lib/messages';
 import { guardTyping } from '@/lib/shadowInput';
 import { offersTime, videoKey, youtubeId, type TakenTime, type TimeLink } from '@/lib/noteVideos';
-import { createColorPicker, RAINBOW } from '@/lib/colorPicker';
+import { createColorPicker, onClickOutside, RAINBOW } from '@/lib/colorPicker';
 import { isPicked, NOTE_COLOR_KEYS, NOTE_COLORS, noteColor, noteLook, pickerStart, type NoteColor } from '@/lib/noteColors';
 import { addVideoLine, formatVideoTime, pageVideo, parseVideoTime, VIDEO_TICK_MS, VIDEO_TIME } from '@/lib/video';
 
@@ -292,11 +292,13 @@ export default defineUnlistedScript(() => {
     area.placeholder = 'Ctrl+Enter to save';
     area.setAttribute('aria-label', 'Note text');
     const stop = () => {
+      closePicker();
       editing = null;
       void refresh();
     };
     const save = () => {
       const content = area.value.trim();
+      closePicker();
       editing = null;
       // In a note with no video yet, times the user typed are about the one they are watching.
       const known = taken.length || n.times.some(Boolean) || (n.id === NEW && youtubeId(startedAt));
@@ -325,7 +327,9 @@ export default defineUnlistedScript(() => {
       return swatch;
     });
     let picker: HTMLElement | null = null;
+    let stopWaiting = () => {};
     const closePicker = () => {
+      stopWaiting();
       picker?.remove();
       picker = null;
       any.setAttribute('aria-expanded', 'false');
@@ -335,6 +339,7 @@ export default defineUnlistedScript(() => {
       picker = createColorPicker({ start: pickerStart(color), onInput: choose });
       any.setAttribute('aria-expanded', 'true');
       note.append(picker);
+      stopWaiting = onClickOutside([picker, any], closePicker, shadow);
       keepInView(note);
     }, 'swatch any');
     any.setAttribute('aria-expanded', 'false');

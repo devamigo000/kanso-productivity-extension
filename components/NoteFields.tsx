@@ -1,7 +1,7 @@
 /** The parts of a note form shared by new sticky notes and saved ones. */
 import { useEffect, useRef, useState } from 'react';
 import { checklistItem, tickItem, toggleChecklist } from '@/lib/checklist';
-import { createColorPicker, RAINBOW } from '@/lib/colorPicker';
+import { createColorPicker, onClickOutside, RAINBOW } from '@/lib/colorPicker';
 import { hostOf } from '@/lib/domains';
 import { isPicked, NOTE_COLOR_KEYS, NOTE_COLORS, noteColor, pickerStart, type NoteColor } from '@/lib/noteColors';
 import { parsePlaces, sectionOf } from '@/lib/notes';
@@ -95,6 +95,9 @@ export function WhereField({ url, where, onChange, saved = false }: WhereFieldPr
 /** The ready-made colors, and a button that opens a picker for any other. */
 export function ColorField({ color, onChange }: { color?: NoteColor; onChange: (color: NoteColor) => void }) {
   const [picking, setPicking] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const picker = useRef<HTMLDivElement>(null);
+  useEffect(() => (picking ? onClickOutside([picker.current!, opener.current!], () => setPicking(false)) : undefined), [picking]);
   const chosen = noteColor(color);
   const picked = isPicked(chosen);
   return (
@@ -120,6 +123,7 @@ export function ColorField({ color, onChange }: { color?: NoteColor; onChange: (
           ))}
         </div>
         <button
+          ref={opener}
           type="button"
           aria-label={picked ? `Your color ${chosen}. Change it` : 'Pick any color'}
           aria-expanded={picking}
@@ -129,7 +133,11 @@ export function ColorField({ color, onChange }: { color?: NoteColor; onChange: (
           style={{ background: picked ? chosen : RAINBOW }}
         />
       </div>
-      {picking && <ColorPicker start={pickerStart(chosen)} onChange={onChange} />}
+      {picking && (
+        <div ref={picker} className="w-64 max-w-full rounded-lg border border-border bg-surface text-fg">
+          <ColorPicker start={pickerStart(chosen)} onChange={onChange} />
+        </div>
+      )}
     </div>
   );
 }
@@ -145,7 +153,7 @@ function ColorPicker({ start, onChange }: { start: `#${string}`; onChange: (colo
     picker.scrollIntoView({ block: 'nearest' });
     return () => picker.remove();
   }, []);
-  return <div ref={place} className="w-64 max-w-full rounded-lg border border-border bg-surface text-fg" />;
+  return <div ref={place} />;
 }
 
 export function ChecklistButton({ text, onChange }: { text: string; onChange: (text: string) => void }) {
