@@ -61,7 +61,7 @@ export default defineConfig({
       name: 'Kanso: Site Blocker & Day Planner',
       short_name: 'Kanso',
       ...(download && !firefox && { key: DOWNLOAD_KEY }),
-      description: 'Focus timer, site blocking, tab sessions, quick capture, snippets and a command palette. Your data stays on your device.',
+      description: 'Focus timer, site blocking, tab sessions, quick capture, snippets and a command palette. Your data is stored locally by default.',
       // The dev server loads scripts from localhost, so only builds are locked down.
       ...(command === 'build' && { content_security_policy: { extension_pages: contentSecurityPolicy } }),
       // The first version with everything Kanso uses, including 30-second alarms.

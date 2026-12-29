@@ -322,13 +322,20 @@ export function SnippetSettings() {
   );
 }
 
+/** Whose account carries the sync, by the browser this build is for. */
+const SYNC_ACCOUNT = import.meta.env.FIREFOX
+  ? 'Firefox syncs selected settings and snippets through your Mozilla account'
+  : import.meta.env.BROWSER === 'edge'
+    ? 'Edge syncs selected settings and snippets through your Microsoft account'
+    : 'Chrome syncs selected settings and snippets through your Google account';
+
 export function SyncSettings() {
   const { settings, update } = useKanso();
   return (
     <Section
       id="sync"
       title="Sync across browsers"
-      description="Sync your theme, timer settings, blocked sites, schedules, pause list, time limits, feed settings and snippets through your browser account. Sessions, tasks and notes stay on this device; use export to move them."
+      description={`Kanso stores your data locally by default. If you turn this on, ${SYNC_ACCOUNT}: your theme, timer settings, blocked sites, schedules, pause list, time limits, feed settings and snippets. Kanso's developer does not receive that data. Sessions, tasks and notes are never synced; use export to move them.`}
     >
       <div className="flex items-center justify-between text-sm">
         <span>Sync settings and snippets</span>

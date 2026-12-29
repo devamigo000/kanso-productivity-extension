@@ -30,18 +30,18 @@
     <div class="wrap">
       <article>
         <h1>Privacy policy</h1>
-        <p class="updated">Last updated: December 28, 2026</p>
+        <p class="updated">Last updated: December 29, 2026</p>
 
         <p class="summary">Your tabs, tasks and notes stay on your device. Kanso has no account, no analytics and no ads.</p>
 
-        <p>Kanso is a browser extension for managing tabs, focusing and capturing notes. It keeps what you save on your device. Using Kanso is also covered by our <a href="terms.html">terms and conditions</a>.</p>
+        <p>Kanso is a browser extension for managing tabs, focusing and capturing notes. Kanso stores your data locally by default. If you enable Sync across browsers, Chrome syncs selected settings and snippets through your Google account. Kanso's developer does not receive that data. In Firefox, sync uses your Mozilla account, and in Edge, your Microsoft account. Using Kanso is also covered by our <a href="terms.html">terms and conditions</a>.</p>
 
         <h2>No account</h2>
-        <p>Kanso has no account and no sign-in, and it sends nothing about you to the developer or to any server. The use of all user data complies with the Limited Use requirements of the <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">Chrome Web Store User Data Policy</a>.</p>
+        <p>Kanso has no account and no sign-in, and Kanso's developer does not receive any of your data. The use of all user data complies with the Limited Use requirements of the <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">Chrome Web Store User Data Policy</a>.</p>
         <p>The test versions offered on this website before the first release could sign you in with Google. If you did, your name, email address, profile picture link, Google account ID and sign-in records are still stored with Supabase, the service that ran the sign-in. They are no longer used. Updating Kanso removes the sign-in from your browser. To have the account deleted, use the contact below.</p>
 
         <h2>What Kanso stores</h2>
-        <p>Kanso stores the following on your device only, using your browser's local extension storage:</p>
+        <p>Kanso stores the following on your device, using your browser's local extension storage. Only the parts listed under "Sync across browsers" are ever synced, and only if you turn sync on:</p>
         <ul>
           <li>Saved tab sessions (page titles, URLs and site icons) and the workspaces you group them into</li>
           <li>Tasks, notes and highlights you save, including reminder times, what you note about a task (whether it's important or urgent, why, and a first step), the address of the page they came from and whether to show them there</li>
@@ -56,10 +56,13 @@
           <li>If you turn on time per site for the weekly report: the name of each site you visit (like example.com, never the full page address) and how long you spent there, kept for 14 days. This is off by default, skips private windows, and can be deleted in the Report tab under Settings</li>
         </ul>
 
+        <h2>Sync across browsers</h2>
+        <p>Kanso stores your data locally by default. If you enable Sync across browsers, Chrome syncs selected settings and snippets through your Google account. Kanso's developer does not receive that data. In Firefox, sync uses your Mozilla account, and in Edge, your Microsoft account.</p>
+        <p>Sync is off until you turn it on. It covers your settings, blocked sites, schedules, pause list, time limits, feed settings and snippets. Sessions, tasks, notes, highlights, routines, your day plan and the thoughts you write down are never synced.</p>
+
         <h2>What Kanso does not do</h2>
         <ul>
-          <li>Kanso does not send your tabs, tasks, notes, snippets, settings or browsing activity to the developer or to any server.</li>
-          <li>If you turn on "Sync across browsers", your settings, blocked sites, schedules, pause list, time limits and snippets are stored in your browser's own sync storage (for Chrome, your Google account). Kanso never sees it. Sessions, tasks, notes, routines, your day plan and the thoughts you write down are never synced.</li>
+          <li>Kanso does not send your tabs, tasks, notes, snippets, settings or browsing activity to its developer.</li>
           <li>Focus sounds made on your device and your own audio files are never uploaded. If you choose a suggested video or add a link, your browser opens or plays it from that website, such as YouTube, when a focus session starts, and the website's own privacy policy applies. Kanso tells the website nothing about you.</li>
           <li>Kanso does not use analytics, tracking, advertising or third-party scripts.</li>
           <li>Kanso does not sell or share your data.</li>
@@ -80,7 +83,7 @@
         <h2>Permissions</h2>
         <ul>
           <li><strong>Tabs:</strong> to read the titles and addresses of open tabs when you save a session or search tabs in the command palette, to find duplicates, to see whether the page you are on has a sticky note, to skip pages a work routine finds already open, and to close, snooze or reopen tabs when you ask. Also to count time on sites with a daily limit and, if you turn it on, time per site for the weekly report.</li>
-          <li><strong>Storage and unlimited storage:</strong> to keep your data on your device.</li>
+          <li><strong>Storage and unlimited storage:</strong> to keep your data on your device and, if you turn on sync, to pass the settings and snippets above to your browser's sync.</li>
           <li><strong>Alarms:</strong> to run the focus timer, scheduled blocking, time limits, snoozed tabs, reminders and auto-archive reliably.</li>
           <li><strong>Idle:</strong> so time limits and the weekly report don't count time while you're away from your computer.</li>
           <li><strong>Offscreen:</strong> to play focus sounds and read the clipboard for snippets in the background.</li>

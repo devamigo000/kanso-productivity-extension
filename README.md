@@ -6,7 +6,7 @@
 
 **A focus timer, site blocker, day planner, tab manager, sticky notes and one search box in one calm browser extension.**
 
-Your tabs, tasks and notes stay on your device. There's no account and nothing to sign in to.
+Kanso stores your data locally by default. Your tabs, tasks and notes stay on your device. There's no account and nothing to sign in to.
 
 [Website](https://devamigo000.github.io/kanso-productivity-extension/) · [User guide](https://devamigo000.github.io/kanso-productivity-extension/docs.html) · [Privacy policy](https://devamigo000.github.io/kanso-productivity-extension/privacy.html) · [Report an issue](https://github.com/devamigo000/kanso-productivity-extension/issues)
 
@@ -221,7 +221,7 @@ In Chrome you can change them at `chrome://extensions/shortcuts`.
 
 ## Privacy and permissions
 
-Your tabs, tasks, notes and settings are stored in the browser on your device. If you turn on sync, your theme, timer settings, blocked sites, schedules, pause list, time limits, feed settings and snippets go through your browser's own sync storage. Sessions, tasks, notes, routines, your day plan and the thoughts you write down are never synced.
+Kanso stores your data locally by default. If you enable Sync across browsers, Chrome syncs selected settings and snippets through your Google account. Kanso's developer does not receive that data. In Firefox, sync uses your Mozilla account, and in Edge, your Microsoft account. Sync covers your theme, timer settings, blocked sites, schedules, pause list, time limits, feed settings and snippets. Sessions, tasks, notes, routines, your day plan and the thoughts you write down are never synced.
 
 Kanso asks for no website access when you install it. These are requested only when you use the feature:
 

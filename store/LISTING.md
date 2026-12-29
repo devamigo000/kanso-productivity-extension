@@ -8,7 +8,7 @@ Copy each field into the Developer Dashboard.
 (from `name` in `wxt.config.ts`; the short name is Kanso)
 
 **Summary (max 132 characters):** the form takes it from `description` in `wxt.config.ts`, so there is nothing to type:
-Focus timer, site blocking, tab sessions, quick capture, snippets and a command palette. Your data stays on your device.
+Focus timer, site blocking, tab sessions, quick capture, snippets and a command palette. Your data is stored locally by default.
 
 **Category:** Productivity → Workflow & Planning
 
@@ -70,10 +70,10 @@ EVERYTHING IN ONE POPUP
 • Weekly report of your focus time and what pulled you away, with optional time per site that stops while you're away
 
 PRIVATE BY DESIGN
-• Your tabs, tasks and notes stay on your device. No analytics, no ads
+• Kanso stores your data locally by default. If you enable Sync across browsers, Chrome syncs selected settings and snippets through your Google account. Kanso's developer does not receive that data.
+• Your tabs, tasks and notes are never synced. No analytics, no ads
 • No account and no sign-in
 • Export everything to JSON or Markdown and import it anywhere
-• Optional sync of settings and snippets through your browser account
 • Light, Dark and OLED themes
 
 Developed by algoMigo.
@@ -95,7 +95,7 @@ Kanso helps people stay focused on their planned work in the browser. It blocks 
 
 **Permission justifications:**
 - **tabs:** Read titles and URLs of open tabs to save them as sessions and to list them in the command palette; close, snooze and reopen tabs and find duplicates on the user's request; open the pages of a work routine without opening one twice; tell whether the current page has one of the user's sticky notes; count time on sites with a daily limit and, only if the user turns it on, time per site for the weekly report.
-- **storage:** Save the user's sessions, tasks, notes and settings locally.
+- **storage:** Save the user's sessions, tasks, notes and settings locally. If the user enables Sync across browsers, sync selected settings and snippets through the browser's own sync storage.
 - **unlimitedStorage:** Users may save many sessions and notes over time; avoids losing data at the default quota.
 - **alarms:** Run the focus timer, scheduled blocking, daily time limit tracking, snoozed tabs, task, note and end-of-day reminders and idle-tab auto-archive while the service worker is asleep.
 - **idle:** Pause time-limit and weekly report counting while the user is away from the computer.
@@ -133,7 +133,7 @@ Fields in the order of the form at https://addons.mozilla.org/developers/. Choos
 
 **Name and Summary:** filled in from the zip. The summary limit is 250 characters.
 
-**Description:** the Chrome description above with two changes: "Ctrl+Shift+K (Cmd+Shift+K on Mac)" becomes "Alt+Shift+K" (Firefox uses Ctrl+Shift+K for its console), and "Open Kanso in Chrome's side panel" becomes "Open Kanso in Firefox's sidebar".
+**Description:** the Chrome description above with three changes: "Ctrl+Shift+K (Cmd+Shift+K on Mac)" becomes "Alt+Shift+K" (Firefox uses Ctrl+Shift+K for its console), "Open Kanso in Chrome's side panel" becomes "Open Kanso in Firefox's sidebar", and "Chrome syncs selected settings and snippets through your Google account" becomes "Firefox syncs selected settings and snippets through your Mozilla account".
 
 **Experimental:** No
 **Requires payment, non-free services or hardware:** No
@@ -157,7 +157,7 @@ Source code: the add-on is bundled and minified with WXT (Vite). BUILD.md in the
 
 Validator warnings: the innerHTML warnings come from React's own code. Kanso's source never sets innerHTML.
 
-Data: nothing is sent to the developer or to any server, so data collection is declared as "none". There is no analytics and no remote code. Site access is optional and is asked for only when the user turns on a feature that needs it. If the user adds a link as a focus sound, the browser opens or plays it from that website.
+Data: Kanso stores data locally by default, and its developer receives none of it, so data collection is declared as "none". "Sync across browsers" is off by default. If the user enables it, selected settings and snippets are saved with browser.storage.sync, so Firefox syncs them through the user's Mozilla account. There is no analytics and no remote code. Site access is optional and is asked for only when the user turns on a feature that needs it. If the user adds a link as a focus sound, the browser opens or plays it from that website.
 
 **Pictures:** `store/icon-128.png`, and the six in `store/screenshots/firefox/` (1280×800), in number order. Firefox has no promo tiles.
 
