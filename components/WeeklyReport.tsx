@@ -172,17 +172,20 @@ function FocusBars({ history, days }: { history: History; days: string[] }) {
           </span>
         ))}
       </div>
-      <table className="sr-only left-0">
-        <caption>Focus time per day</caption>
-        <tbody>
-          {days.map((d, i) => (
-            <tr key={d}>
-              <th scope="row">{dayDate(d).toLocaleDateString(undefined, { weekday: 'long' })}</th>
-              <td>{formatMinutes(seconds[i]!)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {/* Hidden by a box around it: Firefox still draws the caption of a hidden table */}
+      <div className="sr-only left-0">
+        <table>
+          <caption>Focus time per day</caption>
+          <tbody>
+            {days.map((d, i) => (
+              <tr key={d}>
+                <th scope="row">{dayDate(d).toLocaleDateString(undefined, { weekday: 'long' })}</th>
+                <td>{formatMinutes(seconds[i]!)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

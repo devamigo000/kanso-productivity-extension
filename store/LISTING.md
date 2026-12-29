@@ -124,11 +124,46 @@ Certify: tick all three statements (data isn't sold or passed on, isn't used for
 6. Distribution: Public, all regions; then Submit for review
 
 ## Firefox (addons.mozilla.org)
-1. Under data collection, Firefox shows "none": it comes from `data_collection_permissions` in `wxt.config.ts`.
-2. Run `npm run zip:firefox`. It creates `.output/kanso-<version>-firefox.zip` and `kanso-<version>-sources.zip`.
-3. Upload the first at https://addons.mozilla.org/developers/ and the sources zip when asked (AMO wants it because the code is bundled). The build steps for the reviewer are in `BUILD.md` inside that zip.
-4. Reuse the description above. Change "Ctrl+Shift+K (Cmd+Shift+K on Mac)" to "Alt+Shift+K" (Firefox uses Ctrl+Shift+K for its console), and "Chrome's side panel" to "Firefox's sidebar".
-5. The add-on ID is `kanso@kanso-extension` in `wxt.config.ts`. Change it before the first upload if you want; it can't change later.
+
+Fields in the order of the form at https://addons.mozilla.org/developers/. Choose "On this site".
+
+**Upload:** `.output/kanso-<version>-firefox.zip`, from `npm run zip:firefox`. Tick Firefox only. Kanso isn't tested on Firefox for Android.
+
+**Source code:** answer Yes, because the code is bundled, and upload `.output/kanso-<version>-sources.zip`. `BUILD.md` inside it has the build steps.
+
+**Name and Summary:** filled in from the zip. The summary limit is 250 characters.
+
+**Description:** the Chrome description above with two changes: "Ctrl+Shift+K (Cmd+Shift+K on Mac)" becomes "Alt+Shift+K" (Firefox uses Ctrl+Shift+K for its console), and "Open Kanso in Chrome's side panel" becomes "Open Kanso in Firefox's sidebar".
+
+**Experimental:** No
+**Requires payment, non-free services or hardware:** No
+**Categories (up to 2):** Tabs; Alerts & Updates (Firefox has no productivity category)
+**Support website:** https://github.com/devamigo000/kanso-productivity-extension/issues
+**Support email:** optional and public, so it isn't in this file
+**License:** All Rights Reserved (the repository has no license file; change both together if that is decided)
+**Privacy policy:** tick it and paste `store/PRIVACY.md`. Firefox only requires one when data leaves the device, but Kanso has one.
+**Homepage (after submitting, on the edit page):** https://devamigo000.github.io/kanso-productivity-extension/
+
+**Notes for reviewers:**
+Kanso has no account, so no test login is needed. All features work right after installation.
+
+How to try it:
+1. Click the Kanso icon. Everything is in the popup, with one tab for each part.
+2. Focus: press Start. The time left shows on the icon, and the sites listed under Blocking are blocked until it ends.
+3. Press Alt+Shift+K on a normal web page to open the command palette.
+4. Select text on a page and right-click it to save it as a highlight.
+
+Source code: the add-on is bundled and minified with WXT (Vite). BUILD.md in the source package has the steps: Node.js 24 and npm 11, then "npm ci" and "npm run build:firefox". The result is in .output/firefox-mv3.
+
+Validator warnings: the innerHTML warnings come from React's own code. Kanso's source never sets innerHTML.
+
+Data: nothing is sent to the developer or to any server, so data collection is declared as "none". There is no analytics and no remote code. Site access is optional and is asked for only when the user turns on a feature that needs it. If the user adds a link as a focus sound, the browser opens or plays it from that website.
+
+**Pictures:** `store/icon-128.png`, and the six in `store/screenshots/firefox/` (1280×800), in number order. Firefox has no promo tiles.
+
+**Data collection:** shows "none", from `data_collection_permissions` in `wxt.config.ts`.
+
+**Add-on ID:** `kanso@kanso-extension` in `wxt.config.ts`. It can't change after the first upload.
 
 ## Microsoft Edge Add-ons
 Upload `.output/kanso-<version>-edge.zip` (from `npm run zip:edge`) at https://partner.microsoft.com/dashboard/microsoftedge and reuse the same listing text and screenshots.
